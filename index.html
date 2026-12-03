@@ -318,6 +318,10 @@ html,body{height:100%;overflow:hidden}
 .ckind{font-size:30px;font-weight:900;margin:10px 0 12px;color:#14204E}
 .score tr.mine td{background:#FFF3C4}
 .glog .glrow{padding:7px 4px;border-top:1px solid rgba(20,32,78,.08);font-size:14px;color:#14204E}.glog .glrow .cmeta{display:block;font-size:12px}
+.bonusrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bonusrow input{width:84px;flex:0 0 84px}.bonusrow button{border:1px solid #E6D3A3;background:#FFFBEF;color:#14204E;border-radius:99px;padding:6px 10px;font:800 14px -apple-system,sans-serif}.linkbtn{border:0;background:none;color:#B4532A;font:800 13px -apple-system,sans-serif;text-decoration:underline;padding:0}
+.quietrow{display:flex;align-items:center;gap:10px;background:#FFFBEF;border:1px solid #EBD9A8;border-radius:16px;padding:10px 12px;margin:0 0 12px;color:#14204E}.quietrow.on{background:#EEF1F8;border-color:#C9D2EA}
+.cgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(20,32,78,.08)}.cgt{border-collapse:collapse;font-size:13px;color:#14204E;min-width:100%}.cgt th,.cgt td{padding:7px 6px;text-align:center;border-bottom:1px solid #EEF1F8;white-space:nowrap}.cgt th{background:#F6F2E6;font-weight:800;position:sticky;top:0}.cgt .cgn{text-align:left;position:sticky;left:0;background:#fff;font-weight:700;max-width:96px;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 0 4px rgba(20,32,78,.06)}.cgt th.cgn{background:#F6F2E6;z-index:2}.cgt tr.mine td{background:#FFF3C4}.cgt tr.mine .cgn{background:#FFF3C4}.cg{display:inline-block;width:12px;height:12px;border-radius:50%}.cg.p{background:var(--gold)}.cg.w{background:var(--pend)}.cg.r{background:var(--revise)}.cg.n{background:var(--late);opacity:.35}
+.tno{flex:0 0 auto;min-width:30px;height:30px;padding:0 6px;border-radius:99px;background:#14204E;color:#FFE7A8;font:800 14px/30px -apple-system,sans-serif;text-align:center;margin-right:10px}
 .exchip{border:0;background:#EEF1F8;color:#14204E;border-radius:99px;padding:3px 10px;margin:4px 4px 0 0;font:700 13px -apple-system,sans-serif}
 .rvdone{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#E3F6EA;color:#14532D;border:1px solid #9AD8B0;border-radius:14px;padding:10px 10px 10px 14px;margin:0 0 10px;font-size:14px}.rvdone b{color:#14532D}
 .rvleft{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFF6D8;color:#14204E;border-radius:14px;padding:8px 10px 8px 14px;margin:0 0 12px;font-size:14px}.rvleft b{color:#B4532A}
@@ -816,6 +820,8 @@ html.petmode #app > .themes button span:last-child{color:#22315E}
 .room.arranging .roomsvg *{pointer-events:none}
 .room.arranging .roomsvg .mv,.room.arranging .roomsvg .mv *{pointer-events:visiblePainted}
 .room.arranging .mv{cursor:grab}
+.room.arranging .mv.sel{filter:drop-shadow(0 0 5px #FFD84D) drop-shadow(0 0 2px #fff)}.room.arranging{cursor:grab}
+.arrchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.arrchips button{border:1px solid #E6D3A3;background:#FFFBEF;color:#14204E;border-radius:99px;padding:5px 11px;font:700 13px -apple-system,sans-serif}.arrchips button.on{background:#F7C35A;border-color:#F7C35A}
 .room.arranging .mv:hover,.room.arranging .mv.drag{filter:drop-shadow(0 0 4px #FFD84D) drop-shadow(0 0 2px #fff)}
 .room.arranging .mv.drag{cursor:grabbing}
 .arrbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#FFF6DC,#F7DE9A);border-radius:14px;padding:8px 10px;margin:-2px 0 10px;color:#5A3A10;font-size:14px;font-weight:700}
@@ -998,7 +1004,8 @@ const store = {
 const S = { token: store.get('dct_token'), me: null, v: 'auth', p: {}, hist: [], authMode: 'login' };
 
 (function () {
-  const code = new URLSearchParams(location.search).get('code');
+  const code = new URLSearchParams(location.search).get('code'), goL = new URLSearchParams(location.search).get('go');
+  if (goL) { S.goLink = goL; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   if (code) {
     store.set('dct_code', code.toUpperCase());
     S.authMode = 'reg';
@@ -1027,7 +1034,7 @@ function stampState(t, s) { if (s) return s.status; if (t.dueDate && t.dueDate <
 function stampLabel(t, i) {
   let m = /^Day\s*(\d+)/i.exec(t.title); if (m) return m[1];
   m = /第\s*(\d+)\s*堂/.exec(t.title); if (m) return m[1];
-  return String(i + 1);
+  return String((t.no != null ? Number(t.no) : i) + 1);
 }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
 let BUSY_T = null;
@@ -1129,7 +1136,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261128-1530';
+const APP_VER = '20261203-1500';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1235,6 +1242,7 @@ async function boot() {
     else if (EMBED && window.parent.dctPassStart === 'team') { window.parent.dctPassStart = ''; tab('team'); started = true; }
     else if (EMBED && window.parent.dctPassStart && window.parent.dctPassStart.growth) { const g = window.parent.dctPassStart.growth; window.parent.dctPassStart = ''; go('home', {}, true); openGrowth(g.name, g.ig, g.id); started = true; }
     if (!started) go('pet', {}, true);
+    if (S.goLink) { const g = S.goLink; S.goLink = ''; started = true; setTimeout(() => nfGo(g), 500); }
     splashDone(); pushAsk(); setTimeout(prefetch, 1200);
     if (!started) setTimeout(petGreet, Math.max(500, 900 - (Date.now() - (S.spT || 0))));
   } catch (e) {
@@ -1408,7 +1416,7 @@ function groupAsk() {
 }
 function certAuto() {
   const d = S.cd; if (!d || S.v !== 'course' || d.canManage) return; const c = d.course;
-  if (!c.wrap || c.archived === '1' || !d.feedback) return;
+  if (!c.wrap || !d.feedback) return;
   let at = ''; try { at = JSON.parse(c.wrap).at || ''; } catch (e) {}
   const k = 'certSeen_' + c.id + '_' + at; if (store.get(k)) return;
   if (document.querySelector('.sysmodal')) return setTimeout(certAuto, 1500);
@@ -1427,8 +1435,8 @@ function vCourse() {
   const subOf = id => d.subs.find(s => s.taskId === id);
   return `${backBar('我的課程')}
   <div class="chead"><span class="chip">${TYPE[c.type] || ''}</span><h1 class="title">${esc(c.title)}</h1><div class="cmeta">${dateRange(c)}</div>${c.desc ? `<p class="desc">${nl(c.desc)}</p>` : ''}</div>
-  ${c.archived === '1' ? `<div class="wrapbar" style="border-color:#B9C2D6;background:#EEF1F8"><div style="font-size:26px">🔒</div><div class="grow"><b>這堂課已經封存</b><div class="cmeta">不能再交作業了${c.wrap ? (!d.feedback ? '，封存前沒有填回饋，所以領不到獎狀' : '') : ''}</div>${c.videoClean ? '<div class="cmeta">🧹 作業影片已在封存 30 天後清除，照片和文字都還在</div>' : c.archivedAt ? `<div class="cmeta">🎬 ${vcDay(c.archivedAt)} 會清除這堂課的作業影片，想留念請先下載</div>` : ''}</div>${c.wrap && d.feedback ? `<button class="btn sm gold" onclick="openCert('${c.id}')">🏅 看獎狀</button>` : ''}</div>` : ''}
-  ${c.archiveAt && c.archived !== '1' ? (() => { const left = Math.round((new Date(c.archiveAt) - new Date(today())) / 86400000); return `<div class="wrapbar" style="border-color:#F2B8C6"><div style="font-size:26px">⏰</div><div class="grow"><b>${left <= 0 ? '今天' : left + ' 天後'}封存（${c.archiveAt.slice(5).replace('-', '/')}）</b><div class="cmeta">封存後就不能交作業、領獎狀，把握時間喔！不用全部做完也能結業</div></div></div>`; })() : ''}
+  ${c.archived === '1' ? `<div class="wrapbar" style="border-color:#B9C2D6;background:#EEF1F8"><div style="font-size:26px">🔒</div><div class="grow"><b>這堂課已經封存</b><div class="cmeta">不能再交作業了${(c.wrap || c.feedbackOn === '1') && !d.feedback && !d.canManage ? `，填完最下面的「課程回饋」${c.wrap ? '就能領取獎狀 👇' : ' 👇'}` : ''}</div>${c.videoClean ? '<div class="cmeta">🧹 作業影片已在封存 30 天後清除，照片和文字都還在</div>' : c.archivedAt ? `<div class="cmeta">🎬 ${vcDay(c.archivedAt)} 會清除這堂課的作業影片，想留念請先下載</div>` : ''}</div>${c.wrap && (d.feedback || d.canManage) ? `<button class="btn sm gold" onclick="openCert('${c.id}')">🏅 看獎狀</button>` : (c.wrap || c.feedbackOn === '1') && !d.feedback ? `<button class="btn sm gold" onclick="const p=$('fbPanel');if(p){p.scrollIntoView({behavior:'smooth',block:'start'});p.classList.add('flash')}">去填回饋</button>` : ''}</div>` : ''}
+  ${c.archiveAt && c.archived !== '1' ? (() => { const left = Math.round((new Date(c.archiveAt) - new Date(today())) / 86400000); return `<div class="wrapbar" style="border-color:#F2B8C6"><div style="font-size:26px">⏰</div><div class="grow"><b>${left <= 0 ? '今天' : left + ' 天後'}封存（${c.archiveAt.slice(5).replace('-', '/')}）</b><div class="cmeta">還沒交的作業可以在這之前補交，封存後就不能交了</div></div></div>`; })() : ''}
   ${c.wrap && c.archived !== '1' ? (() => { const fbNeed = !d.feedback && !d.canManage; return `<div class="wrapbar"><div style="font-size:30px">🎓</div><div class="grow"><b>課程結業了！</b><div class="cmeta">${fbNeed ? '填完最下面的「課程回饋」，就能領取你的獎狀 👇' : '你的獎狀已經準備好了'}</div></div>${fbNeed ? `<button class="btn sm gold" onclick="const p=$('fbPanel');if(p){p.scrollIntoView({behavior:'smooth',block:'start'});p.classList.add('flash')}">去填回饋</button>` : `<button class="btn sm gold" onclick="openCert('${c.id}')">🏅 看獎狀</button>`}</div>`; })() : ''}
   ${(d.groups || []).length ? (() => { const my = d.groups.find(g => g.id === d.myGroup);
     if (my) return `<div class="mygroup">👥 你的組別：<b>${esc(my.name)}</b>${my.leaderName ? `・組長 ${esc(my.leaderName)}` : ''}${(d.myLeads || []).indexOf(my.id) >= 0 ? ' 👑' : ''}${c.groupSelf === '1' ? (S.gChange ? `<div class="adchips">${d.groups.map(g => `<button class="${g.id === d.myGroup ? 'on' : ''}" onclick="changeMyGroup('${g.id}')">${esc(g.name)}</button>`).join('')}<button onclick="S.gChange=0;render()">取消</button></div>` : ` <button class="btn sm ghost" style="margin-left:6px" onclick="S.gChange=1;render()">更換組別</button>`) : ''}</div>`;
@@ -1442,13 +1450,25 @@ function vCourse() {
     const s = subOf(t.id), st = stampState(t, s);
     return `<button class="stamp ${st} ${t.kind === 'choice' ? 'quest-s' : ''} ${S.lastTask === t.id ? 'sel' : ''}" onclick="openTask('${t.id}')"><b>${esc(stampLabel(t, i))}</b><small>${st === 'todo' ? (t.dueDate ? fmtDue(t) : '待交') : STW[st]}</small>${s && s.isNew ? '<em></em>' : ''}</button>`;
   }).join('')}</div>
-  <div class="tlist">${d.tasks.map(t => {
+  <div class="tlist">${d.tasks.map((t, i) => {
     const s = subOf(t.id), st = stampState(t, s);
-    return `<button class="trow" onclick="openTask('${t.id}')"><div class="tt"><div>${t.kind === 'choice' ? '🎮 ' : ''}${esc(t.title)}</div><div class="cmeta">${t.dueDate ? fmtDue(t) + ' 截止' : '不限時間'}${s && s.isNew ? '，有新批改' : ''}</div></div><span class="st ${st}">${STW[st]}</span></button>`;
+    return `<button class="trow" onclick="openTask('${t.id}')"><span class="tno">${esc(stampLabel(t, i))}</span><div class="tt"><div>${t.kind === 'choice' ? '🎮 ' : ''}${esc(t.title)}</div><div class="cmeta">${t.dueDate ? fmtDue(t) + ' 截止' : '不限時間'}${s && s.isNew ? '，有新批改' : ''}</div></div><span class="st ${st}">${STW[st]}</span></button>`;
   }).join('')}</div>` : `<div class="empty">管理員還沒放上任務</div>`}
-  ${(c.feedbackOn === '1' || c.wrap) && (c.archived !== '1' || d.feedback) ? vFeedbackForm() : ''}`;
+  ${classGridHTML(d)}
+  ${(c.feedbackOn === '1' || c.wrap) && !d.canManage ? (c.wrap || c.archived === '1' ? vFeedbackForm() : `<div class="panel" style="margin-top:28px;opacity:.85"><h3>📝 課程回饋</h3><p class="cmeta">課程總結後才會開放填寫，填完就能領取獎狀 🏅</p></div>`) : ''}`;
 }
 function fbKeep() { if ($('fbBest')) S.fbDraft = { cid: S.cd.course.id, best: val('fbBest'), improve: val('fbImprove'), wish: val('fbWish') }; }
+function classGridHTML(d) {
+  const G = d.classGrid; if (!G || !G.rows || !G.rows.length || !G.tasks.length) return '';
+  const gf = S.cgG || '', groups = d.groups || [];
+  const rows = G.rows.filter(r => !gf || r.g === gf).map(r => { const need = r.st.replace(/-/g, '').length, done = (r.st.match(/[pwr]/g) || []).length; return Object.assign({ need, done }, r); }).sort((a, b) => (b.done / (b.need || 1)) - (a.done / (a.need || 1)) || b.done - a.done);
+  const me = S.me.user.id, dot = { p: '<i class="cg p"></i>', w: '<i class="cg w"></i>', r: '<i class="cg r"></i>', '0': '<i class="cg n"></i>', '-': '<span style="color:#C3C8D6">–</span>' };
+  return `<h2 class="sec">📋 全班繳交表</h2>
+  ${groups.length ? `<div class="adchips" style="flex-wrap:wrap;overflow:visible;margin-bottom:8px"><button class="${!gf ? 'on' : ''}" onclick="S.cgG='';render()">全部</button>${groups.map(g => `<button class="${gf === g.id ? 'on' : ''}" onclick="S.cgG='${g.id}';render()">${esc(g.name)}</button>`).join('')}</div>` : ''}
+  <div class="cgwrap"><table class="cgt"><tr><th class="cgn">夥伴</th><th>完成</th>${G.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}</th>`).join('')}</tr>
+  ${rows.map(r => `<tr class="${r.id === me ? 'mine' : ''}"><td class="cgn">${esc(r.name)}${r.id === me ? ' ⭐' : ''}</td><td><b>${r.done}</b><span style="color:#8A93AD;font-size:12px">/${r.need}</span></td>${r.st.split('').map(ch => `<td>${dot[ch] || ''}</td>`).join('')}</tr>`).join('')}</table></div>
+  <div class="legend" style="margin-top:8px"><span class="l1">已通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>`;
+}
 function goFeedback(cid) {
   openCourse(cid);
   let n = 0; const t = setInterval(() => { n++; const p = $('fbPanel'); if (S.v === 'course' && S.cd && S.cd.course.id === cid && p) { clearInterval(t); p.scrollIntoView({ behavior: 'smooth', block: 'start' }); p.classList.add('flash'); } else if (n > 40) clearInterval(t); }, 150);
@@ -1768,6 +1788,7 @@ async function sendWork() {
     const k = cd.subs.findIndex(x => x.taskId === t.id); if (k >= 0) cd.subs[k] = sub; else cd.subs.push(sub);
     if (--BG_JOBS <= 0) bgBar('');
     toast(files.length ? '上傳完成，作業已送出 ✓' : '作業已送出 ✓'); loadPet();
+    if (sub.fbAsk) { const ask = () => { if (document.querySelector('.sysmodal')) return setTimeout(ask, 800); sysPop({ title: '🎉 補交完成！', body: '填寫「' + cd.course.title + '」的課程回饋，就能領取你的獎狀', btn: '去填回饋', then: () => goFeedback(cd.course.id) }); }; setTimeout(ask, 900); }
     if (S.cd === cd && (S.v === 'task' || S.v === 'course') && !typing() && !document.querySelector('.sysmodal')) { const y = SCR().scrollTop; render(); SCR().scrollTop = y; }
   } catch (e) {
     if (--BG_JOBS <= 0) bgBar('');
@@ -1814,6 +1835,7 @@ function wrapRank(bd) {
 function vWrap() {
   const bd = S.bd, c = bd.course, W = (() => { try { return JSON.parse(c.wrap || 'null'); } catch (e) { return null; } })();
   if (!S.wd || S.wd.cid !== c.id) S.wd = { cid: c.id, ranks: W && W.cfg && W.cfg.length ? W.cfg.map(r => Object.assign({}, r)) : [{ points: 100, prize: '' }, { points: 80, prize: '' }, { points: 50, prize: '' }], others: W && W.others != null ? W.others : 50, note: W ? W.note || '' : '', groupRanks: W && W.groupCfg && W.groupCfg.length ? W.groupCfg.map(r => Object.assign({}, r)) : [{ points: 300, prize: '' }, { points: 200, prize: '' }, { points: 100, prize: '' }] };
+  if (S.wd.late == null) S.wd.late = W ? 0 : 7;
   const D = S.wd, L = wrapRank(bd), medal = i => ['🥇', '🥈', '🥉'][i] || '🏅';
   const won = {}; (W ? W.ranks : []).forEach(r => won[r.userId] = r);
   return `${backBar('全班成績')}<h1 class="title" style="margin-bottom:4px">🏆 課程結束總結</h1><div class="cmeta" style="margin-bottom:12px">${esc(c.title)}${W ? `・已於 ${fmtT(W.at)} 發布` : ''}</div>
@@ -1827,6 +1849,8 @@ function vWrap() {
     ${D.groupRanks.length < 3 ? `<button class="btn sm ghost" onclick="S.wd.groupRanks.push({points:100,prize:''});render()">＋ 增加小組名額</button>` : ''}` : ''}
     <label class="f">給大家的話（會印在獎狀上，選填）</label><textarea rows="2" oninput="S.wd.note=this.value" placeholder="例如：謝謝大家這 20 天的努力！">${esc(D.note)}</textarea>
     <div class="hint">加分會同步變成金幣。重新發布會依最新成績重算名次，上一次頒的加分會先收回再重發，不會重複。</div>
+    <label class="f">📅 總結後讓夥伴補交作業幾天，再自動封存</label><div class="adchips" style="flex-wrap:wrap;overflow:visible">${[0, 3, 5, 7, 14].map(n => `<button class="${Number(D.late) === n ? 'on' : ''}" onclick="S.wd.late=${n};render()">${n ? n + ' 天' : '不自動封存'}</button>`).join('')}</div>
+    <div class="hint">${Number(D.late) ? `會在 ${lateDay(D.late).slice(5).replace('-', '/')} 自動封存；這段時間夥伴可以補交作業、填回饋領獎狀` : c.archiveAt ? `目前設定 ${c.archiveAt.slice(5).replace('-', '/')} 自動封存（可在課程設定修改）` : '之後到「設定」按「封存課程」手動封存'}・總結和封存是分開的</div>
     <button class="btn gold block" style="margin-top:10px" onclick="publishWrap()">${W ? '重新發布總結' : '發布總結・頒獎'}</button></div>
   ${(bd.groups || []).length ? (() => { const GR = W && W.groupRanks ? W.groupRanks.map(g => ({ id: g.gid, name: g.name, total: g.total, done: g.done, n: g.n, rank: g.rank, points: g.points, each: g.each, prize: g.prize })) : bd.groups.map(g => { const rs = L.filter(r => (r.x.m.groupId || '') === g.id); return { id: g.id, name: g.name, n: rs.length, total: rs.reduce((a, r) => a + r.total, 0), done: rs.reduce((a, r) => a + r.x.submitted, 0) }; }).filter(g => g.n).sort((a, b) => b.total - a.total || b.done - a.done).slice(0, D.groupRanks.length).map((g, i) => Object.assign(g, { rank: i + 1, points: D.groupRanks[i].points, prize: D.groupRanks[i].prize, each: g.n ? Math.floor((Number(D.groupRanks[i].points) || 0) / g.n) : 0 }));
     return GR.length ? `<h2 class="sec">${W ? '👥 小組獎狀' : '👥 小組排名預覽'}</h2>${GR.map(g => `<div class="urow wrow"><div style="font-size:30px;width:38px;text-align:center">${medal(g.rank - 1)}</div><div class="grow"><b>小組第${g.rank}名・${esc(g.name)}</b><div class="cmeta">總分 ${g.total}・完成 ${g.done} 份・${g.n} 人${Number(g.each) ? `・🪙 每人 +${g.each}` : ''}${g.prize ? `・🎁 ${esc(g.prize)}` : ''}</div></div>${W ? `<button class="btn sm" onclick="openGroupCert('${c.id}','${g.id}')">看獎狀</button>` : ''}</div>`).join('')}` : ''; })() : ''}
@@ -1834,10 +1858,11 @@ function vWrap() {
   ${L.map((r, i) => { const w = W ? won[r.x.m.id] : (i < D.ranks.length ? { rank: i + 1, points: D.ranks[i].points, prize: D.ranks[i].prize } : null);
     return `<div class="urow wrow">${avatarHtml(r.x.m, 38)}<div class="grow"><b>${w ? medal(w.rank - 1) + ' 第' + w.rank + '名・' : ''}${esc(FN(r.x.m))}</b><div class="cmeta">總分 ${r.total}・交 ${r.x.submitted} 份${w && Number(w.points) ? `・🪙 +${w.points}` : ''}${w && w.prize ? `・🎁 ${esc(w.prize)}` : ''}${!w ? `・結業獎狀${Number(D.others) ? '・🪙 +' + D.others : ''}` : ''}</div></div>${W ? `<button class="btn sm" onclick="openCert('${c.id}','${r.x.m.id}')">看獎狀</button>` : ''}</div>`; }).join('') || '<div class="empty">還沒有成員</div>'}`;
 }
+function lateDay(n) { const d = new Date(); d.setDate(d.getDate() + Number(n)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function publishWrap() {
   const D = S.wd, c = S.bd.course;
-  if (!confirm(`確定發布「${c.title}」的課程總結？\n前 ${D.ranks.length} 名${(S.bd.groups || []).length && D.groupRanks.length ? `、小組前 ${D.groupRanks.length} 名` : ''}會拿到加分和獎品，所有夥伴都會收到通知和獎狀。\n\n發布後名次和分數會固定，之後再交作業或加分都不會改變獎狀。${c.wrap ? '\n⚠️ 重新發布會用「現在」的成績重新排名。' : ''}`)) return;
-  run(async () => { const r = await api('finishCourse', { courseId: c.id, ranks: D.ranks, others: D.others, note: D.note, groupRanks: (S.bd.groups || []).length ? D.groupRanks : [] }); delete MEM['bd_' + c.id]; await loadBoard(c.id); S.wd = null; try { S.certAll = await api('wrapCerts', { courseId: c.id }); S.certTab = ''; go('certAll', {}); } catch (e) { render(); } toast(r.adminBonus ? '🎉 已發布！你獲得 🪙 +200 管理員獎勵' : '🎉 已發布！大家都收到通知了'); }, '發布中…');
+  if (!confirm(`確定發布「${c.title}」的課程總結？\n前 ${D.ranks.length} 名${(S.bd.groups || []).length && D.groupRanks.length ? `、小組前 ${D.groupRanks.length} 名` : ''}會拿到加分和獎品，所有夥伴都會收到通知，填完課程回饋就能領獎狀。${Number(D.late) ? `\n作業可以補交到 ${lateDay(D.late).slice(5).replace('-', '/')}，之後自動封存。` : ''}\n\n發布後名次和分數會固定，之後再交作業或加分都不會改變獎狀。${c.wrap ? '\n⚠️ 重新發布會用「現在」的成績重新排名。' : ''}`)) return;
+  run(async () => { const r = await api('finishCourse', { courseId: c.id, ranks: D.ranks, others: D.others, note: D.note, groupRanks: (S.bd.groups || []).length ? D.groupRanks : [], lateDays: Number(D.late) || 0 }); delete MEM['bd_' + c.id]; await loadBoard(c.id); S.wd = null; try { S.certAll = await api('wrapCerts', { courseId: c.id }); S.certTab = ''; go('certAll', {}); } catch (e) { render(); } toast(r.adminBonus ? '🎉 已發布！你獲得 🪙 +200 管理員獎勵' : '🎉 已發布！大家都收到通知了'); }, '發布中…');
 }
 function openCert(cid, uid) { S.certTab = ''; run(async () => { S.cert = await api('certData', { courseId: cid, userId: uid || '' }); go('cert', {}); }, '準備獎狀…'); }
 function openGroupCert(cid, gid) { S.certTab = 'g'; run(async () => { S.cert = await api('certData', { courseId: cid, groupId: gid }); go('cert', {}); }, '準備獎狀…'); }
@@ -1860,7 +1885,7 @@ function vCert() {
   const C = S.cert;
   if (!C.wrap) return `${backBar()}<div class="empty">老師還沒發布這堂課的總結</div>`;
   if (C.groupOnly) return `<div class="certtop"><button class="btn sm ghost" onclick="back()">‹ 返回</button><span class="cmeta">📸 截圖分享到限動吧</span></div>${groupCertHTML(C) || '<div class="empty">這組沒有得獎</div>'}`;
-  if (!C.unlocked && C.archived) return `${backBar()}<div class="wrapbar" style="margin-top:20px"><div style="font-size:30px">🔒</div><div class="grow"><b>課程已經封存</b><div class="cmeta">封存前沒有填完課程回饋，所以領不到這堂課的獎狀，下次要記得喔！</div></div></div>`;
+  if (!C.unlocked && !C.archived) return `${backBar()}<div class="wrapbar" style="margin-top:20px"><div style="font-size:30px">⏳</div><div class="grow"><b>還差一步！</b><div class="cmeta">填完「${esc(C.course.title)}」的課程回饋，就能領取你的獎狀</div></div><button class="btn sm gold" onclick="goFeedback('${C.course.id}')">去填回饋</button></div>`;
   if (!C.unlocked) return `${backBar()}<div class="wrapbar" style="margin-top:20px"><div style="font-size:30px">📝</div><div class="grow"><b>還差一步！</b><div class="cmeta">填完「${esc(C.course.title)}」的課程回饋，就能領取你的獎狀</div></div><button class="btn sm gold" onclick="goFeedback('${C.course.id}')">去填回饋</button></div>`;
   const G = groupCertHTML(C);
   return `<div class="certtop"><button class="btn sm ghost" onclick="back()">‹ 返回</button><span class="cmeta">📸 截圖分享到限動吧</span></div>
@@ -1951,7 +1976,7 @@ async function exportCSV(name, rows) {
 function exportScores() {
   const bd = S.bd, ms = memberStats(bd), stat = { pass: '通過', pending: '待批改', revise: '需修改' }, t0 = today();
   const head = ['名次', '本名', 'LINE名字', '手機', '組別'].concat(bd.tasks.map((t, i) => stampLabel(t, i) + ' ' + t.title)).concat(['完成率', '作業分', '額外加分', '總分']);
-  const R0 = ms.map(x => Object.assign({ x }, scoreOf(x.m.id))).sort((a, b) => b.total - a.total);
+  const R0 = ms.map(x => Object.assign({ x }, rankScore(x.m.id))).sort((a, b) => b.total - a.total);
   const rows = R0.map((r, i) => [i + 1, r.x.m.realName || r.x.m.name, r.x.m.lineName || r.x.m.name, r.x.m.phone, gName(r.x.m.groupId) || ''].concat(bd.tasks.map(t => { const s = r.x.by[t.id]; return s ? stat[s.status] || s.status : !tFor(t, r.x.m.groupId) ? '不用交' : t.dueDate && t.dueDate < t0 ? '漏交' : ''; })).concat([Math.round(r.x.rate * 100) + '%', r.task, r.bonus, r.total]));
   exportCSV(bd.course.title + '_成績表_' + t0, [head].concat(rows));
 }
@@ -2164,6 +2189,8 @@ function missingBox() {
     ${r.x.m.ig ? `<a class="ig" href="https://instagram.com/${encodeURIComponent(r.x.m.ig)}" target="_blank" rel="noopener">IG</a>` : ''}</div>`).join('')}
   ${rows.length > 5 ? `<button class="more" onclick="S.missOpen=!S.missOpen;render()">${open ? '收起' : `看全部 ${rows.length} 人`}</button>` : ''}</div>`;
 }
+function rankScore(uid) { const bd = S.bd || {}; let w = null; try { w = JSON.parse((bd.course && bd.course.wrap) || 'null'); } catch (e) {} const sn = w && w.snap && w.snap[uid]; return sn ? { task: sn[3], bonus: sn[4], total: sn[5], frozen: 1 } : scoreOf(uid); }
+function rankFrozen() { try { const w = JSON.parse((S.bd.course && S.bd.course.wrap) || 'null'); return !!(w && w.snap); } catch (e) { return false; } }
 function scoreOf(uid) { const bd = S.bd || {}, task = (bd.scores || {})[uid] || 0, bonus = (bd.bonus || []).filter(b => b.userId === uid).reduce((a, b) => a + (Number(b.points) || 0), 0); return { task, bonus, total: task + bonus }; }
 function memberPop(uid) {
   const bd = S.bd, m = bd.members.find(x => x.id === uid); if (!m) return;
@@ -2243,13 +2270,22 @@ function bonusQuick(pre) {
     if (r) { bd.bonus = (bd.bonus || []).concat(r); render(); toast(`已幫 ${FN(m)} ${pts > 0 ? '加' : '扣'} ${Math.abs(pts)} 分 🌟`); }
   };
 }
+function quietRow(bd) {
+  if (!S.me || S.me.user.role !== 'owner' || bd.leaderOnly) return '';
+  const on = bd.course.quiet === '1';
+  return `<div class="quietrow${on ? ' on' : ''}"><div class="grow"><b>${on ? '🔕 已靜音（只有你）' : '🔔 我的通知'}</b><div class="cmeta">${on ? '這堂課交作業、加入、回饋不推播給你，其他管理員照常。每晚 22:00 匯報' : '每次交作業都會推播給你・每晚 22:00 匯報'}</div></div><button class="btn sm ${on ? 'ghost' : 'gold'}" onclick="setQuiet(${on ? 'false' : 'true'})">${on ? '取消靜音' : '設為靜音'}</button></div>`;
+}
+async function setQuiet(on) {
+  const bd = S.bd, old = bd.course.quiet || ''; bd.course.quiet = on ? '1' : ''; render(); toast(on ? '已靜音，只有你不會收到' : '已恢復通知');
+  try { await api('setQuiet', { courseId: bd.course.id, on }); } catch (e) { bd.course.quiet = old; render(); toast(e.message || '設定失敗'); }
+}
 function bClass0() {
   const bd = S.bd, ms = memberStats(bd), t0 = today();
   if (!ms.length) return `<div class="empty">還沒有夥伴加入<br>到「設定」複製邀請連結發給大家</div>`;
   const icon = { pass: '✓', pending: '…', revise: '✎' };
-  const R0 = ms.map(x => Object.assign({ x, last: lastSub(bd, x.m.id) }, scoreOf(x.m.id))).sort((a, b) => b.total - a.total || (a.last || '9').localeCompare(b.last || '9'));
+  const R0 = ms.map(x => Object.assign({ x, last: lastSub(bd, x.m.id) }, rankScore(x.m.id))).sort((a, b) => b.total - a.total || (a.last || '9').localeCompare(b.last || '9'));
   const sum = k => R0.reduce((a, r) => a + r[k], 0), avg = Math.round(ms.reduce((a, x) => a + x.rate, 0) / ms.length * 100);
-  return `<div class="nums">
+  return `${quietRow(bd)}${rankFrozen() ? '<div class="hint" style="margin:0 0 10px">🔒 已發布總結，排名和分數固定在總結當下，補交作業不影響排名</div>' : ''}<div class="nums">
     <div class="num"><b>${ms.length}</b><span>參加人數</span></div>
     <div class="num"><b>${R0.reduce((a, r) => a + r.x.submitted, 0)}</b><span>完成數</span></div>
     <div class="num"><b>${(() => { const n = R0.reduce((a, r) => a + r.x.nTask, 0), d = R0.reduce((a, r) => a + Math.min(r.x.submitted, r.x.nTask), 0); return n ? Math.round(d / n * 100) + '<small style="font-size:.55em">%</small>' : '—'; })()}</b><span>完成率</span></div>
@@ -2309,7 +2345,7 @@ function bTasks() {
   return `<button class="btn gold block" style="margin:0 0 14px" onclick="go('taskEdit',{})">＋ 新增任務</button>
   ${ts.length ? ts.map(t => {
     const n = S.bd.subs.filter(s => s.taskId === t.id).length;
-    return `<button class="trow" onclick="go('taskEdit',{taskId:'${t.id}'})"><div class="tt"><div>${t.kind === 'choice' ? '🎮 ' : ''}${esc(t.title)}${t.groupIds ? ` <span class="chip">${esc(String(t.groupIds).split(',').map(id => gName(id)).filter(Boolean).join('、'))}</span>` : ''}</div><div class="cmeta">${t.dueDate ? fmtDue(t) + ' 截止' : '不限時間'}，已交 ${n} 份${t.template ? '，有模板' : ''}${(t.media || []).length ? '，📎 ' + t.media.length + ' 個檔案' : ''}</div></div><span class="tact"><b onclick="event.stopPropagation();go('taskEdit',{taskId:'${t.id}'})">✏️ 編輯</b><b class="del" onclick="event.stopPropagation();delTaskQuick('${t.id}')">🗑 刪除</b></span></button>`;
+    return `<button class="trow" onclick="go('taskEdit',{taskId:'${t.id}'})"><span class="tno">${esc(stampLabel(t, S.bd.tasks.indexOf(t) >= 0 ? S.bd.tasks.indexOf(t) : ts.indexOf(t)))}</span><div class="tt"><div>${t.kind === 'choice' ? '🎮 ' : ''}${esc(t.title)}${t.groupIds ? ` <span class="chip">${esc(String(t.groupIds).split(',').map(id => gName(id)).filter(Boolean).join('、'))}</span>` : ''}</div><div class="cmeta">${t.dueDate ? fmtDue(t) + ' 截止' : '不限時間'}，已交 ${n} 份${t.template ? '，有模板' : ''}${(t.media || []).length ? '，📎 ' + t.media.length + ' 個檔案' : ''}</div></div><span class="tact"><b onclick="event.stopPropagation();go('taskEdit',{taskId:'${t.id}'})">✏️ 編輯</b><b class="del" onclick="event.stopPropagation();delTaskQuick('${t.id}')">🗑 刪除</b></span></button>`;
   }).join('') : `<div class="empty">還沒有任務</div>`}`;
 }
 function groupPanel() {
@@ -2595,8 +2631,10 @@ function roomSVG0(w) {
   w = w || {}; const h = s => { const v = Array.isArray(w[s]) ? w[s][0] : w[s]; return v && HOME[v] ? HOME[v]() : ''; }, T = (ROOM_TH[w.theme] || ROOM_TH.bluegold)[1];
   const PS = w.pos || {}, L = s => Array.isArray(w[s]) ? w[s].filter(x => HOME[x]) : (w[s] && HOME[w[s]] ? [w[s]] : []);
   const OFF2 = { deco: [100, 6], toy: [-118, 0], fest: [250, 0], figure: [-250, 0], lamp: [-232, 0], rug: [-120, 4], bed: [-236, 0] };
-  const mv = (k, inner, dft) => { if (!inner) return ''; const p = PS[k] || dft || [0, 0]; return `<g class="mv" data-slot="${k}" transform="translate(${p[0]} ${p[1]})">${inner}</g>`; };
-  const many = (slot, wrap) => L(slot).map((k, i) => mv(k, wrap(HOME[k]()), i ? OFF2[slot] : null)).join('');
+  const hit = k => { const b = HOME_BOX[k]; if (!b) return ''; const [x, y, ww, hh] = String(b).split(/\s+/).map(Number); return `<rect class="hit" x="${x}" y="${y}" width="${ww}" height="${hh}" fill="#fff" fill-opacity="0"/>`; };
+  const mv = (k, inner, dft) => { if (!inner) return ''; const p = PS[k] || dft || [0, 0]; return `<g class="mv${w.sel === k ? ' sel' : ''}" data-slot="${k}" transform="translate(${p[0]} ${p[1]})">${inner}</g>`; };
+  const many = (slot, wrap) => L(slot).map((k, i) => mv(k, wrap(hit(k) + HOME[k]()), i ? OFF2[slot] : null)).join('');
+  const one = s => { const l = L(s); return l.length ? mv(s, hit(l[0]) + HOME[l[0]]()) : ''; };
   const hm1 = s => { const l = L(s); return l.length ? HOME[l[0]]() : ''; };
   return `<svg class="roomsvg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
   <linearGradient id="rgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2DEA4"/><stop offset=".45" stop-color="#DCAE5A"/><stop offset=".7" stop-color="#F6E8C0"/><stop offset="1" stop-color="#CD9B4B"/></linearGradient>
@@ -2610,7 +2648,7 @@ function roomSVG0(w) {
   <rect width="360" height="8" fill="url(#rgold)"/><rect y="8" width="360" height="3" fill="${T.top}" opacity=".7"/>
   <rect y="176" width="360" height="84" fill="url(#rherr)"/><rect y="176" width="360" height="30" fill="#fff" opacity="${T.sheen}"/><path d="M60 200 L110 176 H150 L100 200Z M200 200 L250 176 H270 L220 200Z" fill="#fff" opacity=".2"/>
   <rect y="168" width="360" height="10" fill="${T.base}"/><rect y="176" width="360" height="2.5" fill="url(#rgold)"/>
-  ${mv('window', h('window'))}${mv('plant', h('plant'))}${L('deco').length ? many('deco', x => x) : mv('deco', HOME_DECO_DEFAULT)}${many('lamp', x => x)}${many('bed', x => `<g transform="translate(30 0)">${x}</g>`)}${many('figure', x => `<g transform="translate(318 186) scale(.82) translate(-320 -236)">${x}</g>`)}${many('rug', x => x)}${many('toy', x => `<g transform="translate(172 75) scale(.72)">${x}</g>`)}
+  ${one('window')}${one('plant')}${L('deco').length ? many('deco', x => x) : mv('deco', HOME_DECO_DEFAULT)}${many('lamp', x => x)}${many('bed', x => `<g transform="translate(30 0)">${x}</g>`)}${many('figure', x => `<g transform="translate(318 186) scale(.82) translate(-320 -236)">${x}</g>`)}${many('rug', x => x)}${many('toy', x => `<g transform="translate(172 75) scale(.72)">${x}</g>`)}
   ${[[70, 150], [150, 40], [230, 100], [330, 150], [20, 60]].map(([x, y], i) => `<path class="spk" style="animation-delay:${i * .7}s" d="M${x} ${y - 4} L${x + 1} ${y - 1} L${x + 4} ${y} L${x + 1} ${y + 1} L${x} ${y + 4} L${x - 1} ${y + 1} L${x - 4} ${y} L${x - 1} ${y - 1}Z" fill="#F6EABD"/>`).join('')}
   ${many('fest', x => `<g transform="translate(0 -42)">${x}</g>`)}${T.fx && THEME_FX[T.fx] ? THEME_FX[T.fx]() : ''}
   <rect width="360" height="260" fill="url(#rvig)"/></svg>`;
@@ -3012,20 +3050,29 @@ Object.assign(THEME_FX, {
 
 /* ---------- 小窩佈置：拖曳家具 ---------- */
 function arrangeStart() { S.arrange = true; S.arrPos = JSON.parse(JSON.stringify((S.pet.home && S.pet.home.pos) || {})); render(); }
+function arrChips(hm) {
+  const shop = (S.pet && S.pet.shop) || {}, ks = [];
+  ['window', 'plant'].forEach(sl => { const v = Array.isArray(hm[sl]) ? hm[sl][0] : hm[sl]; if (v && HOME[v]) ks.push([sl, v]); });
+  ['deco', 'lamp', 'bed', 'figure', 'rug', 'toy', 'fest'].forEach(sl => (Array.isArray(hm[sl]) ? hm[sl] : hm[sl] ? [hm[sl]] : []).forEach(v => { if (HOME[v]) ks.push([v, v]); }));
+  if (!ks.length) return '';
+  return `<div class="arrchips">${ks.map(([slot, v]) => `<button class="${S.arrSel === slot ? 'on' : ''}" onclick="S.arrSel=S.arrSel==='${slot}'?'':'${slot}';render()">${esc((shop[v] && shop[v].name) || v)}</button>`).join('')}</div>`;
+}
 function arrangeReset() { S.arrPos = {}; render(); }
-function arrangeCancel() { S.arrange = false; S.arrPos = null; render(); }
+function arrangeCancel() { S.arrange = false; S.arrPos = null; S.arrSel = ''; render(); }
 async function arrangeSave() {
   const pos = S.arrPos || {};
   const r = await run(() => api('petArrange', { pos }), '儲存擺設中…');
   if (!r) return;
-  S.pet = r; S.arrange = false; S.arrPos = null; S.petFx = { say: '新擺設好漂亮！' }; render();
+  S.pet = r; S.arrange = false; S.arrPos = null; S.arrSel = ''; S.petFx = { say: '新擺設好漂亮！' }; render();
   clearTimeout(S.petFxT); S.petFxT = setTimeout(() => { S.petFx = null; if (S.v === 'pet') render(); }, 2000);
 }
 (function () {
   let drag = null;
   const pt = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
   document.addEventListener('pointerdown', e => {
-    const g = e.target.closest && e.target.closest('.room.arranging .mv'); if (!g) return;
+    const room = e.target.closest && e.target.closest('.room.arranging'); if (!room) return;
+    let g = S.arrSel ? room.querySelector(`.mv[data-slot="${S.arrSel}"]`) : null;
+    if (!g) g = e.target.closest('.mv'); if (!g) return;
     const svg = g.ownerSVGElement, s = g.dataset.slot, cur = (S.arrPos && S.arrPos[s]) || [0, 0], p = pt(svg, e);
     drag = { g, svg, s, x0: p.x, y0: p.y, dx: cur[0], dy: cur[1] }; g.classList.add('drag');
     try { g.setPointerCapture && g.setPointerCapture(e.pointerId); } catch (er) {}
@@ -3055,6 +3102,42 @@ Object.assign(FOOD_EXTRA, {
   strawcake: `<path d="M14 54 L50 40 L86 54 V82 L50 92 L14 82Z" fill="#FFF8F0" stroke="#EBD8C4" stroke-width="3" stroke-linejoin="round"/><path d="M14 66 L50 54 L86 66 M14 66 L50 78 L86 66" stroke="#FF8FB1" stroke-width="4" fill="none"/><path d="M14 54 L50 66 L86 54" fill="none" stroke="#EBD8C4" stroke-width="3"/><path d="M50 66 V92" stroke="#EBD8C4" stroke-width="2"/>${[[28, 46], [50, 38], [72, 46]].map(([x, y]) => `<ellipse cx="${x}" cy="${y + 4}" rx="9" ry="4" fill="#fff"/><path d="M${x} ${y + 4} C${x - 6} ${y} ${x - 5} ${y - 7} ${x} ${y - 6} C${x + 5} ${y - 7} ${x + 6} ${y} ${x} ${y + 4}Z" fill="#E8344E"/><path d="M${x - 3} ${y - 6} q3 -5 6 0" fill="#5AA05E"/>`).join('')}`
 });
 FEST_TAG.berry = '🍓草莓季限定'; FEST_ORDER.berry = 5;
+/* 🏮 夜市系列 */
+FEST_TAG.night = '🏮夜市'; FEST_ORDER.night = 6;
+Object.assign(FOOD_EXTRA, {
+  nm_cottoncandy: `<path d="M50 96 L50 56" stroke="#D9B48A" stroke-width="4" stroke-linecap="round"/><circle cx="36" cy="40" r="18" fill="#FFB8D6"/><circle cx="62" cy="34" r="20" fill="#FFC9E2"/><circle cx="52" cy="54" r="16" fill="#FFA6CC"/><circle cx="34" cy="24" r="12" fill="#D8C2FF"/><circle cx="68" cy="52" r="12" fill="#C9B2FF"/><circle cx="44" cy="30" r="5" fill="#fff" opacity=".7"/>`,
+  nm_sweetball: `<path d="M24 46 H76 L68 92 H32Z" fill="#F4E3C6" stroke="#C9A877" stroke-width="3" stroke-linejoin="round"/><path d="M28 60 H72" stroke="#E04B4B" stroke-width="4"/>${[[34, 40], [50, 36], [66, 40], [42, 26], [58, 24], [50, 14]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#F5B53A" stroke="#D88E18" stroke-width="2"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#FFE29A"/>`).join('')}<path d="M70 8 L84 2" stroke="#D9B48A" stroke-width="3" stroke-linecap="round"/><path d="M70 8 L66 22" stroke="#D9B48A" stroke-width="3" stroke-linecap="round"/>`,
+  nm_wmjuice: `<path d="M28 30 H72 L66 92 H34Z" fill="#fff" fill-opacity=".6" stroke="#E2B8C6" stroke-width="3"/><path d="M30 44 H70 L65 90 H35Z" fill="#FF5C6E"/><path d="M60 6 L52 50" stroke="#2FA66A" stroke-width="5" stroke-linecap="round"/><path d="M64 30 A16 16 0 0 0 92 30Z" fill="#FF5C6E" stroke="#2FA66A" stroke-width="4"/><circle cx="74" cy="35" r="1.6" fill="#333"/><circle cx="82" cy="35" r="1.6" fill="#333"/><circle cx="40" cy="62" r="2" fill="#fff" opacity=".6"/>`,
+  nm_thaitea: `<path d="M28 26 H72 L66 92 H34Z" fill="#fff" fill-opacity=".6" stroke="#E8C9A6" stroke-width="3"/><path d="M30 40 H70 L65 90 H35Z" fill="#F08A3C"/><path d="M32 40 Q44 52 56 42 T70 46 V40 H30Z" fill="#FFF4E6"/><path d="M38 70 q8 -6 16 0 t14 0" stroke="#FFD2A6" stroke-width="3" fill="none" opacity=".8"/><path d="M58 4 L50 60" stroke="#E04B4B" stroke-width="6" stroke-linecap="round"/><rect x="24" y="22" width="52" height="6" rx="3" fill="#E8C9A6"/>`,
+  nm_fishball: `<path d="M50 98 L50 6" stroke="#D9B48A" stroke-width="4" stroke-linecap="round"/>${[22, 46, 70].map(y => `<circle cx="50" cy="${y}" r="13" fill="#F06A3A" stroke="#C9482A" stroke-width="2"/><circle cx="45" cy="${y - 4}" r="3.5" fill="#FFB08A"/><circle cx="55" cy="${y + 3}" r="1.6" fill="#7A1E12"/><circle cx="46" cy="${y + 5}" r="1.4" fill="#7A1E12"/><circle cx="57" cy="${y - 5}" r="1.3" fill="#3A8F4A"/>`).join('')}`,
+  nm_papaya: `<path d="M28 30 H72 L66 92 H34Z" fill="#fff" fill-opacity=".6" stroke="#F2C8A6" stroke-width="3"/><path d="M30 44 H70 L65 90 H35Z" fill="#FFB27A"/><path d="M30 44 Q50 52 70 44" stroke="#FFE1C8" stroke-width="4" fill="none"/><path d="M58 6 L52 50" stroke="#66B3E0" stroke-width="5" stroke-linecap="round"/><path d="M62 22 Q78 10 92 24 Q80 38 62 22Z" fill="#FF9A4A" stroke="#E0792A" stroke-width="2"/><path d="M68 23 Q78 18 86 24" stroke="#333" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/>`,
+  nm_mango: `<path d="M28 40 H72 L66 94 H34Z" fill="#FFD23F" stroke="#E0A800" stroke-width="3"/><path d="M24 40 Q50 6 76 40Z" fill="#fff" fill-opacity=".55" stroke="#E6C77A" stroke-width="3"/>${[[38, 32], [50, 26], [62, 32], [44, 38], [56, 38]].map(([x, y]) => `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" rx="3" fill="#FFB020" stroke="#E08A00" stroke-width="1.5"/>`).join('')}<path d="M56 2 L50 30" stroke="#F08A3C" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="64" r="3" fill="#fff" opacity=".6"/>`,
+  nm_duckblood: `<path d="M12 46 Q50 100 88 46Z" fill="#fff" stroke="#E2C4B0" stroke-width="3"/><ellipse cx="50" cy="46" rx="38" ry="10" fill="#D8341E"/>${[[34, 46], [52, 43], [66, 48], [44, 50]].map(([x, y]) => `<rect x="${x - 7}" y="${y - 6}" width="14" height="11" rx="2" fill="#5A1A18"/>`).join('')}<circle cx="58" cy="50" r="5" fill="#F4E3C6"/><path d="M28 42 l4 -2 M70 42 l4 2 M40 38 l3 -3" stroke="#3FA34D" stroke-width="3" stroke-linecap="round"/><path d="M36 22 q-4 -8 0 -14 M50 22 q-4 -8 0 -14 M64 22 q-4 -8 0 -14" stroke="#E2E2E2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`,
+  nm_takoyaki: `<path d="M8 58 H92 L82 84 H18Z" fill="#E8C9A0" stroke="#B9935E" stroke-width="3" stroke-linejoin="round"/>${[[28, 52], [50, 50], [72, 52], [39, 40], [61, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="12" fill="#D9973E" stroke="#A86A22" stroke-width="2"/><path d="M${x - 9} ${y - 2} q9 -9 18 0" stroke="#5A2E14" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}<path d="M18 40 l8 4 l8 -4 l8 4 l8 -4 l8 4 l8 -4 l8 4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="44" cy="34" r="2" fill="#3FA34D"/><circle cx="62" cy="46" r="2" fill="#3FA34D"/><path d="M30 30 l4 -3 M56 28 l5 -2" stroke="#F2B9A0" stroke-width="3" stroke-linecap="round"/>`,
+  nm_crepe: `<path d="M50 96 L22 36 Q50 22 78 36Z" fill="#F4D49A" stroke="#D9A86A" stroke-width="3" stroke-linejoin="round"/><path d="M50 96 L30 52 H70Z" fill="#fff" stroke="#E2C4E0" stroke-width="2"/><path d="M38 58 L50 84 L62 58" stroke="#F2A8C8" stroke-width="2" fill="none"/><path d="M24 36 Q34 16 50 22 Q66 14 76 36 Q62 42 50 38 Q36 44 24 36Z" fill="#FFF8EE" stroke="#EBDDE6" stroke-width="2"/><circle cx="40" cy="28" r="6" fill="#FFE07A" stroke="#E0B840" stroke-width="1.5"/><circle cx="58" cy="26" r="6" fill="#FFE07A" stroke="#E0B840" stroke-width="1.5"/><path d="M34 34 q16 6 32 -2" stroke="#7A4A2A" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  nm_squid: `<path d="M22 40 H78 L70 94 H30Z" fill="#fff" stroke="#E2C9A6" stroke-width="3"/><path d="M26 52 H74" stroke="#E04B4B" stroke-width="4"/>${[[34, 30, -14], [46, 24, -4], [58, 26, 8], [68, 32, 18], [40, 38, -6], [60, 38, 10]].map(([x, y, r]) => `<rect x="${x - 6}" y="${y - 14}" width="12" height="28" rx="6" transform="rotate(${r} ${x} ${y})" fill="#F2C25A" stroke="#D09A2A" stroke-width="2"/><circle cx="${x - 1}" cy="${y - 4}" r="1.6" fill="#B97A1A" transform="rotate(${r} ${x} ${y})"/>`).join('')}<circle cx="72" cy="16" r="3" fill="#3FA34D"/><circle cx="30" cy="18" r="2.5" fill="#E04B4B"/>`,
+  nm_oyster: `<ellipse cx="50" cy="70" rx="44" ry="16" fill="#fff" stroke="#E2D0BE" stroke-width="3"/><ellipse cx="50" cy="64" rx="34" ry="13" fill="#F6E7B0" stroke="#E0C670" stroke-width="2"/><path d="M24 62 Q36 52 50 60 Q64 52 76 62 Q66 72 50 68 Q34 74 24 62Z" fill="#F06A7A" opacity=".9"/>${[[36, 58], [56, 56], [66, 64], [44, 66]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.5" fill="#CFC6BD" stroke="#9A8E82" stroke-width="1"/>`).join('')}<path d="M30 52 q4 -6 8 -2 M58 50 q4 -6 8 -2 M46 48 q3 -5 7 -2" stroke="#3FA34D" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  nm_chicken: `<path d="M14 36 Q16 12 50 10 Q86 10 88 40 Q92 64 72 74 Q50 84 28 72 Q8 60 14 36Z" fill="#E8A23A" stroke="#B9741A" stroke-width="3"/>${[[30, 28], [52, 22], [70, 32], [38, 50], [62, 52], [26, 46], [78, 52], [50, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#C9801E"/>`).join('')}<path d="M18 62 H82 L76 96 H24Z" fill="#fff" stroke="#E2C9A6" stroke-width="3"/><path d="M22 74 H78" stroke="#E04B4B" stroke-width="4"/><text x="50" y="90" text-anchor="middle" font-size="11" font-weight="900" fill="#E04B4B">雞排</text>`,
+  nm_steak: `<ellipse cx="50" cy="66" rx="46" ry="22" fill="#3A3A3A" stroke="#1E1E1E" stroke-width="3"/><ellipse cx="50" cy="62" rx="40" ry="17" fill="#2A2A2A"/><path d="M14 64 Q22 56 30 62 Q36 70 44 64" stroke="#F2D27A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M16 70 Q26 64 34 70" stroke="#F2D27A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 50 Q58 40 78 50 Q84 62 70 70 Q50 74 42 64 Q36 56 40 50Z" fill="#8A3A22" stroke="#5E2210" stroke-width="2"/><path d="M50 52 l16 12 M58 50 l14 10" stroke="#5E2210" stroke-width="3" stroke-linecap="round"/><ellipse cx="30" cy="54" rx="10" ry="7" fill="#fff"/><circle cx="31" cy="54" r="4" fill="#FFC83A"/><path d="M72 40 q-4 -8 0 -14 M82 44 q-4 -8 0 -14" stroke="#E2E2E2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`
+});
+Object.assign(HOME, {
+  nm_stall: () => `<g><rect x="12" y="150" width="88" height="70" rx="4" fill="#C98A4E" stroke="#8E5A2A" stroke-width="2"/><rect x="12" y="150" width="88" height="10" fill="#E8B26A"/><rect x="20" y="168" width="72" height="30" rx="3" fill="#FFF4DE" stroke="#D9B48A" stroke-width="1.5"/><text x="56" y="189" text-anchor="middle" font-size="15" font-weight="900" fill="#E04B4B">夜市</text><path d="M16 150 V108 M96 150 V108" stroke="#8E5A2A" stroke-width="4"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${8 + i * 16} 108 h16 v14 q-8 8 -16 0Z" fill="${i % 2 ? '#fff' : '#E04B4B'}" stroke="#C93B3B" stroke-width="1"/>`).join('')}<path d="M8 108 H104 L96 96 H16Z" fill="#E04B4B"/><circle cx="28" cy="230" r="8" fill="#5A3A22" stroke="#3A2210" stroke-width="2"/><circle cx="84" cy="230" r="8" fill="#5A3A22" stroke="#3A2210" stroke-width="2"/><circle cx="28" cy="230" r="2.5" fill="#C9A877"/><circle cx="84" cy="230" r="2.5" fill="#C9A877"/><rect x="12" y="218" width="88" height="6" fill="#8E5A2A"/><circle cx="34" cy="146" r="6" fill="#F5B53A"/><circle cx="46" cy="144" r="6" fill="#F5B53A"/><path d="M62 138 h20 l-3 12 h-14Z" fill="#FF5C6E" stroke="#C93B4A" stroke-width="1"/><path d="M75 128 l-4 14" stroke="#2FA66A" stroke-width="2"/></g>`,
+  nm_lanterns: () => `<g><path d="M150 22 Q210 46 270 22" stroke="#5A3A22" stroke-width="2" fill="none"/>${[[162, 28], [186, 36], [210, 40], [234, 36], [258, 28]].map(([x, y]) => `<g><path d="M${x} ${y} v4" stroke="#5A3A22" stroke-width="1.5"/><rect x="${x - 7}" y="${y + 4}" width="14" height="3" rx="1" fill="#E8B23A"/><ellipse cx="${x}" cy="${y + 17}" rx="11" ry="13" fill="#E83A3A" stroke="#B91E1E" stroke-width="1.5"/><path d="M${x} ${y + 4} v26 M${x - 6} ${y + 6} q-4 11 0 22 M${x + 6} ${y + 6} q4 11 0 22" stroke="#B91E1E" stroke-width="1" fill="none" opacity=".7"/><rect x="${x - 7}" y="${y + 29}" width="14" height="3" rx="1" fill="#E8B23A"/><path d="M${x} ${y + 32} v7" stroke="#E8B23A" stroke-width="2"/><ellipse cx="${x - 3}" cy="${y + 13}" rx="3" ry="5" fill="#FF8A7A" opacity=".6"/></g>`).join('')}</g>`,
+  nm_sign: () => `<g><rect x="168" y="36" width="92" height="52" rx="12" fill="#1E1A3A" stroke="#FF5CA8" stroke-width="3"/><rect x="173" y="41" width="82" height="42" rx="9" fill="none" stroke="#5CE1FF" stroke-width="1.5" opacity=".8"/><text x="214" y="69" text-anchor="middle" font-size="16" font-weight="900" fill="#FFE45C" stroke="#FF5CA8" stroke-width=".6" font-family="PingFang TC,Noto Sans TC,sans-serif" textLength="70" lengthAdjust="spacingAndGlyphs" style="filter:drop-shadow(0 0 4px #FF5CA8)">DCT夜市</text><circle cx="180" cy="48" r="2.5" fill="#5CE1FF"/><circle cx="248" cy="76" r="2.5" fill="#5CE1FF"/><path d="M196 36 l-6 -12 M232 36 l6 -12" stroke="#8A8A9A" stroke-width="1.5"/></g>`,
+  nm_goldfish: () => `<g><ellipse cx="98" cy="242" rx="40" ry="9" fill="#000" opacity=".1"/><path d="M58 220 Q60 246 98 248 Q136 246 138 220Z" fill="#5BA8E8" stroke="#2E78C0" stroke-width="2"/><ellipse cx="98" cy="220" rx="40" ry="10" fill="#9ED4FF" stroke="#2E78C0" stroke-width="2"/>${[[84, 220, 1], [104, 218, -1], [116, 222, 1]].map(([x, y, d]) => `<g><ellipse cx="${x}" cy="${y}" rx="6" ry="3.5" fill="#FF7A2A"/><path d="M${x - 6 * d} ${y} l${-5 * d} -4 v8Z" fill="#FF7A2A"/></g>`).join('')}<path d="M126 206 L146 186" stroke="#E04B4B" stroke-width="3" stroke-linecap="round"/><circle cx="122" cy="210" r="8" fill="#fff" fill-opacity=".5" stroke="#E04B4B" stroke-width="2"/></g>`
+});
+Object.assign(ROOM_TH, { nightmkt: ['夜市', { fx: 'nightmkt', wall: '#2A2250', dia: '#352C63', wain: '#6B3A2A', wainOp: '.9', base: '#7E4A32', top: '#E8B23A', f1: '#5E544B', f2: '#4C443D', l1: '#3A332E', l2: '#6E645A', vig: '#0A0820', vigOp: '.32', sheen: '.08' }] });
+Object.assign(THEME_FX, {
+  nightmkt: () => {
+    const cols = ['#FFD45C', '#FF7A5C', '#7CE0FF', '#FF9AD5', '#B9F27A'];
+    const strand = (y0, sag, n, d) => `<path d="M0 ${y0} Q180 ${y0 + sag} 360 ${y0}" stroke="#2A1E14" stroke-width="1.5" fill="none"/>${Array.from({ length: n }, (_, i) => { const t = (i + .5) / n, x = t * 360, y = y0 + sag * 2 * t * (1 - t); return `<circle class="twk" style="animation-delay:${(i * .23 + d).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${(y + 4).toFixed(1)}" r="3.6" fill="${cols[i % cols.length]}"/><circle cx="${x.toFixed(1)}" cy="${(y + 4).toFixed(1)}" r="8" fill="${cols[i % cols.length]}" opacity=".18"/>`; }).join('')}`;
+    const flags = `<path d="M0 34 Q180 58 360 34" stroke="#2A1E14" stroke-width="1" fill="none"/>${Array.from({ length: 18 }, (_, i) => { const t = (i + .5) / 18, x = t * 360, y = 34 + 48 * t * (1 - t); return `<path d="M${(x - 7).toFixed(1)} ${y.toFixed(1)} h14 l-7 11Z" fill="${['#E83A3A', '#F5B53A', '#3BA36A', '#3A7AE8', '#E85AA8'][i % 5]}" opacity=".9"/>`; }).join('')}`;
+    const lan = x => `<g class="lantern" style="transform-origin:${x}px 0"><path d="M${x} 0 v40" stroke="#2A1E14" stroke-width="1.5"/><rect x="${x - 6}" y="40" width="12" height="3" fill="#E8B23A"/><ellipse cx="${x}" cy="56" rx="12" ry="13" fill="#E83A3A" stroke="#B91E1E" stroke-width="1.5"/><ellipse cx="${x - 3}" cy="52" rx="3" ry="5" fill="#FF9A8A" opacity=".6"/><rect x="${x - 6}" y="68" width="12" height="3" fill="#E8B23A"/><path d="M${x} 71 v8" stroke="#E8B23A" stroke-width="2"/></g>`;
+    return `<circle cx="318" cy="96" r="14" fill="#FFF3C4" opacity=".9"/><circle cx="312" cy="92" r="3" fill="#F2DFA0"/>${[[40, 100], [90, 120], [140, 104], [270, 128], [230, 98]].map(([x, y], i) => `<circle class="twk" style="animation-delay:${i * .4}s" cx="${x}" cy="${y}" r="1.6" fill="#fff" opacity=".8"/>`).join('')}${strand(6, 26, 16, 0)}${flags}${lan(18)}${lan(342)}<rect x="0" y="166" width="360" height="10" fill="#E8B23A" opacity=".25"/>`;
+  }
+});
+Object.assign(HOME_BOX, { nm_stall: '4 92 104 148', nm_lanterns: '146 16 128 64', nm_sign: '164 20 100 72', nm_goldfish: '54 182 96 70' });
+
 
 function shopSort(shop, arr) { return arr.slice().sort((a, b) => (FEST_ORDER[shop[a].fest] || 0) - (FEST_ORDER[shop[b].fest] || 0) || (shop[a].minLv || 1) - (shop[b].minLv || 1) || shop[a].price - shop[b].price); }
 function festHead(shop, arr, k) { const f = shop[k].fest, i = arr.indexOf(k); if (!f || (i > 0 && shop[arr[i - 1]].fest === f)) return ''; return `<div class="shophead">${FEST_TAG[f]}系列</div>`; }
@@ -3165,7 +3248,7 @@ function vPet() {
   const tab = S.petTab || 'food', others = P.pets.filter(x => x.id !== p.id && ((P.home || {}).hide || []).indexOf(x.id) < 0).slice(0, 4);
   const SPOTS = [['5%', '12%'], ['74%', '12%'], ['17%', '28%'], ['62%', '28%']];
   return `${backBar('我的課程')}
-  <div class="panel petstage ${petMood(p.full)}"><div class="sysname">✦ DCT x 大瑩家星寵契約 ✦</div>${dirtyBanner(P)}${S.arrange ? `<div class="arrbar"><span>🪑 拖曳家具移動</span><div class="btns"><button class="sub" onclick="arrangeReset()">還原</button><button class="sub" onclick="arrangeCancel()">取消</button><button class="ok" onclick="arrangeSave()">完成</button></div></div>` : ''}<div class="roomframe"><div class="room${S.arrange ? ' arranging' : ''}">${roomSVG(S.arrange ? Object.assign({}, hm, { pos: S.arrPos || {} }) : hm)}${P.dirty ? dirtHtml() : ''}
+  <div class="panel petstage ${petMood(p.full)}"><div class="sysname">✦ DCT x 大瑩家星寵契約 ✦</div>${dirtyBanner(P)}${S.arrange ? `<div class="arrbar"><span>🪑 拖曳家具移動・被擋住的點下面名字再拖</span><div class="btns"><button class="sub" onclick="arrangeReset()">還原</button><button class="sub" onclick="arrangeCancel()">取消</button><button class="ok" onclick="arrangeSave()">完成</button></div></div>` : ''}${S.arrange ? arrChips(hm) : ''}<div class="roomframe"><div class="room${S.arrange ? ' arranging' : ''}">${roomSVG(S.arrange ? Object.assign({}, hm, { pos: S.arrPos || {}, sel: S.arrSel || '' }) : hm)}${P.dirty ? dirtHtml() : ''}
     ${others.map((x, i) => `<div class="roomother ${x.full < 30 ? 'low' : ''}" style="left:${SPOTS[i][0]};bottom:${SPOTS[i][1]}" onclick="S.petSel='${x.id}';render()">${petFigure(x, 80)}<span class="tag">${esc(x.name)}</span></div>`).join('')}
     <div class="roompet">${petFigure(p, 190, { poke: true, eat: fx.eat, say: fx.say })}<span class="tag main ${p.full < 30 ? 'low' : ''}">${esc(p.name)}</span></div></div></div>
     <div class="ptool"><button onclick="petZoom()">🔍 放大看牠</button><button onclick="arrangeStart()">🪑 佈置小窩</button><button onclick="petSnap(false)">📸 截圖</button></div>${poseBar(p)}
@@ -3262,12 +3345,14 @@ function nextPend(id, taskId) {
 function skipReview() { const s = S.bd.subs.find(x => x.id === S.p.subId), n = nextPend(S.p.subId, s && s.taskId); if (n) openReview(n.id); else toast('沒有其他待批改了'); }
 function openReview(id) {
   const s = S.bd.subs.find(x => x.id === id);
-  S.rv = { status: s.status === 'pending' ? '' : s.status, stars: Number(s.stars) || 0 };
+  const ob = (S.bd.bonus || []).find(b => b.subId === id);
+  S.rv = { status: s.status === 'pending' ? '' : s.status, stars: Number(s.stars) || 0, bonus: ob ? String(ob.points) : '', bonus0: ob ? String(ob.points) : '' };
   if (S.v === 'review') { S.p = { subId: id }; render(); SCR().scrollTop = 0; }
   else go('review', { subId: id });
   setTimeout(() => { if (S.v === 'review' && S.p.subId === id) { LAST_POLL = Date.now(); poll(); } }, 300);
 }
 function fillReply(tpl, s) { const m = S.bd.members.find(x => x.id === s.userId) || {}, t = taskOf(s.taskId) || {}; return String(tpl || '').replace(/\{名字\}/g, FN(m)).replace(/\{任務\}/g, t.title || ''); }
+function rvBonusAdd(v) { if ($('rvText')) S.rv.text = val('rvText'); S.rv.bonus = String((Number(S.rv.bonus) || 0) + v); render(); }
 function pickRv(st) { if ($('rvText')) S.rv.text = val('rvText'); S.rv.status = st; render(); }
 function vReview() {
   const s = S.bd.subs.find(x => x.id === S.p.subId), t = taskOf(s.taskId), rv = S.rv;
@@ -3287,11 +3372,17 @@ function vReview() {
   <div class="pick"><button class="pass ${rv.status === 'pass' ? 'on' : ''}" onclick="pickRv('pass')">✓ 通過</button><button class="revise ${rv.status === 'revise' ? 'on' : ''}" onclick="pickRv('revise')">✎ 需修改</button></div>
   <label class="f">評分（選填）</label><div class="starpick">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= rv.stars ? 'on' : ''}" onclick="S.rv.stars=(S.rv.stars===${n}?0:${n});render()" aria-label="${n} 顆星">★</button>`).join('')}</div>
   <label class="f">評語</label><textarea id="rvText" placeholder="寫給夥伴的話，她登入就看得到" oninput="S.rv.text=this.value">${esc(rv.text || '')}</textarea>
+  ${(() => {
+    return `<label class="f">🌟 這份作業額外加分（選填）</label><div class="bonusrow"><input id="rvBonus" type="number" inputmode="numeric" value="${esc(rv.bonus || '')}" placeholder="0" oninput="S.rv.bonus=this.value"><span class="cmeta">分</span>${[2, 4, 6, 8, 10].map(v => `<button type="button" onclick="rvBonusAdd(${v})">+${v}</button>`).join('')}${rv.bonus ? `<button type="button" onclick="S.rv.bonus='';render()">清除</button>` : ''}</div>
+    ${rv.bonus0 ? `<div class="hint">已加過 +${esc(rv.bonus0)}，改數字會直接覆蓋</div>` : ''}`; })()}
   <button class="btn gold block" onclick="sendReview()">送出批改</button>`;
 }
 async function sendReview() {
-  const rv = S.rv, text = val('rvText');
-  if (!rv.status && !text.trim()) return toast('請選擇通過或需修改，或寫一段評語');
+  const rv = S.rv, text = val('rvText'), bn = String(Math.round(Number(val('rvBonus')) || 0)), bChg = bn !== String(Math.round(Number(rv.bonus0) || 0));
+  if (!rv.status && !text.trim() && !bChg) return toast('請選擇通過或需修改，或寫一段評語');
+  if (Math.abs(Number(bn)) > 200) return toast('額外加分要在 -200 到 200 之間');
+  if (bChg) { const sid = S.p.subId, bd0 = S.bd; api('setSubBonus', { subId: sid, points: Number(bn) }).then(b => { bd0.bonus = (bd0.bonus || []).filter(x => x.subId !== sid); if (!b.removed) bd0.bonus.push(b); toast(Number(bn) ? '🌟 額外加分 +' + bn + ' 已送出' : '已取消額外加分'); if (S.v === 'board') render(); }).catch(e => sysPop({ warn: true, title: '額外加分沒有成功', body: (e.message || '網路不穩') + '\n請回到這份作業再加一次', btn: '知道了' })); }
+  if (!rv.status && !text.trim()) { const nx = nextPend(S.p.subId, (S.bd.subs.find(x => x.id === S.p.subId) || {}).taskId); if (nx) openReview(nx.id); else back(); return; }
   const id = S.p.subId, bd = S.bd, i = bd.subs.findIndex(x => x.id === id), old = bd.subs[i];
   const loc = Object.assign({}, old, { status: rv.status || old.status, stars: String(rv.stars || ''), comments: (old.comments || []).concat(text.trim() ? [{ id: 'local', authorName: S.me.user.name, text: text.trim(), createdAt: new Date().toISOString() }] : []) });
   bd.subs[i] = loc; if (rv.status && rv.status !== 'pending') markGraded(old, rv.status); toast('已批改 ✓');
@@ -3437,6 +3528,8 @@ function openNotifs() {
 function nfGo(g) {
   if (!g) return; const p = g.split(':');
   if (p[0] === 'c') return openCourse(p[1]);
+  if (p[0] === 'fbm') return goFeedback(p[1]);
+  if (p[0] === 'shop') { S.petTab = 'food'; tab('pet'); setTimeout(() => { const h = [...document.querySelectorAll('.shophead')].find(x => /夜市/.test(x.textContent)); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); return; }
   if (p[0] === 't') { const k = 'cd_' + p[1]; if (MEM[k] || (S.cd && S.cd.course && S.cd.course.id === p[1])) { S.cd = MEM[k] || S.cd; return openTask(p[2]); } return run(async () => { await loadCourse(p[1]); go('course', { id: p[1] }); openTask(p[2]); }, '載入中…'); }
   if (p[0] === 'r') return run(async () => { await loadBoard(p[1]); go('board', { id: p[1], tab: 'review', f: 'pending' }); if (S.bd.subs.find(x => x.id === p[2])) openReview(p[2]); }, '載入中…');
   if (g === 'team') return tab('team');
