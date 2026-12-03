@@ -1139,7 +1139,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261203-2050';
+const APP_VER = '20261203-2110';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1454,7 +1454,7 @@ function vCourse() {
     const s = subOf(t.id), st = stampState(t, s);
     return `<button class="stamp ${st} ${t.kind === 'choice' ? 'quest-s' : ''} ${S.lastTask === t.id ? 'sel' : ''}" onclick="openTask('${t.id}')"><b>${esc(stampLabel(t, i))}</b><small>${st === 'todo' ? (t.dueDate ? fmtDue(t) : '待交') : STW[st]}</small>${s && s.isNew ? '<em></em>' : ''}</button>`;
   }).join('')}</div>
-  <div class="tlist">${d.tasks.map((t, i) => {
+  <div class="tlist">${d.tasks.map((t, i) => [t, i]).reverse().map(([t, i]) => {
     const s = subOf(t.id), st = stampState(t, s);
     return `<button class="trow" onclick="openTask('${t.id}')"><span class="tno">${esc(stampLabel(t, i))}</span><div class="tt"><div>${t.kind === 'choice' ? '🎮 ' : ''}${esc(t.title)}</div><div class="cmeta">${t.dueDate ? fmtDue(t) + ' 截止' : '不限時間'}${s && s.isNew ? '，有新批改' : ''}</div></div><span class="st ${st}">${STW[st]}</span></button>`;
   }).join('')}</div>` : `<div class="empty">管理員還沒放上任務</div>`}
@@ -1857,6 +1857,7 @@ function vWrap() {
     ${D.groupRanks.length < 3 ? `<button class="btn sm ghost" onclick="S.wd.groupRanks.push({points:100,prize:''});render()">＋ 增加小組名額</button>` : ''}` : ''}
     <label class="f">給大家的話（會印在獎狀上，選填）</label><textarea rows="2" oninput="S.wd.note=this.value" placeholder="例如：謝謝大家這 20 天的努力！">${esc(D.note)}</textarea>
     <div class="hint">加分會同步變成金幣。重新發布會依最新成績重算名次，上一次頒的加分會先收回再重發，不會重複。</div>
+    ${W ? `<div class="quietrow" style="margin-top:14px"><div class="grow"><b>🔁 用總結當天的成績重新排名</b><div class="cmeta">發布於 ${fmtT(W.at)}。照新規則重排（同分比通過任務的時間），之後補交、加分都不算，獎品和加分會跟著名次移動</div></div><button class="btn sm gold" onclick="rerankWrap()">重新排名</button></div>` : ''}
     <label class="f">📅 總結後讓夥伴補交作業幾天，再自動封存</label><div class="adchips" style="flex-wrap:wrap;overflow:visible">${[0, 3, 5, 7, 14].map(n => `<button class="${Number(D.late) === n ? 'on' : ''}" onclick="S.wd.late=${n};render()">${n ? n + ' 天' : '不自動封存'}</button>`).join('')}</div>
     <div class="hint">${Number(D.late) ? `會在 ${lateDay(D.late).slice(5).replace('-', '/')} 自動封存；這段時間夥伴可以補交作業、填回饋領獎狀` : c.archiveAt ? `目前設定 ${c.archiveAt.slice(5).replace('-', '/')} 自動封存（可在課程設定修改）` : '之後到「設定」按「封存課程」手動封存'}・總結和封存是分開的</div>
     <button class="btn gold block" style="margin-top:10px" onclick="publishWrap()">${W ? '重新發布總結' : '發布總結・頒獎'}</button></div>
@@ -1867,6 +1868,13 @@ function vWrap() {
     return `<div class="urow wrow">${avatarHtml(r.x.m, 38)}<div class="grow"><b>${w ? medal(w.rank - 1) + ' 第' + w.rank + '名・' : ''}${esc(FN(r.x.m))}</b><div class="cmeta">總分 ${r.total}・交 ${r.x.submitted} 份${w && Number(w.points) ? `・🪙 +${w.points}` : ''}${w && w.prize ? `・🎁 ${esc(w.prize)}` : ''}${!w ? `・結業獎狀${Number(D.others) ? '・🪙 +' + D.others : ''}` : ''}</div></div>${W ? `<button class="btn sm" onclick="openCert('${c.id}','${r.x.m.id}')">看獎狀</button>` : ''}</div>`; }).join('') || '<div class="empty">還沒有成員</div>'}`;
 }
 function lateDay(n) { const d = new Date(); d.setDate(d.getDate() + Number(n)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+async function rerankWrap() {
+  if (!confirm('用總結當天的成績重新排名？\n獎品和加分會跟著新名次移動')) return;
+  await run(async () => {
+    const r = await api('rerankWrap', { courseId: S.bd.course.id }); await loadBoard(S.bd.course.id); S.wd = null; render();
+    sysPop({ title: r.changes.length ? '🔁 名次已更新' : '名次沒有變動', body: r.changes.length ? r.changes.join('\n') : '照新規則排完，名次跟原本一樣', btn: '知道了' });
+  }, '重新排名中…');
+}
 function publishWrap() {
   const D = S.wd, c = S.bd.course;
   if (!confirm(`確定發布「${c.title}」的課程總結？\n前 ${D.ranks.length} 名${(S.bd.groups || []).length && D.groupRanks.length ? `、小組前 ${D.groupRanks.length} 名` : ''}會拿到加分和獎品，所有夥伴都會收到通知，填完課程回饋就能領獎狀。${Number(D.late) ? `\n作業可以補交到 ${lateDay(D.late).slice(5).replace('-', '/')}，之後自動封存。` : ''}\n\n發布後名次和分數會固定，之後再交作業或加分都不會改變獎狀。${c.wrap ? '\n⚠️ 重新發布會用「現在」的成績重新排名。' : ''}`)) return;
@@ -2165,7 +2173,7 @@ function gPick(uid) {
   document.body.appendChild(el);
 }
 function bPendTop() {
-  const bd = S.bd, L = bd.subs.filter(s => s.status === 'pending' && taskOf(s.taskId) && taskOf(s.taskId).kind !== 'choice' && gOK(s.userId)).sort((a, b) => (a.updatedAt < b.updatedAt ? -1 : 1));
+  const bd = S.bd, L = bd.subs.filter(s => s.status === 'pending' && taskOf(s.taskId) && taskOf(s.taskId).kind !== 'choice' && gOK(s.userId)).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   if (!L.length) return '';
   return `<div class="panel pendp" style="margin-top:0"><h3 style="margin-top:0">📝 待批改（${L.length}）</h3>${L.slice(0, 5).map(s => { const m = (bd.members || []).find(x => x.id === s.userId) || {}; return `<button class="prow" onclick="openReview('${s.id}')">${avatarHtml(m, 38)}<div class="grow"><b>${esc(FN(m))}・${esc(taskOf(s.taskId).title)}</b><div class="cmeta">${fmtT(s.updatedAt || s.submittedAt)}</div></div><span class="cmeta">批改 ›</span></button>`; }).join('')}${L.length > 5 ? `<button class="btn sm block" style="margin-top:8px" onclick="S.p.tab='review';render()">看全部 ${L.length} 份 ›</button>` : ''}</div>`;
 }
@@ -2173,7 +2181,7 @@ function bReview() {
   const f = S.p.f;
   let list = S.bd.subs.filter(s => taskOf(s.taskId) && gOK(s.userId));
   if (f !== 'all') list = list.filter(s => s.status === f);
-  list.sort((a, b) => (a.updatedAt < b.updatedAt ? (f === 'pending' ? -1 : 1) : (f === 'pending' ? 1 : -1)));
+  list.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   const fs = [['pending', '待批改'], ['revise', '需修改'], ['pass', '已通過'], ['all', '全部']];
   const SEL = S.selSub = S.selSub || {}, selOn = !!S.selMode && f !== 'pass', nSel = list.filter(s => SEL[s.id]).length;
   return `${missingBox()}<div class="pick" style="margin-bottom:14px">${fs.map(([k, l]) => `<button class="${f === k ? 'on pass' : ''}" style="padding:9px 4px;font-size:15px" onclick="S.p.f='${k}';render()">${l}</button>`).join('')}</div>
@@ -2358,7 +2366,7 @@ function bFb() {
     ${f.best ? `<div class="extra"><b>收穫：</b>${esc(f.best)}</div>` : ''}${f.improve ? `<div class="extra"><b>可以更好：</b>${esc(f.improve)}</div>` : ''}${f.wish ? `<div class="extra"><b>想學：</b>${esc(f.wish)}</div>` : ''}</div>`).join('')}`;
 }
 function bTasks() {
-  const ts = S.bd.tasks;
+  const ts = S.bd.tasks.slice().reverse();
   return `<button class="btn gold block" style="margin:0 0 14px" onclick="go('taskEdit',{})">＋ 新增任務</button>
   ${ts.length ? ts.map(t => {
     const n = S.bd.subs.filter(s => s.taskId === t.id).length;
@@ -3356,7 +3364,7 @@ async function deleteTask() {
 
 /* ---------- 批改 ---------- */
 function nextPend(id, taskId) {
-  const L = (S.bd.subs || []).filter(s => s.status === 'pending' && s.id !== id && taskOf(s.taskId)).sort((a, b) => ((a.taskId === taskId) === (b.taskId === taskId) ? 0 : a.taskId === taskId ? -1 : 1) || (a.updatedAt < b.updatedAt ? -1 : 1));
+  const L = (S.bd.subs || []).filter(s => s.status === 'pending' && s.id !== id && taskOf(s.taskId)).sort((a, b) => ((a.taskId === taskId) === (b.taskId === taskId) ? 0 : a.taskId === taskId ? -1 : 1) || (a.updatedAt < b.updatedAt ? 1 : -1));
   return L[0] || null;
 }
 function skipReview() { const s = S.bd.subs.find(x => x.id === S.p.subId), n = nextPend(S.p.subId, s && s.taskId); if (n) openReview(n.id); else toast('沒有其他待批改了'); }
