@@ -319,7 +319,7 @@ html,body{height:100%;overflow:hidden}
 .score tr.mine td{background:#FFF3C4}
 .glog .glrow{padding:7px 4px;border-top:1px solid rgba(20,32,78,.08);font-size:14px;color:#14204E}.glog .glrow .cmeta{display:block;font-size:12px}
 .bonusrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bonusrow input{width:84px;flex:0 0 84px}.bonusrow button{border:1px solid #E6D3A3;background:#FFFBEF;color:#14204E;border-radius:99px;padding:6px 10px;font:800 14px -apple-system,sans-serif}.linkbtn{border:0;background:none;color:#B4532A;font:800 13px -apple-system,sans-serif;text-decoration:underline;padding:0}
-.quietrow{display:flex;align-items:center;gap:10px;background:#FFFBEF;border:1px solid #EBD9A8;border-radius:16px;padding:10px 12px;margin:0 0 12px;color:#14204E}.quietrow.on{background:#EEF1F8;border-color:#C9D2EA}
+.quietrow{display:flex;align-items:center;gap:10px;background:#FFFBEF;border:1px solid #EBD9A8;border-radius:16px;padding:10px 12px;margin:0 0 12px;color:#14204E}.quietrow.on{background:#EEF1F8;border-color:#C9D2EA}.quietrow b{color:#14204E}.quietrow .cmeta,html.petmode .quietrow .cmeta{color:#5B6585 !important;text-shadow:none !important;font-size:13px;line-height:1.5}
 .cgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(20,32,78,.08)}.cgt{border-collapse:collapse;font-size:13px;color:#14204E;min-width:100%}.cgt th,.cgt td{padding:7px 6px;text-align:center;border-bottom:1px solid #EEF1F8;white-space:nowrap}.cgt th{background:#F6F2E6;font-weight:800;position:sticky;top:0}.cgt .cgn{text-align:left;position:sticky;left:0;background:#fff;font-weight:700;max-width:96px;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 0 4px rgba(20,32,78,.06)}.cgt th.cgn{background:#F6F2E6;z-index:2}.cgt tr.mine td{background:#FFF3C4}.cgt tr.mine .cgn{background:#FFF3C4}.cg{display:inline-block;width:12px;height:12px;border-radius:50%}.cg.p{background:var(--gold)}.cg.w{background:var(--pend)}.cg.r{background:var(--revise)}.cg.n{background:var(--late);opacity:.35}
 .tno{flex:0 0 auto;min-width:30px;height:30px;padding:0 6px;border-radius:99px;background:#14204E;color:#FFE7A8;font:800 14px/30px -apple-system,sans-serif;text-align:center;margin-right:10px}
 .exchip{border:0;background:#EEF1F8;color:#14204E;border-radius:99px;padding:3px 10px;margin:4px 4px 0 0;font:700 13px -apple-system,sans-serif}
@@ -1030,6 +1030,9 @@ function dateRange(c) { if (!c.startDate && !c.endDate) return ''; return fmtD(c
 function ended(c) { return c.archived === '1' || (c.endDate && c.endDate < today()); }
 function starStr(n) { n = Number(n) || 0; return n ? '★'.repeat(n) + '☆'.repeat(5 - n) : ''; }
 function isAdmin() { return S.me && (S.me.user.role === 'owner' || S.me.user.role === 'admin'); }
+function nowHM() { const d = new Date(); return today() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function lateOpenC(c) { return !!(c && c.lateUntil && today() <= c.lateUntil); }
+function taskClosed(t, c) { return !!(t && t.dueDate && nowHM() > t.dueDate + ' ' + (t.dueTime || '23:59') && !lateOpenC(c)); }
 function stampState(t, s) { if (s) return s.status; if (t.dueDate && t.dueDate < today()) return 'overdue'; return 'todo'; }
 function stampLabel(t, i) {
   let m = /^Day\s*(\d+)/i.exec(t.title); if (m) return m[1];
@@ -1136,7 +1139,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261203-1650';
+const APP_VER = '20261203-2030';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1446,6 +1449,7 @@ function vCourse() {
   ${d.tasks.length ? (() => { const ids = {}; d.tasks.forEach(t => ids[t.id] = 1); const ms = d.subs.filter(x => ids[x.taskId]); return `<div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b>${ms.length}<small style="font-size:.55em;opacity:.7">/${d.tasks.length}</small></b><span>我的完成數</span></div><div class="num"><b>${ms.filter(x => x.status === 'pass').length}</b><span>已通過</span></div><div class="num"><b>${d.tasks.length - ms.length}</b><span>還沒交</span></div></div>`; })() : ''}
   ${(d.groupScores || []).length ? `<h2 class="sec">👥 小組排行</h2><div class="mx"><table class="score"><tr><th>#</th><th>組別</th><th>人數</th><th>完成數</th><th>總分</th></tr>${d.groupScores.map((x, i) => `<tr${x.id === d.myGroup ? ' class="mine"' : ''}><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">${esc(x.name)}${x.id === d.myGroup ? ' ⭐' : ''}${x.leaderName ? `<div class="cmeta" style="font-weight:400">組長 ${esc(x.leaderName)}</div>` : ''}</td><td>${x.n}</td><td>${x.done}</td><td><b>${x.total}</b></td></tr>`).join('')}</table></div><div style="height:12px"></div>` : ''}
   <div class="legend"><span class="l1">已通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>
+  ${lateBanner(c)}
   ${d.tasks.length ? `<div class="stamps">${d.tasks.map((t, i) => {
     const s = subOf(t.id), st = stampState(t, s);
     return `<button class="stamp ${st} ${t.kind === 'choice' ? 'quest-s' : ''} ${S.lastTask === t.id ? 'sel' : ''}" onclick="openTask('${t.id}')"><b>${esc(stampLabel(t, i))}</b><small>${st === 'todo' ? (t.dueDate ? fmtDue(t) : '待交') : STW[st]}</small>${s && s.isNew ? '<em></em>' : ''}</button>`;
@@ -1458,6 +1462,7 @@ function vCourse() {
   ${(c.feedbackOn === '1' || c.wrap) && !d.canManage ? (c.wrap || c.archived === '1' ? vFeedbackForm() : `<div class="panel" style="margin-top:28px;opacity:.85"><h3>📝 課程回饋</h3><p class="cmeta">課程總結後才會開放填寫，填完就能領取獎狀 🏅</p></div>`) : ''}`;
 }
 function fbKeep() { if ($('fbBest')) S.fbDraft = { cid: S.cd.course.id, best: val('fbBest'), improve: val('fbImprove'), wish: val('fbWish') }; }
+function lateBanner(c) { return lateOpenC(c) ? `<div class="wrapbar" style="margin:0 0 12px"><div style="font-size:26px">⏰</div><div class="grow"><b>開放補交到 ${c.lateUntil.slice(5).replace('-', '/')}</b><div class="cmeta">沒交的作業現在可以補交，把握機會！</div></div></div>` : ''; }
 function classGridHTML(d) {
   const G = d.classGrid; if (!G || !G.rows || !G.rows.length || !G.tasks.length) return '';
   const gf = S.cgG || '', groups = d.groups || [];
@@ -1609,7 +1614,8 @@ function vTask0() {
     ${t0.desc ? `<p class="desc">${nl(t0.desc)}</p>` : ''}${taskMediaHtml(t0)}</div>${questHtml(t0, s0)}`;
   }
   const t = curTask(), s = S.cd.subs.find(x => x.taskId === t.id), dr = S.draft, st = stampState(t, s);
-  const canEdit = !s || s.status !== 'pass';
+  const closed = taskClosed(t, S.cd.course) && !(s && s.status === 'revise') && !S.cd.canManage;
+  const canEdit = (!s || s.status !== 'pass') && !closed;
   return `${backBar(S.cd.course.title)}
   <div class="chead"><span class="st ${st}">${STW[st]}</span><h1 class="title">${esc(t.title)}</h1><div class="cmeta">${t.dueDate ? fmtDue(t) + ' 截止' : '不限時間'}　🪙 交作業 +${Number(t.coin) || 5}・通過再 +10</div>
   ${t.desc ? `<p class="desc">${nl(t.desc)}</p>` : ''}${taskMediaHtml(t)}</div>
@@ -1628,7 +1634,7 @@ function vTask0() {
       </div>${t.allowVideo === '1' ? '<div class="hint">影片限 1 分鐘、80MB 以內，太大的影片請改貼連結<br>📌 課程封存 30 天後會自動清除作業影片，照片和文字會保留</div>' : ''}
       <div id="fileList">${fileListHtml()}</div>` : ''}
     <button class="btn gold block" onclick="sendWork()">${s ? '重新送出' : '送出作業'}</button>`
-    : `<div class="empty">這份作業已通過，蓋章完成 ✓</div>`}`;
+    : closed ? `<div class="wrapbar" style="margin-top:16px"><div style="font-size:28px">⏰</div><div class="grow"><b>這個任務已經截止了</b><div class="cmeta">${s ? '截止後不能再修改' : '截止後不能再交作業'}，等管理員開放補交就可以${s ? '修改' : '補交'}囉</div></div></div>` : `<div class="empty">這份作業已通過，蓋章完成 ✓</div>`}`;
 }
 function fileListHtml() {
   const d = S.draft;
@@ -2270,6 +2276,15 @@ function bonusQuick(pre) {
     if (r) { bd.bonus = (bd.bonus || []).concat(r); render(); toast(`已幫 ${FN(m)} ${pts > 0 ? '加' : '扣'} ${Math.abs(pts)} 分 🌟`); }
   };
 }
+function lateRow(bd) {
+  if (bd.leaderOnly) return '';
+  const c = bd.course, on = lateOpenC(c);
+  return `<div class="quietrow${on ? '' : ' on'}"><div class="grow"><b>${on ? `⏰ 開放補交到 ${c.lateUntil.slice(5).replace('-', '/')}` : '⏰ 補交：目前關閉'}</b><div class="cmeta">${on ? '期間內沒交的作業都可以補交，到期自動關閉' : '截止後就不能交，可以統一開放幾天補交'}</div><div class="adchips" style="flex-wrap:wrap;overflow:visible;margin-top:8px">${[1, 3, 5, 7].map(n => `<button onclick="setLate(${n})">${on ? '改成' : '開放'} ${n} 天</button>`).join('')}${on ? '<button onclick="setLate(0)">關閉補交</button>' : ''}</div></div></div>`;
+}
+async function setLate(n) {
+  if (!confirm(n ? `開放補交 ${n} 天（到 ${lateDay(n - 1).slice(5).replace('-', '/')}）？\n沒交的夥伴會收到推播` : '確定關閉補交？')) return;
+  await run(async () => { const r = await api('setLate', { courseId: S.bd.course.id, days: n }); S.bd.course.lateUntil = r.lateUntil; render(); toast(n ? '已開放補交' : '已關閉補交'); }, '設定中…');
+}
 function quietRow(bd) {
   if (!S.me || S.me.user.role !== 'owner' || bd.leaderOnly) return '';
   const on = bd.course.quiet === '1';
@@ -2285,7 +2300,7 @@ function bClass0() {
   const icon = { pass: '✓', pending: '…', revise: '✎' };
   const R0 = ms.map(x => Object.assign({ x, last: lastSub(bd, x.m.id) }, rankScore(x.m.id))).sort((a, b) => b.total - a.total || (a.last || '9').localeCompare(b.last || '9'));
   const sum = k => R0.reduce((a, r) => a + r[k], 0), avg = Math.round(ms.reduce((a, x) => a + x.rate, 0) / ms.length * 100);
-  return `${quietRow(bd)}${rankFrozen() ? '<div class="hint" style="margin:0 0 10px">🔒 已發布總結，排名和分數固定在總結當下，補交作業不影響排名</div>' : ''}<div class="nums">
+  return `${quietRow(bd)}${lateRow(bd)}${rankFrozen() ? '<div class="hint" style="margin:0 0 10px">🔒 已發布總結，排名和分數固定在總結當下，補交作業不影響排名</div>' : ''}<div class="nums">
     <div class="num"><b>${ms.length}</b><span>參加人數</span></div>
     <div class="num"><b>${R0.reduce((a, r) => a + r.x.submitted, 0)}</b><span>完成數</span></div>
     <div class="num"><b>${(() => { const n = R0.reduce((a, r) => a + r.x.nTask, 0), d = R0.reduce((a, r) => a + Math.min(r.x.submitted, r.x.nTask), 0); return n ? Math.round(d / n * 100) + '<small style="font-size:.55em">%</small>' : '—'; })()}</b><span>完成率</span></div>
