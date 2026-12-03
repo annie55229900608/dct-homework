@@ -1139,7 +1139,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261203-2110';
+const APP_VER = '20261203-2120';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1844,7 +1844,8 @@ function vWrap() {
   const bd = S.bd, c = bd.course, W = (() => { try { return JSON.parse(c.wrap || 'null'); } catch (e) { return null; } })();
   if (!S.wd || S.wd.cid !== c.id) S.wd = { cid: c.id, ranks: W && W.cfg && W.cfg.length ? W.cfg.map(r => Object.assign({}, r)) : [{ points: 100, prize: '' }, { points: 80, prize: '' }, { points: 50, prize: '' }], others: W && W.others != null ? W.others : 50, note: W ? W.note || '' : '', groupRanks: W && W.groupCfg && W.groupCfg.length ? W.groupCfg.map(r => Object.assign({}, r)) : [{ points: 300, prize: '' }, { points: 200, prize: '' }, { points: 100, prize: '' }] };
   if (S.wd.late == null) S.wd.late = W ? 0 : 7;
-  const D = S.wd, L = wrapRank(bd), medal = i => ['🥇', '🥈', '🥉'][i] || '🏅';
+  const D = S.wd, L0 = wrapRank(bd), medal = i => ['🥇', '🥈', '🥉'][i] || '🏅';
+  const L = W ? L0.slice().sort((a, b) => { const ra = ((W.ranks || []).find(r => r.userId === a.x.m.id) || {}).rank || 999, rb = ((W.ranks || []).find(r => r.userId === b.x.m.id) || {}).rank || 999; return ra - rb; }) : L0;
   const won = {}; (W ? W.ranks : []).forEach(r => won[r.userId] = r);
   return `${backBar('全班成績')}<h1 class="title" style="margin-bottom:4px">🏆 課程結束總結</h1><div class="cmeta" style="margin-bottom:12px">${esc(c.title)}${W ? `・已於 ${fmtT(W.at)} 發布` : ''}</div>
   <div class="panel"><h3>設定得獎名額和獎勵</h3><div class="hint">依「總分（作業分＋額外加分）」排名；同分時，作業比較早交完的排前面。老師和管理員不列入排名</div>
@@ -1865,9 +1866,15 @@ function vWrap() {
     return GR.length ? `<h2 class="sec">${W ? '👥 小組獎狀' : '👥 小組排名預覽'}</h2>${GR.map(g => `<div class="urow wrow"><div style="font-size:30px;width:38px;text-align:center">${medal(g.rank - 1)}</div><div class="grow"><b>小組第${g.rank}名・${esc(g.name)}</b><div class="cmeta">總分 ${g.total}・完成 ${g.done} 份・${g.n} 人${Number(g.each) ? `・🪙 每人 +${g.each}` : ''}${g.prize ? `・🎁 ${esc(g.prize)}` : ''}</div></div>${W ? `<button class="btn sm" onclick="openGroupCert('${c.id}','${g.id}')">看獎狀</button>` : ''}</div>`).join('')}` : ''; })() : ''}
   <h2 class="sec">${W ? '頒獎結果・每位夥伴的獎狀' : '目前排名預覽'}</h2>
   ${L.map((r, i) => { const w = W ? won[r.x.m.id] : (i < D.ranks.length ? { rank: i + 1, points: D.ranks[i].points, prize: D.ranks[i].prize } : null);
-    return `<div class="urow wrow">${avatarHtml(r.x.m, 38)}<div class="grow"><b>${w ? medal(w.rank - 1) + ' 第' + w.rank + '名・' : ''}${esc(FN(r.x.m))}</b><div class="cmeta">總分 ${r.total}・交 ${r.x.submitted} 份${w && Number(w.points) ? `・🪙 +${w.points}` : ''}${w && w.prize ? `・🎁 ${esc(w.prize)}` : ''}${!w ? `・結業獎狀${Number(D.others) ? '・🪙 +' + D.others : ''}` : ''}</div></div>${W ? `<button class="btn sm" onclick="openCert('${c.id}','${r.x.m.id}')">看獎狀</button>` : ''}</div>`; }).join('') || '<div class="empty">還沒有成員</div>'}`;
+    return `<div class="urow wrow">${avatarHtml(r.x.m, 38)}<div class="grow"><b>${w ? medal(w.rank - 1) + ' 第' + w.rank + '名・' : ''}${esc(FN(r.x.m))}</b><div class="cmeta">總分 ${r.total}・交 ${r.x.submitted} 份${passLast(bd, r.x.m.id) ? `・最後通過的作業 ${fmtT(passLast(bd, r.x.m.id))} 交` : ''}${w && Number(w.points) ? `・🪙 +${w.points}` : ''}${w && w.prize ? `・🎁 ${esc(w.prize)}` : ''}${!w ? `・結業獎狀${Number(D.others) ? '・🪙 +' + D.others : ''}` : ''}</div></div>${W && w && w.rank > 1 ? `<button class="btn sm ghost" title="往前一名" onclick="swapRank(${w.rank})">▲</button>` : ''}${W ? `<button class="btn sm" onclick="openCert('${c.id}','${r.x.m.id}')">看獎狀</button>` : ''}</div>`; }).join('') || '<div class="empty">還沒有成員</div>'}`;
 }
 function lateDay(n) { const d = new Date(); d.setDate(d.getDate() + Number(n)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+async function swapRank(n) {
+  const W = JSON.parse(S.bd.course.wrap || 'null'), A = W.ranks.find(r => r.rank === n), B = W.ranks.find(r => r.rank === n - 1);
+  const nm = id => FN((S.bd.members || []).find(m => m.id === id) || {}) || '夥伴';
+  if (!confirm(`把「${nm(A.userId)}」調到第 ${n - 1} 名，「${nm(B.userId)}」改成第 ${n} 名？\n加分和獎品會跟著換`)) return;
+  await run(async () => { await api('swapRank', { courseId: S.bd.course.id, rank: n }); await loadBoard(S.bd.course.id); S.wd = null; render(); toast('名次已調整'); }, '調整中…');
+}
 async function rerankWrap() {
   if (!confirm('用總結當天的成績重新排名？\n獎品和加分會跟著新名次移動')) return;
   await run(async () => {
