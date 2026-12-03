@@ -1139,7 +1139,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261203-2040';
+const APP_VER = '20261203-2050';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1831,12 +1831,14 @@ function perTabs(items, dateOf, key) {
   return { html, list: items.filter(x => perOf(dateOf(x)) === cur), cur };
 }
 /* ---------- 課程結業總結 ---------- */
+function passLast(bd, uid) { return bd.subs.filter(s => s.userId === uid && s.status === 'pass').reduce((a, s) => String(s.submittedAt || '') > a ? String(s.submittedAt || '') : a, ''); }
+function tieCmp(bd, a, b) { return (passLast(bd, a) || '9').localeCompare(passLast(bd, b) || '9') || (lastSub(bd, a) || '9').localeCompare(lastSub(bd, b) || '9'); }
 function lastSub(bd, uid) { return bd.subs.filter(s => s.userId === uid).reduce((a, s) => s.submittedAt > a ? s.submittedAt : a, ''); }
 function wrapRank(bd) {
   const st = {}; (bd.course.admins || '').split(',').filter(Boolean).forEach(id => st[id] = 1); if (bd.course.createdBy) st[bd.course.createdBy] = 1;
   const keep = S.p.g; S.p.g = ''; const ms = memberStats(bd); S.p.g = keep;
   const wb = id => (bd.bonus || []).filter(b => b.userId === id && String(b.reason || '').indexOf('🏆 課程總結') === 0).reduce((a, b) => a + (Number(b.points) || 0), 0);
-  return ms.map(x => { const sc = scoreOf(x.m.id); return { x, total: sc.total - wb(x.m.id), last: lastSub(bd, x.m.id) }; }).sort((a, b) => b.total - a.total || (a.last || '9').localeCompare(b.last || '9'));
+  return ms.map(x => { const sc = scoreOf(x.m.id); return { x, total: sc.total - wb(x.m.id), last: lastSub(bd, x.m.id) }; }).sort((a, b) => b.total - a.total || tieCmp(bd, a.x.m.id, b.x.m.id));
 }
 function vWrap() {
   const bd = S.bd, c = bd.course, W = (() => { try { return JSON.parse(c.wrap || 'null'); } catch (e) { return null; } })();
@@ -1982,7 +1984,7 @@ async function exportCSV(name, rows) {
 function exportScores() {
   const bd = S.bd, ms = memberStats(bd), stat = { pass: '通過', pending: '待批改', revise: '需修改' }, t0 = today();
   const head = ['名次', '本名', 'LINE名字', '手機', '組別'].concat(bd.tasks.map((t, i) => stampLabel(t, i) + ' ' + t.title)).concat(['完成率', '作業分', '額外加分', '總分']);
-  const R0 = ms.map(x => Object.assign({ x }, rankScore(x.m.id))).sort((a, b) => b.total - a.total);
+  const R0 = ms.map(x => Object.assign({ x }, rankScore(x.m.id))).sort((a, b) => b.total - a.total || tieCmp(bd, a.x.m.id, b.x.m.id));
   const rows = R0.map((r, i) => [i + 1, r.x.m.realName || r.x.m.name, r.x.m.lineName || r.x.m.name, r.x.m.phone, gName(r.x.m.groupId) || ''].concat(bd.tasks.map(t => { const s = r.x.by[t.id]; return s ? stat[s.status] || s.status : !tFor(t, r.x.m.groupId) ? '不用交' : t.dueDate && t.dueDate < t0 ? '漏交' : ''; })).concat([Math.round(r.x.rate * 100) + '%', r.task, r.bonus, r.total]));
   exportCSV(bd.course.title + '_成績表_' + t0, [head].concat(rows));
 }
@@ -2298,7 +2300,7 @@ function bClass0() {
   const bd = S.bd, ms = memberStats(bd), t0 = today();
   if (!ms.length) return `<div class="empty">還沒有夥伴加入<br>到「設定」複製邀請連結發給大家</div>`;
   const icon = { pass: '✓', pending: '…', revise: '✎' };
-  const R0 = ms.map(x => Object.assign({ x, last: lastSub(bd, x.m.id) }, rankScore(x.m.id))).sort((a, b) => b.total - a.total || (a.last || '9').localeCompare(b.last || '9'));
+  const R0 = ms.map(x => Object.assign({ x, last: lastSub(bd, x.m.id) }, rankScore(x.m.id))).sort((a, b) => b.total - a.total || tieCmp(bd, a.x.m.id, b.x.m.id));
   const sum = k => R0.reduce((a, r) => a + r[k], 0), avg = Math.round(ms.reduce((a, x) => a + x.rate, 0) / ms.length * 100);
   return `${quietRow(bd)}${lateRow(bd)}${rankFrozen() ? '<div class="hint" style="margin:0 0 10px">🔒 已發布總結，排名和分數固定在總結當下，補交作業不影響排名</div>' : ''}<div class="nums">
     <div class="num"><b>${ms.length}</b><span>參加人數</span></div>
