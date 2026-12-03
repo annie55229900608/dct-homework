@@ -1136,7 +1136,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261203-1500';
+const APP_VER = '20261203-1650';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -3529,6 +3529,7 @@ function nfGo(g) {
   if (!g) return; const p = g.split(':');
   if (p[0] === 'c') return openCourse(p[1]);
   if (p[0] === 'fbm') return goFeedback(p[1]);
+  if (p[0] === 'pet') return tab('pet');
   if (p[0] === 'shop') { S.petTab = 'food'; tab('pet'); setTimeout(() => { const h = [...document.querySelectorAll('.shophead')].find(x => /夜市/.test(x.textContent)); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); return; }
   if (p[0] === 't') { const k = 'cd_' + p[1]; if (MEM[k] || (S.cd && S.cd.course && S.cd.course.id === p[1])) { S.cd = MEM[k] || S.cd; return openTask(p[2]); } return run(async () => { await loadCourse(p[1]); go('course', { id: p[1] }); openTask(p[2]); }, '載入中…'); }
   if (p[0] === 'r') return run(async () => { await loadBoard(p[1]); go('board', { id: p[1], tab: 'review', f: 'pending' }); if (S.bd.subs.find(x => x.id === p[2])) openReview(p[2]); }, '載入中…');
