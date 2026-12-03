@@ -1139,7 +1139,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261203-2030';
+const APP_VER = '20261203-2040';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1836,7 +1836,7 @@ function wrapRank(bd) {
   const st = {}; (bd.course.admins || '').split(',').filter(Boolean).forEach(id => st[id] = 1); if (bd.course.createdBy) st[bd.course.createdBy] = 1;
   const keep = S.p.g; S.p.g = ''; const ms = memberStats(bd); S.p.g = keep;
   const wb = id => (bd.bonus || []).filter(b => b.userId === id && String(b.reason || '').indexOf('🏆 課程總結') === 0).reduce((a, b) => a + (Number(b.points) || 0), 0);
-  return ms.filter(x => !st[x.m.id]).map(x => { const sc = scoreOf(x.m.id); return { x, total: sc.total - wb(x.m.id), last: lastSub(bd, x.m.id) }; }).sort((a, b) => b.total - a.total || (a.last || '9').localeCompare(b.last || '9'));
+  return ms.map(x => { const sc = scoreOf(x.m.id); return { x, total: sc.total - wb(x.m.id), last: lastSub(bd, x.m.id) }; }).sort((a, b) => b.total - a.total || (a.last || '9').localeCompare(b.last || '9'));
 }
 function vWrap() {
   const bd = S.bd, c = bd.course, W = (() => { try { return JSON.parse(c.wrap || 'null'); } catch (e) { return null; } })();
