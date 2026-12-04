@@ -355,10 +355,44 @@ html,body{height:100%;overflow:hidden}
 #printRep table{width:100%;border-collapse:collapse;margin:4px 0 6px}
 #printRep th,#printRep td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top;color:#222;background:#fff}
 #printRep th{background:#f0f2f8;white-space:nowrap}#printRep .pp td:last-child{white-space:nowrap}
+#printRep .ppwrap{display:none}#printRep.det .ppwrap{display:block}
+#printRep .mxw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#printRep table.pmx{font-size:11px;width:auto;min-width:100%}#printRep .pmx th,#printRep .pmx td{text-align:center;padding:3px 4px;white-space:nowrap;line-height:1.3}
+#printRep .pmx th span{font-weight:400;color:#666;font-size:10px}#printRep .pmx .nm{text-align:left;font-weight:700}
+#printRep .pmx td.ok,#printRep .lg .ok{background:#E3F6E6;color:#1E6B34}#printRep .pmx td.wt,#printRep .lg .wt{background:#FFF4CC;color:#8A6A00}#printRep .pmx td.rv,#printRep .lg .rv{background:#FFE6D6;color:#B0501E}
+#printRep .pmx td.no,#printRep .lg .no{background:#FFE1E6;color:#C0283E;font-weight:700}#printRep .pmx td.nd,#printRep .lg .nd{background:#F4F4F6;color:#999}#printRep .pmx td.na,#printRep .lg .na{color:#bbb}
+#printRep .pmx small{font-size:9px}#printRep .pmx tr.tot td{background:#F0F2F8}#printRep .nr{color:#C0283E}
+#printRep .lg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;font-size:11px}#printRep .lg span{padding:2px 6px;border-radius:4px;border:1px solid #ddd}
+@media print{#printRep .mxw{overflow:visible}#printRep table.pmx{page-break-inside:auto}#printRep .pmx tr{page-break-inside:avoid}#printRep .pmx td.ok,#printRep .pmx td.wt,#printRep .pmx td.rv,#printRep .pmx td.no,#printRep .pmx td.nd{-webkit-print-color-adjust:exact;print-color-adjust:exact}#printRep .lg span{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:A4 landscape;margin:8mm}
 #printRep .pp{break-inside:avoid;page-break-inside:avoid;margin:12px 0}
 #printRep .pp h3{font-size:14px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:#222}
 #printRep .pp h3 small{font-weight:400;color:#777}#printRep .pp h3 span{margin-left:auto;font-weight:400;font-size:12px;color:#444}
 @media print{body.printing>*:not(#printRep){display:none!important}body.printing{background:#fff!important}#printRep{position:static;overflow:visible}#printRep .prbar{display:none}@page{margin:12mm}}
+.shophead.hnhead{background:linear-gradient(135deg,#FFF3C4,#FFE0EC)!important;color:#7A4B00!important;border:1.5px solid #E8B23A}.shophead.hnhead small{display:block;font-size:12px;font-weight:600;color:#9A6A20;margin-top:2px}
+.hncard{background:linear-gradient(135deg,#FFF9E6,#FFF3F8);border:1.5px solid #F0D38A;border-radius:16px;padding:12px 14px;margin:0 0 10px;color:#3A2A10;box-shadow:0 3px 12px rgba(200,150,40,.15)}
+.hncard.open{border-color:#E8B23A;box-shadow:0 0 0 3px rgba(245,203,74,.25),0 4px 14px rgba(200,150,40,.2)}
+.hnh{display:flex;justify-content:space-between;align-items:center;gap:8px}.hnh b{font-size:16px;color:#7A4B00}
+.hnst{font-size:12px;padding:2px 8px;border-radius:20px;background:#EEE;color:#777;white-space:nowrap}.hnst.on{background:#E8B23A;color:#fff}
+.hnwon{font-size:12px;padding:2px 8px;border-radius:20px;background:#D93A4A;color:#fff;white-space:nowrap}
+.hncond{margin:6px 0;font-size:14px;line-height:1.5;color:#4A3A20;white-space:pre-wrap}
+.hnwin{font-size:13px;color:#8A5A00;margin-top:6px}.hncard .hint,.hncard .cmeta{color:#9A7434!important}
+.hnrw{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;justify-content:center}
+.hnit{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:12px;padding:6px 4px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.hnit .accico{width:100%;height:auto;max-height:46px}.hnit small{font-size:11px;color:#6A5A3A;text-align:center;line-height:1.25;margin-top:2px}
+.hntop{display:flex;gap:6px;margin:2px 0 8px}.hntop button{flex:1;margin:0!important;padding:8px 4px!important;font-size:13px!important;min-height:0!important;border-radius:20px!important}html .sysbox .hntop button:last-child,html.petmode .sysbox .hntop button:last-child{background:rgba(255,255,255,.15)!important;color:#fff!important}
+.hnlist{max-height:36vh;overflow:auto;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}html .sysbox .hnlist button,html.petmode .sysbox .hnlist button{margin:0!important;padding:10px 12px!important;min-height:0!important;font-size:15px!important;text-align:left!important;background:rgba(255,255,255,.92)!important;color:#1E2A4F!important;border:2px solid transparent!important;border-radius:12px!important;box-shadow:none!important}html .sysbox .hnlist button.on,html.petmode .sysbox .hnlist button.on{background:#FFF0C2!important;border-color:#E8B23A!important}.hnlist button:disabled{opacity:.5}
+.hnpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+html .sysbox .hnpick button,html.petmode .sysbox .hnpick button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px!important;margin:0!important;background:#fff!important;color:#3A2A10!important;border:1.5px solid #EEE!important;border-radius:12px!important;font-size:11px!important;min-height:0!important}
+html .sysbox .hnpick button.on,html.petmode .sysbox .hnpick button.on{border-color:#E8B23A!important;background:#FFF6D6!important}
+.hnpick .accico{width:100%;height:38px}.hnpick i{position:absolute;top:-6px;right:-4px;background:#E8B23A;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:10px;padding:1px 6px}
+.gask button.on{background:#FFF0C2!important;border-color:#E8B23A!important}
+.hnpop h3{margin:6px 0 2px}.hnpop .hncond{background:#FFF8E6;border-radius:10px;padding:8px 10px}
+.item.honor{background:linear-gradient(160deg,#FFF9E6,#FFF0F6)!important;border:1.5px solid #F0D38A!important}
+.item .hnbag{position:absolute;top:6px;right:6px;background:#D93A4A;color:#fff;font-size:11px;font-weight:800;border-radius:10px;padding:1px 6px}
+.ccard{position:relative}.ccard .pinb{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:16px;display:flex;align-items:center;justify-content:center;opacity:.45;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.ccard .pinb.on{opacity:1;background:#FFF0C2}.ccard.pinned{box-shadow:0 0 0 2px #E8B23A,0 4px 14px rgba(0,0,0,.12)}
+.ccard .ctop{padding-right:40px}
 </style>
 <style id="pinkTheme">
 :root{--bg:#FFE8F4;--bg2:#FFF6FA;--card:rgba(255,255,255,.72);--line:#F2C6D7;--gold:#C8748A;--gold2:#E2A2B6;--ink:#2C2226;--mute:#8A6B78;--pend:#5B84D6;--revise:#E0883A;--late:#D65A6A;--serif:"Cormorant Garamond","Noto Serif TC",Georgia,serif}
@@ -1157,7 +1191,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261204-1420';
+const APP_VER = '20261205-0010';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1367,7 +1401,7 @@ async function doAuth(e) {
 
 /* ---------- 首頁 ---------- */
 function vHome() {
-  const m = S.me, act = m.courses.filter(c => !ended(c)), past = m.courses.filter(ended);
+  const m = S.me, act = sortCourses(m.courses.filter(c => !ended(c))), past = sortCourses(m.courses.filter(ended));
   return `<header class="top"><div><div class="hi">嗨，${esc(FN(m.user))}</div><h1 class="title bxt">DCT <i>x</i> 大瑩家</h1></div><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="bell" onclick="openNotifs()" aria-label="系統通知">🔔${nfNew() ? `<i>${nfNew() > 99 ? '99+' : nfNew()}</i>` : ''}</button><button class="btn sm" onclick="openNotices()">📢 公告</button></div></header>
   ${m.unreadNotices ? `<button class="notice-bar" onclick="openNotices()">📢 你有 ${m.unreadNotices} 則新公告，點我查看</button>` : ''}
   ${(m.leads || []).length ? `<h2 class="sec">👑 我帶的小組</h2>${m.leads.map(l => `<button class="qcard" onclick="openBoard('${l.courseId}')"><div class="q1"><b>${esc(l.title)}</b>${l.pending ? `<span class="st pending">待批改 ${l.pending}</span>` : ''}</div><div class="cmeta">${esc(l.groups.join('、'))}・組員 ${l.members} 人</div></button>`).join('')}` : ''}
@@ -1405,7 +1439,8 @@ function todoPop() {
   setTimeout(() => sysPop({ title: '📌 你有事情要處理喔', body: lines.join('\n'), btn: '去看看', then: () => { tab('home'); } }), 900);
 }
 function courseCard(c) {
-  return `<button class="ccard" onclick="openCourse('${c.id}')">
+  const pin = ((S.me && S.me.pins) || []).indexOf(c.id) >= 0;
+  return `<button class="ccard ${pin ? 'pinned' : ''}" onclick="openCourse('${c.id}')"><span role="button" aria-label="置頂" class="pinb ${pin ? 'on' : ''}" onclick="event.stopPropagation();togglePin('${c.id}')">📌</span>
     <div class="ctop"><span class="chip">${TYPE[c.type] || ''}</span>${c.unread ? `<span class="badge">${c.unread} 則新批改</span>` : ''}</div>
     <div class="ctitle">${esc(c.title)}</div>
     <div class="cmeta">${dateRange(c)}</div>
@@ -1428,7 +1463,7 @@ function groupAsk() {
   const d = S.cd; if (S.v !== 'course' || !d || !d.course) return;
   const c = d.course; S.gAsk = S.gAsk || {};
   if (c.groupSelf !== '1' || !(d.groups || []).length || d.myGroup || c.archived === '1' || S.gAsk[c.id]) return;
-  if (document.querySelector('.sysmodal')) { setTimeout(groupAsk, 1200); return; }
+  if (document.querySelector('.sysmodal') || (typeof typing === 'function' && typing())) { setTimeout(groupAsk, 1200); return; }
   S.gAsk[c.id] = 1;
   const el = document.createElement('div'); el.className = 'sysmodal gaskm';
   el.innerHTML = `<div class="sysbox"><div class="ding">叮！【系統提示】</div><h3>👥 選擇你的組別</h3><p style="text-align:center">「${esc(c.title)}」有分組，請選擇你的組別</p><div class="gask">${d.groups.map(g => `<button data-g="${esc(g.id)}">${esc(g.name)}${g.leaderName ? '<small>組長 ' + esc(g.leaderName) + '</small>' : ''}</button>`).join('')}</div><button class="gask-later">等一下再選</button></div>`;
@@ -1443,10 +1478,11 @@ function certAuto() {
   if (document.querySelector('.sysmodal')) return setTimeout(certAuto, 1500);
   store.set(k, '1'); openCert(c.id);
 }
+function hnCourse() { const d = S.cd; if (S.v !== 'course' || !d || !d.course || d.canManage) return; hnPopNew((d.honors || []).map(h => Object.assign({ courseTitle: d.course.title }, h))); }
 function openCourse(id) {
   const k = 'cd_' + id;
-  if (MEM[k]) { S.cd = MEM[k]; go('course', { id }); setTimeout(groupAsk, 500); setTimeout(certAuto, 900); bgFresh(k, () => api('getCourse', { courseId: id }), v => { if (S.cd && S.cd.course && S.cd.course.id === id) S.cd = v; }, () => S.v === 'course' && S.p.id === id); return; }
-  run(async () => { await loadCourse(id); go('course', { id }); setTimeout(groupAsk, 400); setTimeout(certAuto, 800); }, '載入中…');
+  if (MEM[k]) { S.cd = MEM[k]; go('course', { id }); setTimeout(groupAsk, 500); setTimeout(certAuto, 900); setTimeout(hnCourse, 1400); bgFresh(k, () => api('getCourse', { courseId: id }), v => { if (S.cd && S.cd.course && S.cd.course.id === id) S.cd = v; }, () => S.v === 'course' && S.p.id === id); return; }
+  run(async () => { await loadCourse(id); go('course', { id }); setTimeout(groupAsk, 400); setTimeout(certAuto, 800); setTimeout(hnCourse, 1400); }, '載入中…');
 }
 
 /* ---------- 課程（夥伴） ---------- */
@@ -1467,7 +1503,7 @@ function vCourse() {
   ${d.tasks.length ? (() => { const ids = {}; d.tasks.forEach(t => ids[t.id] = 1); const ms = d.subs.filter(x => ids[x.taskId]); return `<div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b>${ms.length}<small style="font-size:.55em;opacity:.7">/${d.tasks.length}</small></b><span>我的完成數</span></div><div class="num"><b>${ms.filter(x => x.status === 'pass').length}</b><span>已通過</span></div><div class="num"><b>${d.tasks.length - ms.length}</b><span>還沒交</span></div></div>`; })() : ''}
   ${(d.groupScores || []).length ? `<h2 class="sec">👥 小組排行</h2><div class="mx"><table class="score"><tr><th>#</th><th>組別</th><th>人數</th><th>完成數</th><th>總分</th></tr>${d.groupScores.map((x, i) => `<tr${x.id === d.myGroup ? ' class="mine"' : ''}><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">${esc(x.name)}${x.id === d.myGroup ? ' ⭐' : ''}${x.leaderName ? `<div class="cmeta" style="font-weight:400">組長 ${esc(x.leaderName)}</div>` : ''}</td><td>${x.n}</td><td>${x.done}</td><td><b>${x.total}</b></td></tr>`).join('')}</table></div><div style="height:12px"></div>` : ''}
   <div class="legend"><span class="l1">已通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>
-  ${lateBanner(c)}
+  ${honorBanner(d)}${lateBanner(c)}
   ${d.tasks.length ? `<div class="stamps">${d.tasks.map((t, i) => {
     const s = subOf(t.id), st = stampState(t, s);
     return `<button class="stamp ${st} ${t.kind === 'choice' ? 'quest-s' : ''} ${S.lastTask === t.id ? 'sel' : ''}" onclick="openTask('${t.id}')"><b>${esc(stampLabel(t, i))}</b><small>${st === 'todo' ? (t.dueDate ? fmtDue(t) : '待交') : STW[st]}</small>${s && s.isNew ? '<em></em>' : ''}</button>`;
@@ -1877,6 +1913,7 @@ function vWrap() {
   const won0 = {}; (W ? W.ranks : []).forEach(r => won0[r.userId] = r);
   const won = W && S.rkOrd && S.rkOrd.cid === c.id ? Object.fromEntries(L.slice(0, cfg.length).map((r, i) => [r.x.m.id, { rank: i + 1, points: cfg[i].points, prize: cfg[i].prize }])) : won0;
   return `${backBar('全班成績')}<h1 class="title" style="margin-bottom:4px">🏆 課程結束總結</h1><div class="cmeta" style="margin-bottom:12px">${esc(c.title)}${W ? `・已於 ${fmtT(W.at)} 發布` : ''}</div>
+  <button class="btn block" style="margin:0 0 12px;white-space:normal;line-height:1.4;background:linear-gradient(135deg,#FFF6D6,#FFE7F0);color:#7A4B00;border:1.5px solid #E8B23A" onclick="hnGrantPop('', ${esc(JSON.stringify(L.slice(0, Math.max(3, cfg.length)).map(r => r.x.m.id)))})">🎖 頒發限定榮譽獎勵給得獎者</button>
   <div class="panel"><h3>設定得獎名額和獎勵</h3><div class="hint">依「總分（作業分＋額外加分）」排名；同分時，作業比較早交完的排前面。老師和管理員不列入排名</div>
     ${D.ranks.map((r, i) => `<div class="grow-row"><b style="min-width:62px">${medal(i)} 第${i + 1}名</b><input type="number" inputmode="numeric" value="${r.points}" oninput="S.wd.ranks[${i}].points=this.value" placeholder="加分" style="width:74px;flex:0 0 74px"><span class="cmeta">分</span><input value="${esc(r.prize)}" oninput="S.wd.ranks[${i}].prize=this.value" placeholder="獎品（選填）" style="flex:1"><button class="btn sm ghost" onclick="S.wd.ranks.splice(${i},1);render()">✕</button></div>`).join('')}
     <button class="btn sm ghost" onclick="S.wd.ranks.push({points:50,prize:''});render()">＋ 增加名額</button>
@@ -1986,7 +2023,7 @@ function vAdmin() {
   const a = S.ad, P = a.pendingList || [], own = !!a.overview;
   const ago = iso => { const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000); return h < 1 ? '剛剛' : h < 24 ? h + ' 小時前' : Math.floor(h / 24) + ' 天前'; };
   const L0 = a.courses.filter(c => !S.adBy || c.createdBy === S.adBy), PT = perTabs(L0, c => c.endDate || c.startDate || c.createdAt, 'adPer');
-  const L = PT.list.slice().sort((x, y) => (x.archived === '1') - (y.archived === '1') || (y.toReview || 0) - (x.toReview || 0) || (y.waiting || 0) - (x.waiting || 0));
+  const L = PT.list.slice().sort((x, y) => (x.archived === '1') - (y.archived === '1') || String(y.createdAt || y.startDate || '').localeCompare(String(x.createdAt || x.startDate || '')));
   return `<header class="top"><div><div class="hi">${S.me.user.role === 'owner' ? '👑 最高管理員' : '管理員'}</div><h1 class="title">課程管理</h1></div>${isAdmin() ? `<button class="btn gold" onclick="go('courseEdit',{})">＋ 新增課程</button>` : ''}</header>
   ${own && a.overview.levelCounts ? lvCountHTML(a.overview.levelCounts, Object.values(a.overview.levelCounts).reduce((x, y) => x + y, 0)) : ''}
   <div class="panel pendp"><h3 style="margin-top:0">📝 需要回覆的作業${P.length ? `（${P.length}）` : ''}</h3>
@@ -2132,7 +2169,7 @@ function vBoard() {
   const bd = S.bd, c = bd.course, tb = S.p.tab;
   const pend = bd.subs.filter(s => s.status === 'pending' && bd.tasks.some(t => t.id === s.taskId)).length;
   const waiting = bd.members.filter(m => m.status === 'pending').length;
-  let tabs = [['class', '全班成績'], ['review', '批改' + (pend ? ' ' + pend : '')], ['tasks', '任務'], ['setting', '設定' + (waiting ? ' ' + waiting : '')], ['care', '需要關心'], ['fb', '回饋']];
+  let tabs = [['class', '全班成績'], ['review', '批改' + (pend ? ' ' + pend : '')], ['tasks', '任務'], ['setting', '設定' + (waiting ? ' ' + waiting : '')], ['care', '需要關心'], ['honor', '🎖 榮譽'], ['fb', '回饋']];
   if (bd.leaderOnly) { tabs = tabs.filter(x => ['review', 'class', 'care'].indexOf(x[0]) >= 0); if (['review', 'class', 'care'].indexOf(tb) < 0) S.p.tab = 'class'; }
   const G = bd.groups || [], gShow = bd.leaderOnly ? G.filter(g => (bd.myLeads || []).indexOf(g.id) >= 0) : G;
   return `<div class="bdtop">${backBar('課程管理')}${bd.leaderOnly ? '' : `<div class="bdact"><button class="btn sm gold" onclick="go('taskEdit',{})">＋ 新增任務</button><button class="btn sm" onclick="S.p.tab='setting';render()">⚙️ 設定</button></div>`}</div>
@@ -2140,7 +2177,7 @@ function vBoard() {
   ${bd.leaderOnly ? `<div class="leadbar">👑 你是 ${esc(gShow.map(g => g.name).join('、'))} 的組長・可以批改組員作業、幫組員加分<button class="btn sm gold" onclick="go('noticeEdit',{})">📢 發公告給小組</button></div>` : ''}
   <div class="tabs">${tabs.map(([k, l]) => `<button class="${S.p.tab === k ? 'on' : ''}" onclick="S.p.tab='${k}';render()">${l}</button>`).join('')}</div>
   ${gShow.length > 1 && ['review', 'class', 'care'].indexOf(S.p.tab) >= 0 ? `<div class="adchips">${[['', '全部組別']].concat(gShow.map(g => [g.id, g.name])).concat(bd.leaderOnly ? [] : [['__none', '未分組']]).map(([k, l]) => `<button class="${(S.p.g || '') === k ? 'on' : ''}" onclick="S.p.g='${k}';render()">${esc(l)}</button>`).join('')}</div>` : ''}
-  ${(({ review: bReview, class: bClass, care: bCare, fb: bFb, tasks: bTasks, setting: bSetting })[S.p.tab] || bReview)()}`;
+  ${(({ review: bReview, class: bClass, care: bCare, fb: bFb, tasks: bTasks, setting: bSetting, honor: bHonor })[S.p.tab] || bReview)()}`;
 }
 function whoCard(m) {
   return `<div class="row" style="gap:10px;align-items:center;margin:6px 0 8px">${avatarHtml(m, 52)}<b style="font-size:17px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)">${esc(m.realName || m.name)}</b></div><div class="whocard"><div><span>級別</span><b>${esc(m.level || '未填')}</b></div><div><span>上家</span><b>${esc(upTxt(m) || '未填')}</b></div><div><span>皇家</span><b>${esc(m.royal || '未填')}</b></div><div><span>IG</span>${m.ig ? `<a href="https://instagram.com/${encodeURIComponent(m.ig)}" target="_blank" rel="noopener">@${esc(m.ig)} ↗</a>` : '<b>未填</b>'}</div>
@@ -2301,6 +2338,135 @@ function bClass() {
   const gb = g && g !== '__none' ? `<button class="btn gold" onclick="groupBonusPop('${g}')">🎁 「${esc(gName(g))}」組別加分</button>` : '';
   return selfJoinRow() + `<div class="row" style="gap:8px;margin:0 0 12px;flex-wrap:wrap"><button class="btn gold" onclick="bonusQuick()">🌟 額外加分</button>${gb}</div>` + bPendTop() + rosterHTML(R, true) + groupLogHTML() + bClass0();
 }
+/* ===== 🎖 榮譽限定獎勵：管理員頒發 ===== */
+const HN_KEYS = ['hn_goldwings', 'hn_starwings', 'hn_crystalwings', 'hn_laurel', 'hn_medal', 'hn_goldcake', 'hn_starcandy', 'hn_feast', 'hn_trophy', 'hn_medalwall', 'hn_carpet'];
+const HN_INFO = { hn_goldwings: ['wear', '榮耀天使翅膀'], hn_starwings: ['wear', '星光天使翅膀'], hn_crystalwings: ['wear', '珍珠水晶蝶翼'], hn_laurel: ['wear', '冠軍皇冠'], hn_medal: ['wear', '榮譽金牌'], hn_goldcake: ['food', '冠軍金獎蛋糕'], hn_starcandy: ['food', '榮耀星星糖'], hn_feast: ['food', '慶功宴大餐'], hn_trophy: ['home', '冠軍金獎盃'], hn_medalwall: ['home', '榮譽獎牌牆'], hn_carpet: ['home', '星光紅毯'] };
+function hnIco(k) { const t = (HN_INFO[k] || [])[0]; return t === 'food' ? foodIcon(k) : t === 'home' ? homeIcon(k) : ACC[k] ? accIcon(k) : ''; }
+function hnNames(items) { return (items || []).map(i => (HN_INFO[i.k] || [, i.k])[1] + ((HN_INFO[i.k] || [])[0] === 'food' && i.n > 1 ? ' ×' + i.n : '')).join('、'); }
+function hnRewards(items, sz) { return `<div class="hnrw">${(items || []).map(i => `<span class="hnit" style="width:${sz || 54}px">${hnIco(i.k)}<small>${esc((HN_INFO[i.k] || [, ''])[1])}${(HN_INFO[i.k] || [])[0] === 'food' && i.n > 1 ? ' ×' + i.n : ''}</small></span>`).join('')}</div>`; }
+function hnCard(h, admin) {
+  const me = S.me.user.id, won = (h.winners || []).some(w => w.id === me), past = h.deadline && h.deadline < today();
+  return `<div class="hncard ${h.status === 'open' && !past ? 'open' : ''}"><div class="hnh"><b>🎖 ${esc(h.title)}</b>${won ? '<span class="hnwon">🏅 你已獲得</span>' : h.status === 'open' ? (past ? '<span class="hnst">已截止</span>' : '<span class="hnst on">爭取中</span>') : '<span class="hnst">已頒發</span>'}</div>
+    ${h.cond ? `<div class="hncond">🎯 ${esc(h.cond)}</div>` : ''}${h.deadline ? `<div class="cmeta">⏰ ${h.deadline.slice(5).replace('-', '/')} 截止</div>` : ''}
+    ${hnRewards(h.items)}
+    ${(h.winners || []).length ? `<div class="hnwin">🏅 獲得者：${h.winners.map(w => esc(w.name)).join('、')}</div>` : ''}
+    ${admin ? `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm gold" onclick="hnGrantPop('${h.id}')">🎁 頒發給…</button>${h.status === 'open' ? `<button class="btn sm" onclick="hnEditPop('${h.id}')">✏️ 編輯</button>` : ''}<button class="btn sm ghost" onclick="hnDel('${h.id}')">🗑 ${(h.winners || []).length ? '結束' : '刪除'}</button></div>` : '<div class="hint" style="margin:6px 0 0">👑 商店買不到・只有管理員頒發才拿得到・獲得者限定使用 7 天</div>'}</div>`;
+}
+function honorBanner(d) {
+  const L = (d.honors || []).filter(h => h.status !== 'closed'); if (!L.length) return '';
+  return `<div id="hnPanel"><h2 class="sec">🎖 限定榮譽獎勵</h2>${L.map(h => hnCard(h, false)).join('')}</div>`;
+}
+function bHonor() {
+  const L = S.bd.honors || [];
+  return `<div class="hint" style="margin-top:0">限定翅膀、皇冠、食物、佈置・<b>只有管理員頒發才拿得到，商店不能買</b><br>適合當課程額外獎勵（全勤、前三名、最佳進步…）<br>發布條件後，課程夥伴會收到通知和跳窗提醒・獲得者可免費使用 <b>7 天</b>，到期自動收回</div>
+  <div class="row" style="gap:8px;margin:8px 0 14px;flex-wrap:wrap"><button class="btn gold" onclick="hnEditPop()">📣 發布榮譽挑戰（設條件）</button><button class="btn" onclick="hnGrantPop()">🎁 直接頒發</button></div>
+  ${L.length ? L.map(h => hnCard(h, true)).join('') : '<div class="empty">還沒有榮譽獎勵<br>按上面發布一個，讓大家努力爭取吧！</div>'}`;
+}
+function hnPicker(sel) {
+  return `<div class="hnpick">${HN_KEYS.map(k => { const n = sel[k] || 0, food = HN_INFO[k][0] === 'food'; return `<button data-k="${k}" class="${n ? 'on' : ''}">${hnIco(k)}<small>${HN_INFO[k][1]}</small>${n ? `<i>${food ? '×' + n : '✓'}</i>` : ''}</button>`; }).join('')}</div><div class="hint" style="margin:2px 0 8px">點選要頒發的獎勵・食物可以點多次增加份數（最多 ×5，再點一次歸零）</div>`;
+}
+function hnSelItems(sel) { return Object.keys(sel).filter(k => sel[k]).map(k => ({ k, n: sel[k] })); }
+function hnTap(sel, k) { const food = HN_INFO[k][0] === 'food'; sel[k] = food ? ((sel[k] || 0) >= 5 ? 0 : (sel[k] || 0) + 1) : (sel[k] ? 0 : 1); }
+function hnEditPop(id) {
+  const bd = S.bd, h = id ? (bd.honors || []).find(x => x.id === id) : null, sel = {}; if (h) h.items.forEach(i => sel[i.k] = i.n);
+  const el = document.createElement('div'); el.className = 'sysmodal';
+  const draw = () => { const t = el.querySelector('#hnT'), c = el.querySelector('#hnC'), dl = el.querySelector('#hnD'), keep = t ? [t.value, c.value, dl.value] : [h ? h.title : '', h ? h.cond : '', h ? h.deadline : ''];
+    el.innerHTML = `<div class="sysbox" style="max-height:88vh;overflow:auto"><div class="ding">叮！【榮譽挑戰】</div><h3>${h ? '✏️ 編輯榮譽挑戰' : '📣 發布榮譽挑戰'}</h3>
+    <label class="f">獎勵名稱</label><input id="hnT" maxlength="40" placeholder="例如：全勤王者" value="${esc(keep[0])}">
+    <label class="f">怎麼獲得（條件）</label><textarea id="hnC" rows="3" maxlength="300" placeholder="例如：20 天任務全部通過、前 3 名交完的夥伴">${esc(keep[1])}</textarea>
+    <label class="f">截止日（選填）</label><input id="hnD" type="date" value="${esc(keep[2] || '')}">
+    <label class="f">獎勵（可複選）</label>${hnPicker(sel)}
+    ${h ? '' : '<div class="hint" style="margin:0 0 8px">📣 發布後會推播通知課程所有夥伴</div>'}
+    <button data-a="ok">${h ? '儲存' : '發布並通知大家'}</button><button data-a="x" class="gask-later" style="margin-top:8px">取消</button></div>`; };
+  draw(); document.body.appendChild(el);
+  el.onclick = async e => { const b = e.target.closest('button'); if (!b) { if (e.target === el) el.remove(); return; }
+    if (b.dataset.k) { hnTap(sel, b.dataset.k); draw(); return; }
+    if (b.dataset.a === 'x') return el.remove();
+    const items = hnSelItems(sel), title = el.querySelector('#hnT').value.trim(), cond = el.querySelector('#hnC').value.trim(), deadline = el.querySelector('#hnD').value;
+    if (!title) return toast('請輸入獎勵名稱'); if (!cond) return toast('請輸入獲得條件'); if (!items.length) return toast('請選至少一個獎勵');
+    const r = await run(() => api('honorSave', { courseId: bd.course.id, id: id || '', title, cond, deadline, items }), '發布中…');
+    if (r) { el.remove(); bd.honors = r; delete MEM['bd_' + bd.course.id]; render(); toast(id ? '已儲存' : '📣 已發布，課程夥伴都收到通知了'); } };
+}
+function hnGrantPop(hid, pre) {
+  const bd = S.bd, h = hid ? (bd.honors || []).find(x => x.id === hid) : null, sel = {}, pick = {}; (pre || []).forEach(id => pick[id] = 1);
+  const got = {}; if (h) (h.winners || []).forEach(w => got[w.id] = 1);
+  const act = (bd.allMembers || bd.members || []).filter(m => m.status === 'active').sort(lvSort);
+  const rk = (() => { try { const ms = memberStats(bd); return ms.map(x => Object.assign({ id: x.m.id }, rankScore(x.m.id))).sort((a, b) => b.total - a.total || tieCmp(bd, a.id, b.id)).map(x => x.id); } catch (e) { return []; } })();
+  const el = document.createElement('div'); el.className = 'sysmodal'; let q = '';
+  const draw = () => { const t = el.querySelector('#hgT'), keep = t ? t.value : (pre && pre.length ? '課程排名前 ' + pre.length + ' 名' : '');
+    const n = Object.keys(pick).filter(k => pick[k]).length;
+    el.innerHTML = `<div class="sysbox" style="max-height:88vh;overflow:auto"><div class="ding">叮！【頒發榮譽】</div><h3>🎁 ${h ? '頒發「' + esc(h.title) + '」' : '直接頒發限定獎勵'}</h3>
+    ${h ? hnRewards(h.items, 48) : `<label class="f">頒發原因</label><input id="hgT" maxlength="40" placeholder="例如：課程第一名、最佳進步獎" value="${esc(keep)}"><label class="f">獎勵（可複選）</label>${hnPicker(sel)}`}
+    <label class="f">頒發給誰（已選 ${n} 人）</label>
+    <div class="hntop">${[1, 3, 5].map(k => `<button data-top="${k}">🏆 前 ${k} 名</button>`).join('')}<button data-top="0">清除</button></div>
+    <input id="hgQ" placeholder="🔍 搜尋名字" value="${esc(q)}" style="margin:0 0 6px">
+    <div class="hnlist">${act.map(m => { const r = rk.indexOf(m.id); return `<button data-u="${m.id}" data-n="${esc(FN(m))}" class="${pick[m.id] ? 'on' : ''}" ${got[m.id] ? 'disabled' : ''} style="${q && FN(m).indexOf(q) < 0 ? 'display:none' : ''}">${pick[m.id] ? '✅ ' : ''}${esc(FN(m))}${r >= 0 ? `<small style="opacity:.6">・第${r + 1}名</small>` : ''}${got[m.id] ? '（已獲得）' : ''}</button>`; }).join('')}</div>
+    <button data-a="ok" style="margin-top:10px">頒發給 ${n} 人</button><button data-a="x" class="gask-later" style="margin-top:8px">取消</button></div>`;
+    const qi = el.querySelector('#hgQ'); qi.oninput = e => { q = e.target.value.trim(); el.querySelectorAll('[data-u]').forEach(b => { b.style.display = !q || b.dataset.n.indexOf(q) >= 0 ? '' : 'none'; }); }; };
+  draw(); document.body.appendChild(el);
+  el.onclick = async e => { const b = e.target.closest('button'); if (!b) { if (e.target === el) el.remove(); return; }
+    if (b.dataset.k) { hnTap(sel, b.dataset.k); draw(); return; }
+    if (b.dataset.u) { pick[b.dataset.u] = !pick[b.dataset.u]; draw(); return; }
+    if (b.dataset.top != null) { Object.keys(pick).forEach(k => delete pick[k]); rk.slice(0, Number(b.dataset.top)).forEach(id => { if (!got[id]) pick[id] = 1; }); draw(); return; }
+    if (b.dataset.a === 'x') return el.remove();
+    const ids = Object.keys(pick).filter(k => pick[k]); if (!ids.length) return toast('請選要頒發給誰');
+    const data = { courseId: bd.course.id, userIds: ids, honorId: hid || '' };
+    if (!h) { data.items = hnSelItems(sel); data.title = (el.querySelector('#hgT').value || '').trim() || '限定榮譽獎勵'; if (!data.items.length) return toast('請選至少一個獎勵'); }
+    if (!confirm(`頒發給 ${ids.length} 位夥伴？\n獎勵會直接放進她們的星寵背包，可以使用 7 天`)) return;
+    const r = await run(() => api('honorGrant', data), '頒發中…');
+    if (r) { el.remove(); bd.honors = r.honors; delete MEM['bd_' + bd.course.id]; render(); toast(`🎖 已頒發給 ${r.n} 位夥伴`); } };
+}
+async function hnDel(id) {
+  const bd = S.bd, h = (bd.honors || []).find(x => x.id === id); if (!h) return;
+  if (!confirm((h.winners || []).length ? `結束「${h.title}」？\n已經得到的夥伴會保留獎勵` : `刪除「${h.title}」？`)) return;
+  const r = await run(() => api('honorDel', { id }), '處理中…'); if (r) { bd.honors = r; render(); }
+}
+function hnPopOne(h) {
+  const el = document.createElement('div'); el.className = 'sysmodal lvm';
+  el.innerHTML = `<div class="lvcard hnpop"><div class="lvburst">${'✦'.repeat(12).split('').map((c, i) => `<i style="--a:${i * 30}deg">✦</i>`).join('')}</div><div class="lvtop">LIMITED HONOR</div>
+    <h3>🎖 ${esc(h.title)}</h3>${h.courseTitle ? `<div class="cmeta">${esc(h.courseTitle)}</div>` : ''}
+    ${hnRewards(h.items, 64)}
+    <div class="hncond" style="text-align:left">🎯 ${esc(h.cond || '')}</div>${h.deadline ? `<div class="cmeta">⏰ ${h.deadline.slice(5).replace('-', '/')} 截止</div>` : ''}
+    <div class="hint" style="margin:8px 0">👑 金幣買不到的榮譽！只有管理員頒發才拿得到<br>獲得者限定使用 7 天，努力爭取吧 ✨</div><button>我要爭取！</button></div>`;
+  el.querySelector('button').onclick = () => el.remove(); document.body.appendChild(el);
+}
+function hnWonPop(list, n) {
+  const L = (list || []).filter(h => { try { return !localStorage.getItem('hn_got_' + h.id); } catch (e) { return false; } }); if (!L.length) return;
+  if (document.querySelector('.sysmodal') || (typeof typing === 'function' && typing())) { if ((n || 0) < 40) setTimeout(() => hnWonPop(list, (n || 0) + 1), 1500); return; }
+  L.forEach(h => { try { localStorage.setItem('hn_got_' + h.id, '1'); } catch (e) {} });
+  const items = [].concat(...L.map(h => h.items || [])), h0 = L[0];
+  const el = document.createElement('div'); el.className = 'sysmodal lvm';
+  el.innerHTML = `<div class="lvcard hnpop"><div class="lvburst">${'✦'.repeat(12).split('').map((c, i) => `<i style="--a:${i * 30}deg">✦</i>`).join('')}</div><div class="lvtop">CONGRATULATIONS!</div>
+    <h3>🏅 恭喜獲得限定榮譽！</h3><div class="cmeta">${esc(L.map(h => '「' + h.title + '」').join(''))}${h0.courseTitle ? '・' + esc(h0.courseTitle) : ''}</div>
+    ${hnRewards(items, 64)}<div class="hint" style="margin:6px 0 10px">✨ 只有管理員頒發才拿得到的榮譽，已經放進星寵背包！<br>⏳ 限定使用 7 天，到期會自動收回，快去穿戴拍照吧</div>
+    <button data-go="1">馬上去穿戴</button><button class="gask-later" style="margin-top:8px;background:transparent!important;color:#8A6A2A!important;border:1px solid #E8C77A!important">晚點再看</button></div>`;
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.remove(); if (b.dataset.go) { const k = items[0] && (HN_INFO[items[0].k] || [])[0]; S.petTab = k === 'food' ? 'food' : k === 'home' ? 'home' : 'wear'; tab('pet'); } };
+  document.body.appendChild(el);
+}
+function hnPopNew(list) {
+  const me = S.me && S.me.user && S.me.user.id, L = (list || []).filter(h => h.status === 'open' && !(h.winners || []).some(w => w.id === me) && (!h.deadline || h.deadline >= today()));
+  const nw = L.filter(h => { try { return !localStorage.getItem('hn_seen_' + h.id); } catch (e) { return false; } });
+  if (!nw.length) return;
+  if (document.querySelector('.sysmodal') || (typeof typing === 'function' && typing())) { if ((S.hnTry = (S.hnTry || 0) + 1) < 40) setTimeout(() => hnPopNew(list), 1500); return; }
+  S.hnTry = 0;
+  nw.forEach(h => { try { localStorage.setItem('hn_seen_' + h.id, '1'); } catch (e) {} });
+  hnPopOne(nw[0]);
+}
+/* 課程排序：置頂（最多3）→ 新建立的在上面 */
+function sortCourses(L) { const P = (S.me && S.me.pins) || []; return L.slice().sort((a, b) => { const pa = P.indexOf(a.id), pb = P.indexOf(b.id); if (pa >= 0 || pb >= 0) return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb); return String(b.createdAt || b.startDate || '').localeCompare(String(a.createdAt || a.startDate || '')); }); }
+async function togglePin(id) {
+  const P = S.me.pins || [], on = P.indexOf(id) < 0;
+  if (on && P.length >= 3) return toast('最多只能置頂 3 堂課，先取消一個吧');
+  const old = P.slice(); S.me.pins = on ? [id].concat(P) : P.filter(x => x !== id); render(); toast(on ? '📌 已置頂' : '已取消置頂');
+  try { const r = await api('setPin', { courseId: id, on: on ? 1 : 0 }); S.me.pins = r.pins; } catch (e) { S.me.pins = old; render(); toast(e.message || '沒有成功，請再試一次'); }
+}
+const __bonusPop0 = bonusPop;
+bonusPop = function () { const r = __bonusPop0.apply(this, arguments); setTimeout(() => { if (S.me && ['auth', 'setup'].indexOf(S.v) < 0) { hnWonPop(S.me.honorsWon || []); hnPopNew(S.me.honorsOpen || []); } }, 1800); return r; };
+function hnDays(k, P) { const e = ((P.bag || {})._exp || {})[k]; if (!e) return ''; const d = Math.max(1, Math.ceil((new Date(e).getTime() - Date.now()) / 86400000)); return `<span class="hnbag">限定 ${d} 天</span>`; }
+function hnLock(ic, name, sub) { return `<div class="item locked honor"><div class="ic">${ic}</div><div class="nm">${esc(name)}</div><div class="sm2">${sub || '👑 榮譽限定・獲得可用 7 天'}</div><button disabled>🎖 只能由管理員頒發</button></div>`; }
+function hnShopFood(k, it, p, P) { const n = (P.bag || {})[k] || 0; if (!n) return hnLock(foodIcon(k), it.name, `飽足 +${it.add}・成長 +${it.grow || it.add}`);
+  const e = ((P.bag || {})._exp || {})[k], dd = e ? Math.max(1, Math.ceil((new Date(e).getTime() - Date.now()) / 86400000)) : 0;
+  return `<div class="item honor"><span class="hnbag">剩 ${n} 份${dd ? '・' + dd + ' 天' : ''}</span><div class="ic">${foodIcon(k)}</div><div class="nm">${it.name}</div><div class="sm2">飽足 +${it.add}・成長 +${it.grow || it.add}</div><button ${p.full >= 100 ? 'disabled' : ''} onclick="petCall('petBuy',{item:'${k}'},{eat:'${k}',say:'是榮譽大餐！'})">🎖 餵牠</button></div>`; }
 function selfJoinRow() {
   const bd = S.bd, me = S.me && S.me.user; if (!me || bd.leaderOnly || bd.course.archived === '1') return '';
   const m = (bd.allMembers || bd.members || []).find(x => x.id === me.id && x.status === 'active');
@@ -2324,11 +2490,23 @@ function exportPDF() {
     return `<section class="pp"><h3>${i + 1}. ${esc(FN(x.m))}${gName(x.m.groupId) ? `<small>${esc(gName(x.m.groupId))}</small>` : ''}<span>完成率 <b>${Math.round(x.rate * 100)}%</b>（${x.submitted}／${L.length}）・通過 ${x.pass}</span></h3>
     <table><tr><th style="width:42%">任務名稱</th><th>上傳日期時間</th><th>通過時間</th><th style="width:13%">狀態</th></tr>${L.map(o => { const s = x.by[o.t.id];
       return `<tr><td>${esc(o.lb)}　${esc(o.t.title)}</td><td>${s ? ft(s.submittedAt) : ''}</td><td>${s && s.status === 'pass' ? ft(s.reviewedAt || s.updatedAt) : ''}</td><td>${s ? ST[s.status] || s.status : (o.t.dueDate && o.t.dueDate < t0 ? '✕ 未交' : '未交')}</td></tr>`; }).join('')}</table></section>`; };
+  const md = iso => { if (!iso) return ''; const d = new Date(iso); return (d.getMonth() + 1) + '/' + d.getDate() + '<br>' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const cell = (r, o) => { const x = r.x, s = x.by[o.t.id];
+    if (!tFor(o.t, x.m.groupId)) return '<td class="na">－</td>';
+    if (s && s.status === 'pass') return `<td class="ok">${md(s.reviewedAt || s.updatedAt || s.submittedAt)}</td>`;
+    if (s && s.status === 'pending') return `<td class="wt">待批改<br><small>${md(s.submittedAt).replace('<br>', ' ')}交</small></td>`;
+    if (s && s.status === 'revise') return `<td class="rv">需修改</td>`;
+    return o.t.dueDate && o.t.dueDate < t0 ? '<td class="no">✕ 未交</td>' : '<td class="nd">未交</td>'; };
+  const CH = 10, chunks = []; for (let i = 0; i < T.length; i += CH) chunks.push(T.slice(i, i + CH));
+  const sh = t => { const v = String(t || ''); return v.length > 9 ? v.slice(0, 9) + '…' : v; };
+  const matrix = chunks.map((ck, ci) => `<div class="mxw">${chunks.length > 1 ? `<div class="prmeta" style="margin:10px 0 2px">任務 ${ci * CH + 1}～${ci * CH + ck.length}</div>` : ''}<table class="pmx"><tr><th>#</th><th class="nm">夥伴</th><th>組別</th>${ck.map(o => `<th><b>${esc(o.lb)}</b><br><span>${esc(sh(o.t.title))}</span>${o.t.dueDate ? `<br><span>${o.t.dueDate.slice(5).replace('-', '/')} 截止</span>` : ''}</th>`).join('')}<th>完成</th><th>完成率</th></tr>
+    ${R0.map((r, i) => `<tr><td>${i + 1}</td><td class="nm">${esc(FN(r.x.m))}</td><td>${esc((gName(r.x.m.groupId) || '').replace(/\s/g, ''))}</td>${ck.map(o => cell(r, o)).join('')}<td>${r.x.submitted}/${r.x.nTask}</td><td><b>${Math.round(r.x.rate * 100)}%</b></td></tr>`).join('')}
+    <tr class="tot"><td></td><td class="nm">通過人數</td><td></td>${ck.map(o => { const n = R0.filter(r => tFor(o.t, r.x.m.groupId)).length, k = R0.filter(r => (r.x.by[o.t.id] || {}).status === 'pass').length, nn = R0.filter(r => tFor(o.t, r.x.m.groupId) && !r.x.by[o.t.id]).length; return `<td><b>${k}/${n}</b>${nn ? `<br><small class="nr">未交 ${nn}</small>` : ''}</td>`; }).join('')}<td></td><td></td></tr></table></div>`).join('');
   const el = document.createElement('div'); el.id = 'printRep';
-  el.innerHTML = `<div class="prbar"><button onclick="window.print()">🖨 列印／存成 PDF</button><button onclick="document.body.classList.remove('printing');this.closest('#printRep').remove()">✕ 關閉</button><div class="prtip">iPhone：按「列印」→ 右上分享 → 儲存到檔案，就是 PDF</div></div>
+  el.innerHTML = `<div class="prbar"><button onclick="window.print()">🖨 列印／存成 PDF</button><button onclick="const r=document.getElementById('printRep');r.classList.toggle('det');this.textContent=r.classList.contains('det')?'隱藏個人明細':'＋ 加上個人明細'">＋ 加上個人明細</button><button onclick="document.body.classList.remove('printing');this.closest('#printRep').remove()">✕ 關閉</button><div class="prtip">iPhone：按「列印」→ 右上分享 → 儲存到檔案，就是 PDF</div></div>
   <div class="prdoc"><h1>${esc(c.title)}</h1><div class="prmeta">${esc(dateRange(c))}・參加 ${R0.length} 人・任務 ${T.length} 個・全班完成率 <b>${allN ? Math.round(allD / allN * 100) : 0}%</b>・匯出 ${ft(new Date().toISOString())}</div>
-  <h2>📊 總覽</h2><table><tr><th>#</th><th>夥伴</th><th>組別</th><th>完成數</th><th>通過</th><th>完成率</th><th>總分</th></tr>${sumRows}</table>
-  <h2>📋 每個人的任務明細</h2>${R0.map(person).join('')}</div>`;
+  <h2>📋 任務通過一覽</h2><div class="lg"><span class="ok">12/1 21:15＝通過時間</span><span class="wt">待批改</span><span class="rv">需修改</span><span class="no">✕ 未交（已截止）</span><span class="nd">未交（還沒截止）</span><span class="na">－ 不用交</span></div>${matrix}
+  <div class="ppwrap"><h2>👤 每個人的明細（上傳時間・通過時間）</h2>${R0.map(person).join('')}</div></div>`;
   document.body.appendChild(el); document.body.classList.add('printing'); window.scrollTo(0, 0);
 }
 function groupLogHTML() {
@@ -3255,8 +3433,115 @@ Object.assign(THEME_FX, {
 Object.assign(HOME_BOX, { nm_stall: '4 92 104 148', nm_lanterns: '146 16 128 64', nm_sign: '164 20 100 72', nm_goldfish: '54 182 96 70' });
 
 
+/* ===== 🎖 榮譽限定道具 ===== */
+const HNX = {
+  star: (x, y, r, f, o) => `<path d="M${x} ${y - r} C${x + r * .12} ${y - r * .12} ${x + r * .12} ${y - r * .12} ${x + r} ${y} C${x + r * .12} ${y + r * .12} ${x + r * .12} ${y + r * .12} ${x} ${y + r} C${x - r * .12} ${y + r * .12} ${x - r * .12} ${y + r * .12} ${x - r} ${y} C${x - r * .12} ${y - r * .12} ${x - r * .12} ${y - r * .12} ${x} ${y - r}Z" fill="${f || '#fff'}" opacity="${o || 1}"/>`,
+  star5: (x, y, r, f, s, sw) => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; p.push((x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1)); } return `<path d="M${p.join(' L')}Z" fill="${f}" ${s ? `stroke="${s}" stroke-width="${sw || 1.5}" stroke-linejoin="round"` : ''}/>`; },
+  feather: (x, y, len, w, a, fill, stroke, hi) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0 C${w} ${-len * .25} ${w * .9} ${-len * .75} 0 ${-len} C${-w * .9} ${-len * .75} ${-w} ${-len * .25} 0 0Z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>${hi ? `<path d="M0 ${-len * .12} Q${w * .25} ${-len * .55} 0 ${-len * .9}" stroke="${hi}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>` : ''}</g>`,
+  wing: (o) => { // 左翅，肩膀在 (80,128)
+    const sx = 80, sy = 128, F = HNX.feather; let s = '';
+    const P = [[-28, 62], [-40, 66], [-52, 66], [-64, 62], [-76, 56], [-88, 48], [-100, 40]];
+    P.forEach(([a, l], i) => { s += F(sx - 4 - i * 1.5, sy + 4 + i * 2.4, l, 9.5, a, `url(#${o.id}1)`, o.st, o.hi); });
+    const Q = [[-34, 44], [-48, 46], [-62, 44], [-76, 38], [-90, 30]];
+    Q.forEach(([a, l], i) => { s += F(sx - 2 - i, sy + 2 + i * 2, l, 9, a, `url(#${o.id}2)`, o.st, o.hi); });
+    const R = [[-40, 26], [-56, 28], [-72, 24], [-88, 18]];
+    R.forEach(([a, l], i) => { s += F(sx, sy + i * 1.6, l, 8.5, a, `url(#${o.id}3)`, o.st); });
+    return s + `<ellipse cx="${sx - 6}" cy="${sy}" rx="10" ry="7" fill="url(#${o.id}3)" stroke="${o.st}" stroke-width="1.4"/>` + (o.extra || '');
+  },
+  wingSet: (id, c1, c2, c3, st, hi, extra, glow) => {
+    const d = `<defs><linearGradient id="${id}1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c1[0]}"/><stop offset="1" stop-color="${c1[1]}"/></linearGradient><linearGradient id="${id}2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c2[0]}"/><stop offset="1" stop-color="${c2[1]}"/></linearGradient><linearGradient id="${id}3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c3[0]}"/><stop offset="1" stop-color="${c3[1]}"/></linearGradient>${glow ? `<radialGradient id="${id}g"><stop offset="0" stop-color="${glow}" stop-opacity=".55"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>` : ''}</defs>`;
+    const w = (glow ? `<ellipse cx="46" cy="96" rx="44" ry="40" fill="url(#${id}g)"/>` : '') + HNX.wing({ id, st, hi, extra });
+    return d + `<g class="acc-wingL">${w}</g><g transform="translate(200 0) scale(-1 1)"><g class="acc-wingR">${w}</g></g>`;
+  }
+};
+Object.assign(ACC, {
+  hn_goldwings: () => HNX.wingSet('hgw', ['#E4E9F2', '#FFFFFF'], ['#EEF1F7', '#FFFFFF'], ['#F7F8FC', '#FFFFFF'], '#C9A24A', '#FFFFFF', `${HNX.star(22, 70, 6, '#FFE9A0')}${HNX.star(40, 54, 4, '#FFFFFF')}${HNX.star(14, 104, 3.5, '#FFE9A0')}`, '#FFF3C4'),
+  hn_starwings: () => HNX.wingSet('hsw', ['#DCE6F7', '#FFFFFF'], ['#EAF0FA', '#FFFFFF'], ['#F5F8FD', '#FFFFFF'], '#A9BCD8', '#FFFFFF', `${HNX.star5(26, 66, 6, '#FFE27A', '#E6B53A', 1)}${HNX.star5(44, 50, 4.2, '#FFE27A', '#E6B53A', 1)}${HNX.star5(14, 98, 3.6, '#FFE27A', '#E6B53A', 1)}${HNX.star(34, 84, 3, '#FFFFFF')}`, '#D8E6FF'),
+  hn_crystalwings: () => {
+    const id = 'hcw', d = `<defs><linearGradient id="${id}a" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F3EEFF"/><stop offset=".85" stop-color="#E6F6FF"/><stop offset="1" stop-color="#FFEAF4"/></linearGradient><linearGradient id="${id}b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F4F0FF"/><stop offset="1" stop-color="#E8F6FF"/></linearGradient><radialGradient id="${id}s" cx=".3" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
+    const up = `M78 120 C62 84 34 58 14 64 C2 70 4 96 16 112 C30 128 58 130 78 124Z`, dn = `M78 128 C60 128 36 136 28 152 C22 166 34 174 50 168 C64 162 76 146 80 132Z`;
+    const w = `<path d="${up}" fill="url(#${id}a)" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/><path d="${up}" fill="url(#${id}s)"/><path d="${up}" fill="none" stroke="#B9C6E0" stroke-width="1.4" opacity=".9"/>
+      <path d="${dn}" fill="url(#${id}b)" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/><path d="${dn}" fill="url(#${id}s)"/><path d="${dn}" fill="none" stroke="#B9C6E0" stroke-width="1.4" opacity=".9"/>
+      <path d="M76 120 C60 98 40 80 22 74 M76 121 C56 110 34 100 14 92 M76 122 C58 120 38 116 22 112 M78 130 C62 140 46 150 36 160 M78 131 C68 144 58 156 50 166" stroke="#D6DEEE" stroke-width="1.2" fill="none" opacity=".85"/>
+      <circle cx="26" cy="80" r="5" fill="#fff" opacity=".7"/><circle cx="18" cy="96" r="3" fill="#fff" opacity=".6"/><circle cx="40" cy="156" r="3" fill="#fff" opacity=".6"/>${HNX.star(10, 60, 5, '#FFFFFF')}${HNX.star(22, 150, 3.5, '#FFF6C8')}`;
+    return d + `<g class="acc-wingL">${w}</g><g transform="translate(200 0) scale(-1 1)"><g class="acc-wingR">${w}</g></g>`;
+  },
+  hn_laurel: () => {
+    const id = 'hcr';
+    const pts = [[66, 26], [83, 18], [100, 10], [117, 18], [134, 26]];
+    return `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4B8"/><stop offset=".45" stop-color="#F6C744"/><stop offset="1" stop-color="#C78A12"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C78A12"/><stop offset=".25" stop-color="#FFE68A"/><stop offset=".5" stop-color="#FFF8D8"/><stop offset=".75" stop-color="#F2BE3A"/><stop offset="1" stop-color="#B57A0E"/></linearGradient><radialGradient id="${id}v" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#E8485E"/><stop offset="1" stop-color="#8E1028"/></radialGradient><radialGradient id="${id}p" cx=".35" cy=".3"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6DCD2"/></radialGradient></defs>
+      <path d="M70 50 Q70 24 100 22 Q130 24 130 50Z" fill="url(#${id}v)"/>
+      <path d="M66 52 L66 26 L78 40 L83 18 L92 38 L100 10 L108 38 L117 18 L122 40 L134 26 L134 52 Z" fill="url(#${id}g)" stroke="#A86E0A" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M70 46 L70 33 L78 42 M92 40 L100 18 L108 40 M130 46 L130 33 L122 42" stroke="#FFF6CC" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
+      ${pts.map(([x, y]) => `<circle cx="${x}" cy="${y - 1}" r="3.6" fill="url(#${id}p)" stroke="#BFA88E" stroke-width=".8"/>`).join('')}
+      <rect x="63" y="48" width="74" height="11" rx="4" fill="url(#${id}b)" stroke="#A86E0A" stroke-width="1.6"/>
+      <ellipse cx="100" cy="53.5" rx="5.5" ry="4.4" fill="#E0284A" stroke="#FFF2C0" stroke-width="1.2"/><ellipse cx="98.5" cy="52" rx="1.6" ry="1.1" fill="#fff" opacity=".9"/>
+      <path d="M80 50.5 L83 53.5 L80 56.5 L77 53.5Z" fill="#3FA0FF" stroke="#FFF2C0" stroke-width="1"/><path d="M120 50.5 L123 53.5 L120 56.5 L117 53.5Z" fill="#3FA0FF" stroke="#FFF2C0" stroke-width="1"/>
+      ${[70, 90, 110, 130].map(x => `<circle cx="${x}" cy="53.5" r="1.5" fill="#FFF8DA"/>`).join('')}
+      <path d="M100 2 L102 7 L107 7 L103 10 L104.5 15 L100 12 L95.5 15 L97 10 L93 7 L98 7Z" fill="#FFE27A" stroke="#C78A12" stroke-width="1"/>
+      ${HNX.star(140, 18, 4, '#FFFFFF')}${HNX.star(60, 20, 3, '#FFF6C8')}`;
+  },
+  hn_medal: () => {
+    const id = 'hmd';
+    return `<defs><radialGradient id="${id}a" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".45" stop-color="#F7CB48"/><stop offset="1" stop-color="#C98A14"/></radialGradient><linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C81E3C"/><stop offset=".33" stop-color="#C81E3C"/><stop offset=".33" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#2E5AAC"/><stop offset="1" stop-color="#2E5AAC"/></linearGradient></defs>
+      <path d="M78 142 Q100 154 122 142" stroke="#C81E3C" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M86 146 L93 145 L102 166 L96 168Z" fill="url(#${id}r)"/><path d="M114 146 L107 145 L98 166 L104 168Z" fill="url(#${id}r)"/>
+      <circle cx="100" cy="176" r="12" fill="url(#${id}a)" stroke="#B07812" stroke-width="1.8"/><circle cx="100" cy="176" r="8.6" fill="none" stroke="#FFF2B0" stroke-width="1.2" stroke-dasharray="2 2"/>${HNX.star5(100, 176, 6, '#FFF8DA', '#D49A2A', 1)}<path d="M92 170 a9.5 9.5 0 0 1 6 -4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  }
+});
+Object.assign(ACC_BOX, { hn_goldwings: '0 56 200 112', hn_starwings: '0 56 200 112', hn_crystalwings: '0 54 200 124', hn_laurel: '56 0 88 62', hn_medal: '74 136 52 54' });
+Object.assign(FOOD_EXTRA, {
+  hn_goldcake: `<defs><linearGradient id="hfc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF4"/><stop offset="1" stop-color="#F6E7C6"/></linearGradient><linearGradient id="hfc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".5" stop-color="#F2C23C"/><stop offset="1" stop-color="#C98A14"/></linearGradient></defs>
+    <ellipse cx="50" cy="90" rx="40" ry="6" fill="#000" opacity=".12"/><ellipse cx="50" cy="86" rx="40" ry="7" fill="url(#hfc2)" stroke="#B07812" stroke-width="1.5"/>
+    <path d="M16 62 H84 V82 Q50 90 16 82Z" fill="url(#hfc1)" stroke="#D9BE8A" stroke-width="1.6"/><path d="M16 62 H84 V68 Q80 76 76 68 Q72 78 66 68 Q60 76 55 68 Q50 78 44 68 Q39 76 34 68 Q28 78 23 68 Q20 74 16 68Z" fill="url(#hfc2)"/>
+    <path d="M28 40 H72 V60 Q50 66 28 60Z" fill="url(#hfc1)" stroke="#D9BE8A" stroke-width="1.6"/><path d="M28 40 H72 V45 Q68 52 64 45 Q60 54 55 45 Q50 52 45 45 Q40 54 36 45 Q32 51 28 45Z" fill="url(#hfc2)"/>
+    ${[[24, 60], [38, 60], [62, 60], [76, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#E8344A"/><circle cx="${x - 1.2}" cy="${y - 1.4}" r="1.2" fill="#fff" opacity=".8"/>`).join('')}
+    <path d="M38 40 L35 22 L44 30 L50 16 L56 30 L65 22 L62 40Z" fill="url(#hfc2)" stroke="#B07812" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="31" r="2.6" fill="#E8344A"/><circle cx="41" cy="34" r="1.8" fill="#6FC3FF"/><circle cx="59" cy="34" r="1.8" fill="#6FC3FF"/>
+    ${HNX.star(82, 30, 5, '#FFE27A')}${HNX.star(18, 36, 4, '#FFE27A')}${HNX.star(74, 14, 3, '#FFF6C8')}`,
+  hn_starcandy: `<defs><radialGradient id="hfs" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFBE0"/><stop offset=".5" stop-color="#FFD84A"/><stop offset="1" stop-color="#F0A01E"/></radialGradient></defs>
+    <path d="M50 58 L50 94" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="M50 62 L50 94" stroke="#FF9AB8" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 5"/>
+    <path d="M42 58 Q32 50 30 60 Q36 66 46 62Z M58 58 Q68 50 70 60 Q64 66 54 62Z" fill="#FF8FB8" stroke="#E0608E" stroke-width="1.2"/>
+    ${HNX.star5(50, 34, 28, 'url(#hfs)', '#E0961E', 2.4)}<path d="M34 24 Q40 16 48 14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>
+    <circle cx="43" cy="36" r="2.6" fill="#5A3A22"/><circle cx="57" cy="36" r="2.6" fill="#5A3A22"/><circle cx="44" cy="35" r=".9" fill="#fff"/><circle cx="58" cy="35" r=".9" fill="#fff"/><path d="M46 42 q4 4 8 0" stroke="#5A3A22" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="38" cy="41" r="3" fill="#FF8FA8" opacity=".7"/><circle cx="62" cy="41" r="3" fill="#FF8FA8" opacity=".7"/>
+    ${HNX.star(84, 18, 5, '#FFE27A')}${HNX.star(16, 50, 4, '#FFF6C8')}${HNX.star(80, 60, 3, '#FFFFFF')}`,
+  hn_feast: `<defs><radialGradient id="hff1" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#F7C27A"/><stop offset=".6" stop-color="#D9822E"/><stop offset="1" stop-color="#A85A1A"/></radialGradient><linearGradient id="hff2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6D0"/><stop offset="1" stop-color="#E9C66A"/></linearGradient></defs>
+    <ellipse cx="50" cy="84" rx="46" ry="11" fill="#000" opacity=".12"/><ellipse cx="50" cy="78" rx="46" ry="13" fill="url(#hff2)" stroke="#C99A2E" stroke-width="2"/><ellipse cx="50" cy="75" rx="38" ry="9" fill="#FFFDF6"/>
+    <path d="M14 70 q6 -8 12 -2 q4 -8 10 -2" fill="#6CC17A" stroke="#3F9A50" stroke-width="1.2"/><path d="M86 70 q-6 -8 -12 -2 q-4 -8 -10 -2" fill="#6CC17A" stroke="#3F9A50" stroke-width="1.2"/>
+    <path d="M24 70 C22 46 40 34 54 36 C72 38 80 52 76 70Z" fill="url(#hff1)" stroke="#8A4A14" stroke-width="2"/><path d="M34 48 Q44 40 58 42" stroke="#FFE2B0" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".85"/>
+    <path d="M72 50 L84 40" stroke="#F6E2C6" stroke-width="6" stroke-linecap="round"/><circle cx="86" cy="38" r="4" fill="#FFF6E6" stroke="#D9BE8A" stroke-width="1.2"/><circle cx="82" cy="36" r="3.4" fill="#FFF6E6" stroke="#D9BE8A" stroke-width="1.2"/>
+    <circle cx="30" cy="74" r="4" fill="#E8344A"/><circle cx="68" cy="74" r="4" fill="#FF9A3A"/><circle cx="40" cy="76" r="3" fill="#FFD84A"/><circle cx="58" cy="77" r="3" fill="#E8344A"/>
+    <path d="M50 36 V20" stroke="#B07812" stroke-width="2"/><path d="M50 20 L62 24 L50 28Z" fill="#E8344A"/>${HNX.star(20, 30, 4.5, '#FFE27A')}${HNX.star(84, 22, 3.5, '#FFF6C8')}`
+});
+Object.assign(HOME, {
+  hn_trophy: () => `<g><defs><linearGradient id="hht1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C98A14"/><stop offset=".3" stop-color="#FFE27A"/><stop offset=".5" stop-color="#FFF8D6"/><stop offset=".7" stop-color="#F2C23C"/><stop offset="1" stop-color="#B07812"/></linearGradient><linearGradient id="hht2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A4A2A"/><stop offset="1" stop-color="#4A2A16"/></linearGradient><radialGradient id="hht3"><stop offset="0" stop-color="#FFE27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="318" cy="176" rx="46" ry="42" fill="url(#hht3)"/><ellipse cx="318" cy="240" rx="34" ry="5" fill="#000" opacity=".15"/>
+    <path d="M292 222 H344 L340 238 H296Z" fill="url(#hht2)" stroke="#3A2010" stroke-width="1.5"/><rect x="304" y="226" width="28" height="8" rx="1.5" fill="url(#hht1)" stroke="#9A6A10" stroke-width=".8"/>
+    <path d="M300 214 H336 V222 H300Z" fill="url(#hht2)" stroke="#3A2010" stroke-width="1.5"/>
+    <path d="M310 214 Q312 202 316 196 H320 Q324 202 326 214Z" fill="url(#hht1)" stroke="#9A6A10" stroke-width="1.2"/>
+    <path d="M294 148 C278 146 274 160 280 170 C286 180 298 182 304 180" stroke="url(#hht1)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M342 148 C358 146 362 160 356 170 C350 180 338 182 332 180" stroke="url(#hht1)" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M292 142 H344 C344 172 336 192 318 198 C300 192 292 172 292 142Z" fill="url(#hht1)" stroke="#9A6A10" stroke-width="1.6"/><ellipse cx="318" cy="142" rx="26" ry="5" fill="#FFF2B0" stroke="#9A6A10" stroke-width="1.4"/><ellipse cx="318" cy="142" rx="20" ry="3" fill="#E0A21E" opacity=".6"/>
+    ${HNX.star5(318, 166, 11, '#FFF8DA', '#C98A14', 1.4)}<path d="M300 150 Q302 172 310 186" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+    <path d="M306 196 L298 212 L304 210 L306 216 L312 200Z M330 196 L338 212 L332 210 L330 216 L324 200Z" fill="#E8344A" stroke="#A01A2E" stroke-width="1"/>
+    ${HNX.star(286, 132, 5, '#FFF6C8')}${HNX.star(352, 136, 4, '#FFFFFF')}${HNX.star(348, 200, 3, '#FFE27A')}</g>`,
+  hn_medalwall: () => { const md = (x, c, r1, r2) => `<path d="M${x - 8} 38 L${x - 2} 58 L${x + 2} 58 L${x - 3} 38Z" fill="${r1}"/><path d="M${x + 8} 38 L${x + 2} 58 L${x - 2} 58 L${x + 3} 38Z" fill="${r2}"/><circle cx="${x}" cy="64" r="9.5" fill="url(#hmw${c})" stroke="#00000033" stroke-width="1"/><circle cx="${x}" cy="64" r="6.5" fill="none" stroke="#ffffff88" stroke-width="1"/>${HNX.star5(x, 64, 4.5, '#ffffffcc')}<path d="M${x - 6} 59 a7 7 0 0 1 5 -3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    const g = (n, a, b, c) => `<radialGradient id="hmw${n}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+    return `<g><defs>${g(1, '#FFF6C8', '#F2C23C', '#B07812')}${g(2, '#FFFFFF', '#D3DAE6', '#8A96AA')}${g(3, '#FFE2C8', '#D98A4A', '#8A4A1E')}<linearGradient id="hmwf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A0"/><stop offset=".5" stop-color="#D9A030"/><stop offset="1" stop-color="#A06A10"/></linearGradient><linearGradient id="hmwv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2A6A"/><stop offset="1" stop-color="#231848"/></linearGradient></defs>
+      <rect x="158" y="26" width="112" height="62" rx="5" fill="#000" opacity=".12" transform="translate(2 3)"/><rect x="158" y="26" width="112" height="62" rx="5" fill="url(#hmwf)"/><rect x="164" y="32" width="100" height="50" rx="3" fill="url(#hmwv)"/>
+      <path d="M164 32 h100 l-6 6 h-88z" fill="#fff" opacity=".08"/>${md(188, 2, '#2E5AAC', '#5A86D8')}${md(214, 1, '#C81E3C', '#F05A70')}${md(240, 3, '#2E8A4A', '#5AB870')}
+      <rect x="196" y="76" width="36" height="7" rx="1.5" fill="url(#hmwf)"/><text x="214" y="81.6" text-anchor="middle" font-size="5.2" font-weight="900" fill="#5A3A0A" font-family="Arial" letter-spacing=".5">HONOR</text></g>`; },
+  hn_carpet: () => { const post = x => `<g><ellipse cx="${x}" cy="246" rx="7" ry="2.5" fill="#000" opacity=".15"/><rect x="${x - 6}" y="240" width="12" height="5" rx="2" fill="url(#hcpg)"/><rect x="${x - 1.8}" y="206" width="3.6" height="35" fill="url(#hcpg)"/><circle cx="${x}" cy="204" r="4" fill="url(#hcpg)"/></g>`;
+    return `<g><defs><linearGradient id="hcpr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B01A2E"/><stop offset="1" stop-color="#E23A4E"/></linearGradient><linearGradient id="hcpg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B07812"/><stop offset=".5" stop-color="#FFE9A0"/><stop offset="1" stop-color="#C98A14"/></linearGradient></defs>
+      <path d="M146 214 H214 L246 254 H114Z" fill="url(#hcpr)"/><path d="M146 214 L114 254 M214 214 L246 254" stroke="#F2C23C" stroke-width="3"/><path d="M152 214 L124 254 M208 214 L236 254" stroke="#FFE9A0" stroke-width="1" opacity=".7"/>
+      <path d="M114 254 H246" stroke="#F2C23C" stroke-width="2.5" stroke-dasharray="2 2.5"/>${HNX.star(180, 230, 4, '#FFE9A0')}${HNX.star(166, 244, 3, '#FFE9A0')}${HNX.star(196, 244, 3, '#FFE9A0')}
+      ${post(122)}${post(238)}<path d="M126 208 Q180 236 234 208" stroke="#C81E3C" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M126 207 Q180 234 234 207" stroke="#FF8FA0" stroke-width="1.2" fill="none" opacity=".7"/></g>`; }
+});
+ACC_KDY.pig = Object.assign(ACC_KDY.pig || {}, { hn_laurel: -9 });
+Object.assign(ACC_DY_ALL, { hn_goldwings: 20, hn_starwings: 20, hn_crystalwings: 16 });
+Object.assign(HOME_BOX, { hn_trophy: '270 124 96 124', hn_medalwall: '154 22 122 72', hn_carpet: '108 196 144 62' });
+FEST_TAG.honor = '👑 榮譽限定'; FEST_ORDER.honor = -1;
+
 function shopSort(shop, arr) { return arr.slice().sort((a, b) => (FEST_ORDER[shop[a].fest] || 0) - (FEST_ORDER[shop[b].fest] || 0) || (shop[a].minLv || 1) - (shop[b].minLv || 1) || shop[a].price - shop[b].price); }
-function festHead(shop, arr, k) { const f = shop[k].fest, i = arr.indexOf(k); if (!f || (i > 0 && shop[arr[i - 1]].fest === f)) return ''; return `<div class="shophead">${FEST_TAG[f]}系列</div>`; }
+function festHead(shop, arr, k) { const f = shop[k].fest, i = arr.indexOf(k); if (!f || (i > 0 && shop[arr[i - 1]].fest === f)) return ''; return `<div class="shophead${f === 'honor' ? ' hnhead' : ''}">${FEST_TAG[f]}系列${f === 'honor' ? '<small>金幣買不到・只有管理員頒發・獲得者限定使用 7 天</small>' : ''}</div>`; }
 function curPet() { const P = S.pet; if (!P || !P.pets || !P.pets.length) return null; return P.pets.find(x => x.id === S.petSel) || P.pets[0]; }
 function petPoke(el) {
   const p = curPet(); if (!p) return;
@@ -3379,13 +3664,13 @@ function vPet() {
     <div class="fullbar ${p.full < 30 ? 'low' : ''}" style="height:14px"><i style="width:${p.full}%"></i></div>
     <div class="row" style="justify-content:space-between;margin-top:8px"><span class="cmeta">飽足度 ${p.full}%・點牠會有反應喔</span><span class="coin" style="font-size:18px">${coinIco()} ${P.coins}</span></div></div>
   <div class="tabs pettabs" style="margin-top:6px">${[['food', '餵食'], ['wear', '裝扮'], ['home', '小窩'], ['adopt', '領養'], ['earn', '金幣']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="S.petTab='${k}';render()">${l}</button>`).join('')}</div>
-  ${tab === 'food' ? `<div class="hint" style="margin-top:0;${p.full >= 100 ? 'color:var(--late);font-weight:700' : ''}">${p.full >= 100 ? `「${esc(p.name)}」已經吃飽了（飽足 100%），明天再來餵吧！` : `現在餵的是「${esc(p.name)}」・飽足 ${p.full}%・每天最多可以餵到 100%・🔒 的食物升級後解鎖`}</div><div class="shop">${foods.map(k => festHead(shop, foods, k) + (() => { const it = shop[k]; if ((it.minLv || 1) > (P.homeLevel || p.level)) return lockItem(foodIcon(k, p.kind), k === 'fish' ? PET_FOOD_NAME[p.kind] : it.name, it.minLv, P, `飽足 +${it.add}`); return `<div class="item"><div class="ic">${foodIcon(k, p.kind)}</div>${unlTag(it)}${it.fest ? `<div class="festtag">${FEST_TAG[it.fest]}</div>` : ''}<div class="nm">${k === 'fish' ? PET_FOOD_NAME[p.kind] : it.name}</div><div class="sm2">飽足 +${it.add}</div><button ${P.coins < it.price || p.full >= 100 ? 'disabled' : ''} onclick="petCall('petBuy',{item:'${k}'},{eat:'${k}',say:'好吃！'})">${coinIco()} ${it.price} 餵牠</button></div>`; })()).join('')}</div>${p.full >= 100 ? '<div class="hint">吃飽飽了，晚點再餵吧</div>' : ''}` : ''}
-  ${tab === 'wear' ? `<div class="hint" style="margin-top:0">幫「${esc(p.name)}」打扮・買過的裝扮每隻都可以戴・🔒 是等級專屬</div><div class="shop">${wears.map(k => festHead(shop, wears, k) + (() => { const it = shop[k], own = owned.indexOf(k) >= 0, on = w[it.slot] === k, lock = it.minLv && (P.homeLevel || p.level) < it.minLv; if (lock) return lockItem(accIcon(k), it.name, it.minLv, P); return `<div class="item ${on ? 'wear' : ''} ${it.minLv >= 5 ? 'vip' : ''}"><div class="ic">${accIcon(k)}</div>${unlTag(it)}${it.fest ? `<div class="festtag">${FEST_TAG[it.fest]}</div>` : ''}<div class="nm">${it.name}</div><div class="sm2">${{ head: '頭上', face: '臉上', neck: '脖子', back: '背上' }[it.slot]}</div>
+  ${tab === 'food' ? `<div class="hint" style="margin-top:0;${p.full >= 100 ? 'color:var(--late);font-weight:700' : ''}">${p.full >= 100 ? `「${esc(p.name)}」已經吃飽了（飽足 100%），明天再來餵吧！` : `現在餵的是「${esc(p.name)}」・飽足 ${p.full}%・每天最多可以餵到 100%・🔒 的食物升級後解鎖`}</div><div class="shop">${foods.map(k => festHead(shop, foods, k) + (() => { const it = shop[k]; if (it.honor) return hnShopFood(k, it, p, P); if ((it.minLv || 1) > (P.homeLevel || p.level)) return lockItem(foodIcon(k, p.kind), k === 'fish' ? PET_FOOD_NAME[p.kind] : it.name, it.minLv, P, `飽足 +${it.add}`); return `<div class="item"><div class="ic">${foodIcon(k, p.kind)}</div>${unlTag(it)}${it.honor ? hnDays(k, P) : ''}${it.fest ? `<div class="festtag">${FEST_TAG[it.fest]}</div>` : ''}<div class="nm">${k === 'fish' ? PET_FOOD_NAME[p.kind] : it.name}</div><div class="sm2">飽足 +${it.add}</div><button ${P.coins < it.price || p.full >= 100 ? 'disabled' : ''} onclick="petCall('petBuy',{item:'${k}'},{eat:'${k}',say:'好吃！'})">${coinIco()} ${it.price} 餵牠</button></div>`; })()).join('')}</div>${p.full >= 100 ? '<div class="hint">吃飽飽了，晚點再餵吧</div>' : ''}` : ''}
+  ${tab === 'wear' ? `<div class="hint" style="margin-top:0">幫「${esc(p.name)}」打扮・買過的裝扮每隻都可以戴・🔒 是等級專屬</div><div class="shop">${wears.map(k => festHead(shop, wears, k) + (() => { const it = shop[k], own = owned.indexOf(k) >= 0, on = w[it.slot] === k, lock = it.minLv && (P.homeLevel || p.level) < it.minLv; if (lock) return lockItem(accIcon(k), it.name, it.minLv, P); if (it.honor && !own) return hnLock(accIcon(k), it.name); return `<div class="item ${on ? 'wear' : ''} ${it.minLv >= 5 ? 'vip' : ''}"><div class="ic">${accIcon(k)}</div>${unlTag(it)}${it.honor ? hnDays(k, P) : ''}${it.fest ? `<div class="festtag">${FEST_TAG[it.fest]}</div>` : ''}<div class="nm">${it.name}</div><div class="sm2">${{ head: '頭上', face: '臉上', neck: '脖子', back: '背上' }[it.slot]}</div>
     ${own ? `<button class="${on ? 'ghost2' : ''}" onclick="petCall('petWear',${on ? `{slot:'${it.slot}',item:''}` : `{item:'${k}'}`},{say:'${on ? '換一下～' : '好看嗎？'}'})">${on ? '脫下' : '穿上'}</button>` : `<button ${P.coins < it.price ? 'disabled' : ''} onclick="petCall('petBuy',{item:'${k}'},{say:'謝謝你！'})">${coinIco()} ${it.price} 購買</button>`}</div>`; })()).join('')}</div>` : ''}
   ${tab === 'home' ? `<label class="f" style="margin-top:4px">房間背景（部分免費・🪙 標示的要用金幣買）</label><div class="themes">${Object.keys(ROOM_TH).map(k => { const tl = (P.themeLv || {})[k] || 1, pr = (P.themePrice || {})[k], own = !pr || (P.owned || []).indexOf('th_' + k) >= 0;
     if (tl > (P.homeLevel || 1)) return `<button disabled class="tlock"><span class="thm">${roomSVG({ theme: k })}</span><span>🔒 Lv.${tl} 解鎖</span></button>`;
     if (!own) return `<button class="tbuy" onclick="if(confirm('用 🪙 ${pr} 買「${ROOM_TH[k][0]}」背景？'))petCall('petStyle',{theme:'${k}',buy:1},{say:'哇！新背景！'})"><span class="thm">${roomSVG({ theme: k })}</span><span>${ROOM_TH[k][0]}・🪙${pr}</span></button>`;
-    return `<button class="${(hm.theme || 'bluegold') === k ? 'on' : ''}" onclick="petCall('petStyle',{theme:'${k}'},{say:'換新家！'})"><span class="thm">${roomSVG({ theme: k })}</span><span>${ROOM_TH[k][0]}</span></button>`; }).join('')}</div><label class="f">家具（大家一起住・看等級最高的那隻解鎖）</label><div class="hint" style="margin-top:0">同一類（牆上裝飾、玩具、節慶擺飾、人偶、燈、地毯、小床）最多同時擺 2 個，擺好可以用「🪑 佈置小窩」拖到喜歡的位置</div><div class="shop">${homes.map(k => festHead(shop, homes, k) + (() => { const it = shop[k], own = owned.indexOf(k) >= 0, on = Array.isArray(hm[it.slot]) ? hm[it.slot].indexOf(k) >= 0 : hm[it.slot] === k; if ((it.minLv || 1) > (P.homeLevel || 1)) return lockItem(homeIcon(k), it.name, it.minLv, P, '要有一隻升到這級'); return `<div class="item ${on ? 'wear' : ''}"><div class="ic">${homeIcon(k)}</div>${unlTag(it)}${it.fest ? `<div class="festtag">${FEST_TAG[it.fest]}</div>` : ''}<div class="nm">${it.name}</div><div class="sm2">${{ wall: '牆面', window: '窗戶', lamp: '燈飾', rug: '地毯', plant: '植物', toy: '玩具', bed: '小床', deco: '牆上裝飾', fest: '節慶擺飾', figure: '節慶人偶' }[it.slot]}</div>
+    return `<button class="${(hm.theme || 'bluegold') === k ? 'on' : ''}" onclick="petCall('petStyle',{theme:'${k}'},{say:'換新家！'})"><span class="thm">${roomSVG({ theme: k })}</span><span>${ROOM_TH[k][0]}</span></button>`; }).join('')}</div><label class="f">家具（大家一起住・看等級最高的那隻解鎖）</label><div class="hint" style="margin-top:0">同一類（牆上裝飾、玩具、節慶擺飾、人偶、燈、地毯、小床）最多同時擺 2 個，擺好可以用「🪑 佈置小窩」拖到喜歡的位置</div><div class="shop">${homes.map(k => festHead(shop, homes, k) + (() => { const it = shop[k], own = owned.indexOf(k) >= 0, on = Array.isArray(hm[it.slot]) ? hm[it.slot].indexOf(k) >= 0 : hm[it.slot] === k; if ((it.minLv || 1) > (P.homeLevel || 1)) return lockItem(homeIcon(k), it.name, it.minLv, P, '要有一隻升到這級'); if (it.honor && !own) return hnLock(homeIcon(k), it.name); return `<div class="item ${on ? 'wear' : ''}"><div class="ic">${homeIcon(k)}</div>${unlTag(it)}${it.honor ? hnDays(k, P) : ''}${it.fest ? `<div class="festtag">${FEST_TAG[it.fest]}</div>` : ''}<div class="nm">${it.name}</div><div class="sm2">${{ wall: '牆面', window: '窗戶', lamp: '燈飾', rug: '地毯', plant: '植物', toy: '玩具', bed: '小床', deco: '牆上裝飾', fest: '節慶擺飾', figure: '節慶人偶' }[it.slot]}</div>
     ${own ? `<button class="${on ? 'ghost2' : ''}" onclick="petCall('petWear',${on ? `{slot:'${it.slot}',item:'',remove:'${k}'}` : `{item:'${k}'}`},{say:'${on ? '收起來～' : '好漂亮！'}'})">${on ? '收起來' : '擺上'}</button>` : `<button ${P.coins < it.price ? 'disabled' : ''} onclick="petCall('petBuy',{item:'${k}'},{say:'新家具耶！'})">${coinIco()} ${it.price} 購買</button>`}</div>`; })()).join('')}</div>` : ''}
   ${tab === 'adopt' ? adoptBox(P, false) : ''}
 
@@ -3653,9 +3938,11 @@ function openNotifs() {
 function nfGo(g) {
   if (!g) return; const p = g.split(':');
   if (p[0] === 'c') return openCourse(p[1]);
+  if (p[0] === 'hn') { openCourse(p[1]); let n = 0; const t = setInterval(() => { n++; const e = $('hnPanel'); if (e && S.v === 'course') { clearInterval(t); e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else if (n > 30) clearInterval(t); }, 200); return; }
   if (p[0] === 'fbm') return goFeedback(p[1]);
   if (p[0] === 'pet') return tab('pet');
-  if (p[0] === 'shop') { S.petTab = 'food'; tab('pet'); setTimeout(() => { const h = [...document.querySelectorAll('.shophead')].find(x => /夜市/.test(x.textContent)); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); return; }
+  if (g === 'admin') return tab('admin');
+  if (p[0] === 'shop') { const hn = p[1] === 'honor'; S.petTab = hn ? 'wear' : 'food'; tab('pet'); setTimeout(() => { const h = [...document.querySelectorAll('.shophead')].find(x => (hn ? /榮譽/ : /夜市/).test(x.textContent)); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); return; }
   if (p[0] === 't') { const k = 'cd_' + p[1]; if (MEM[k] || (S.cd && S.cd.course && S.cd.course.id === p[1])) { S.cd = MEM[k] || S.cd; return openTask(p[2]); } return run(async () => { await loadCourse(p[1]); go('course', { id: p[1] }); openTask(p[2]); }, '載入中…'); }
   if (p[0] === 'r') return run(async () => { await loadBoard(p[1]); go('board', { id: p[1], tab: 'review', f: 'pending' }); if (S.bd.subs.find(x => x.id === p[2])) openReview(p[2]); }, '載入中…');
   if (g === 'team') return tab('team');
