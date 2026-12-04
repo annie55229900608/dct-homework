@@ -324,6 +324,7 @@ html,body{height:100%;overflow:hidden}
 .tno{flex:0 0 auto;min-width:30px;height:30px;padding:0 6px;border-radius:99px;background:#14204E;color:#FFE7A8;font:800 14px/30px -apple-system,sans-serif;text-align:center;margin-right:10px}
 .rkbtn{display:flex;flex-direction:column;gap:4px}.rkbtn button{border:1px solid #D9DEEA;background:#fff;color:#14204E;border-radius:10px;width:38px;height:30px;font-size:14px}.rkbtn button:disabled{opacity:.3}
 .exchip{border:0;background:#EEF1F8;color:#14204E;border-radius:99px;padding:3px 10px;margin:4px 4px 0 0;font:700 13px -apple-system,sans-serif}
+.rstag{display:inline-block;margin-left:6px;background:#FFE3C8;color:#B4532A;border:1px solid #F2B27A;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800;vertical-align:middle}.resubbox{background:#FFF1E2;border:2px solid #F29A4A;border-radius:16px;padding:12px 14px;margin:0 0 12px;color:#5A2E10;font-size:14px;line-height:1.6}.resubbox .rsh{font-size:17px;font-weight:900;color:#C2501E;margin-bottom:4px}.resubbox .rsc{background:#fff;border-radius:10px;padding:6px 10px;margin:6px 0;color:#14204E}.resubbox .rsn{color:#1E7A45;font-weight:700}
 .rvdone{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#E3F6EA;color:#14532D;border:1px solid #9AD8B0;border-radius:14px;padding:10px 10px 10px 14px;margin:0 0 10px;font-size:14px}.rvdone b{color:#14532D}
 .rvleft{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFF6D8;color:#14204E;border-radius:14px;padding:8px 10px 8px 14px;margin:0 0 12px;font-size:14px}.rvleft b{color:#B4532A}
 .certtabs{display:flex;gap:8px;justify-content:center;margin:0 0 12px}.certtabs button{border:1px solid rgba(255,246,216,.6);border-radius:99px;padding:8px 16px;background:transparent;color:#FFF6D8;font:800 14px -apple-system,sans-serif}.certtabs button.on{background:#FFF6D8;color:#14204E}
@@ -1032,6 +1033,7 @@ function ended(c) { return c.archived === '1' || (c.endDate && c.endDate < today
 function starStr(n) { n = Number(n) || 0; return n ? '★'.repeat(n) + '☆'.repeat(5 - n) : ''; }
 function isAdmin() { return S.me && (S.me.user.role === 'owner' || S.me.user.role === 'admin'); }
 function nowHM() { const d = new Date(); return today() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function resubTag(x) { const n = Number(x && x.resub) || 0; return n ? `<span class="rstag">🔁 修改後重交${n > 1 ? '・第' + (n + 1) + '次' : ''}</span>` : ''; }
 function lateOpenC(c) { return !!(c && c.lateUntil && today() <= c.lateUntil); }
 function taskClosed(t, c) { return !!(t && t.dueDate && nowHM() > t.dueDate + ' ' + (t.dueTime || '23:59') && !lateOpenC(c)); }
 function stampState(t, s) { if (s) return s.status; if (t.dueDate && t.dueDate < today()) return 'overdue'; return 'todo'; }
@@ -1140,7 +1142,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261204-0250';
+const APP_VER = '20261204-1310';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1622,7 +1624,7 @@ function vTask0() {
   ${t.desc ? `<p class="desc">${nl(t.desc)}</p>` : ''}${taskMediaHtml(t)}</div>
   ${t.template ? `<div class="row" style="justify-content:space-between;margin-top:6px"><b class="tplh" style="font-family:var(--serif)">參考模板</b><button class="btn sm" onclick="copyText(curTask().template)">複製模板</button></div><div class="tpl">${esc(t.template)}</div>` : ''}
   ${s ? `<div class="sub"><div class="row" style="justify-content:space-between"><b>我交的作業</b><span class="cmeta">${fmtT(s.updatedAt)}</span></div>
-     ${s.stars ? `<div class="stars">${starStr(s.stars)}</div>` : ''}${subBody(s)}${canEdit ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" onclick="subEdit()">✏️ 編輯</button><button class="btn sm" style="background:#FCE8EC;color:#C2334D" onclick="subDel('${s.id}')">🗑 刪除</button></div>` : '<div class="cmeta" style="margin-top:8px">✅ 已通過，不能再修改或刪除</div>'}</div>` : ''}
+     ${s.stars ? `<div class="stars">${starStr(s.stars)}</div>` : ''}${subBody(s)}${s.uploading && UPT[t.id] ? `<div class="hint" style="color:#B4532A;font-weight:800">⏳ 還有 ${s.uploading} 張照片／影片上傳中，先不要關掉 App</div>` : ''}${canEdit ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" onclick="subEdit()">✏️ 編輯</button><button class="btn sm" style="background:#FCE8EC;color:#C2334D" onclick="subDel('${s.id}')">🗑 刪除</button></div>` : '<div class="cmeta" style="margin-top:8px">✅ 已通過，不能再修改或刪除</div>'}</div>` : ''}
   ${canEdit ? `<h2 class="sec">${s ? '修改後重新送出' : '交作業'}</h2>
     ${extraList(t).map((k, i) => `<label class="f">${esc(k)}</label><input value="${esc(dr.extra[k] || '')}" oninput="S.draft.extra[${JSON.stringify(k).replace(/"/g, '&quot;')}]=this.value">`).join('')}
     ${t.allowText === '1' ? `<label class="f">心得內容</label><textarea oninput="S.draft.text=this.value" placeholder="今天做了什麼、有什麼收穫">${esc(dr.text)}</textarea>` : ''}
@@ -1643,7 +1645,7 @@ function fileListHtml() {
   return `<div class="media">${(() => { const k = MV.push(d.keep) - 1; return d.keep.map((f, i) => `<div class="pv" onclick="if(!event.target.closest('.x'))mvOpen(${k},${i})" style="cursor:pointer"><img src="${driveImg(f.id, 300)}" alt="">${f.type === 'video' ? '<span class="play">▶</span>' : ''}<button class="x" onclick="rmFile('keep',${i})" aria-label="移除">✕</button></div>`).join(''); })()}
   ${d.files.map((f, i) => pvTile(f, 's', i)).join('')}</div>${d.files.length ? '<div class="hint">👆 選好就會自動上傳，看到「✓ 已上傳」就完成了；按 ✕ 會一起刪掉。點縮圖可以預覽</div>' : ''}`;
 }
-function rmFile(k, i) { if (k === 'files') upDrop(S.draft.files[i]); S.draft[k].splice(i, 1); $('fileList').innerHTML = fileListHtml(); }
+function rmFile(k, i) { if (k === 'files') upDrop(S.draft.files[i]); if (k === 'keep' && S.draft.keep[i]) (S.draft.drop = S.draft.drop || []).push(S.draft.keep[i].id); S.draft[k].splice(i, 1); $('fileList').innerHTML = fileListHtml(); }
 let PV_N = 0;
 function upStart(it, rer) {
   it.k = it.k || 'pv' + (++PV_N); it.st = 'up'; it.p = 0; if (rer) it.rer = rer;
@@ -1777,27 +1779,35 @@ function vidThumb(f, after) {
   } catch (e) { if (after) after(); }
 }
 let BG_JOBS = 0;
+const UPT = {};
 async function sendWork() {
   const t = curTask(), d = S.draft, cd = S.cd;
-  const draft = JSON.parse(JSON.stringify({ text: d.text, links: d.links, extra: d.extra, keep: d.keep })), files = d.files.slice();
+  if (UPT[t.id]) return sysPop({ warn: true, title: '照片還在上傳中', body: '上一次送出的照片／影片還在上傳，等上方進度條跑完再修改，不然照片會不見喔', btn: '知道了' });
+  if (d.files.some(f => !f.removed && f.st === 'err') && !confirm('有照片／影片上傳失敗，要重新上傳再送出嗎？')) return;
+  const draft = JSON.parse(JSON.stringify({ text: d.text, links: d.links, extra: d.extra, keep: d.keep, drop: d.drop || [] })), files = d.files.slice();
   const extra = {}; extraList(t).forEach(k => { extra[k] = d.extra[k] || ''; });
   const links = d.links.split(/\s+/).map(x => x.trim()).filter(Boolean);
   const i0 = cd.subs.findIndex(x => x.taskId === t.id), old = i0 >= 0 ? cd.subs[i0] : null;
   const now = new Date().toISOString();
-  const local = Object.assign({}, old || { id: 'local_' + t.id, taskId: t.id, courseId: t.courseId, userId: S.me.user.id, submittedAt: now, comments: [], stars: '' }, { text: d.text, links, files: d.keep.slice(), extra, status: 'pending', unread: '', updatedAt: now, uploading: files.length });
+  const local = Object.assign({}, old || { id: 'local_' + t.id, taskId: t.id, courseId: t.courseId, userId: S.me.user.id, submittedAt: now, comments: [], stars: '' }, { text: d.text, links, files: d.keep.slice(), uploading: files.filter(f => !f.removed).length, extra, status: 'pending', unread: '', updatedAt: now, uploading: files.length });
   if (i0 >= 0) cd.subs[i0] = local; else cd.subs.push(local);
   openTask(t.id); S.hist.pop();
   sysPop({ title: '任務已提交！', xp: 10, body: `🪙 金幣 +${Math.max(5, Math.min(30, Math.round(Number(t.coin) || 5)))}\n導師批改通過後，再拿經驗值 +30、金幣 +10 🌟`, btn: '繼續加油' });
-  BG_JOBS++; bgBar(files.length ? `⏳ 上傳中 0 / ${files.length}，先不要關掉 App` : '⏳ 作業送出中…', files.length ? 0 : null);
+  UPT[t.id] = 1; BG_JOBS++; bgBar(files.length ? `⏳ 上傳中 0 / ${files.length}，先不要關掉 App` : '⏳ 作業送出中…', files.length ? 0 : null);
   try {
     const up = files.length ? await upWait(files, p => bgBar('⏳ 上傳中，先不要關掉 App', p)) : [];
-    const sub = await api('submit', { taskId: t.id, text: draft.text, links, files: draft.keep.concat(up), extra });
+    const want = files.filter(f => !f.removed).length;
+    if (up.length < want) throw new Error(`有 ${want - up.length} 張照片／影片沒有上傳成功`);
+    const sub = await api('submit', { taskId: t.id, text: draft.text, links, files: draft.keep.concat(up), drop: draft.drop, extra });
+    delete UPT[t.id];
+    if (S.cd === cd && S.v === 'task' && S.p.taskId === t.id && S.draft && !S.draft.files.length) { S.draft.keep = (sub.files || []).slice(); S.draft.drop = []; }
     const k = cd.subs.findIndex(x => x.taskId === t.id); if (k >= 0) cd.subs[k] = sub; else cd.subs.push(sub);
     if (--BG_JOBS <= 0) bgBar('');
     toast(files.length ? '上傳完成，作業已送出 ✓' : '作業已送出 ✓'); loadPet();
     if (sub.fbAsk) { const ask = () => { if (document.querySelector('.sysmodal')) return setTimeout(ask, 800); sysPop({ title: '🎉 補交完成！', body: '填寫「' + cd.course.title + '」的課程回饋，就能領取你的獎狀', btn: '去填回饋', then: () => goFeedback(cd.course.id) }); }; setTimeout(ask, 900); }
     if (S.cd === cd && (S.v === 'task' || S.v === 'course') && !typing() && !document.querySelector('.sysmodal')) { const y = SCR().scrollTop; render(); SCR().scrollTop = y; }
   } catch (e) {
+    delete UPT[t.id];
     if (--BG_JOBS <= 0) bgBar('');
     const k = cd.subs.findIndex(x => x.taskId === t.id); if (old) cd.subs[k] = old; else if (k >= 0) cd.subs.splice(k, 1);
     S.draft = Object.assign({ files }, draft);
@@ -1965,7 +1975,7 @@ function vAdmin() {
   return `<header class="top"><div><div class="hi">${S.me.user.role === 'owner' ? '👑 最高管理員' : '管理員'}</div><h1 class="title">課程管理</h1></div>${isAdmin() ? `<button class="btn gold" onclick="go('courseEdit',{})">＋ 新增課程</button>` : ''}</header>
   ${own && a.overview.levelCounts ? lvCountHTML(a.overview.levelCounts, Object.values(a.overview.levelCounts).reduce((x, y) => x + y, 0)) : ''}
   <div class="panel pendp"><h3 style="margin-top:0">📝 需要回覆的作業${P.length ? `（${P.length}）` : ''}</h3>
-  ${P.length ? P.slice(0, S.pendAll ? 999 : 6).map(x => `<button class="prow" onclick="openPend('${x.courseId}','${x.id}')">${avatarHtml(x, 40)}<div class="grow"><b>${esc(x.realName || x.name)}・${esc(x.taskTitle)}</b><div class="cmeta">${esc(x.courseTitle)}・${ago(x.at)}交</div></div><span class="cmeta">回覆 ›</span></button>`).join('')
+  ${P.length ? P.slice(0, S.pendAll ? 999 : 6).map(x => `<button class="prow" onclick="openPend('${x.courseId}','${x.id}')">${avatarHtml(x, 40)}<div class="grow"><b>${esc(x.realName || x.name)}・${esc(x.taskTitle)}</b>${resubTag(x)}<div class="cmeta">${esc(x.courseTitle)}・${ago(x.at)}交</div></div><span class="cmeta">回覆 ›</span></button>`).join('')
     + (P.length > 6 && !S.pendAll ? `<button class="btn sm block" style="margin-top:8px" onclick="S.pendAll=1;render()">看全部 ${P.length} 份</button>` : '')
     : '<div class="cmeta">✨ 目前沒有需要回覆的作業</div>'}
   ${P.length ? '<div class="hint">最早交的排最前面，點下去直接批改</div>' : ''}</div>
@@ -2197,7 +2207,7 @@ function gPick(uid) {
 function bPendTop() {
   const bd = S.bd, L = bd.subs.filter(s => s.status === 'pending' && taskOf(s.taskId) && taskOf(s.taskId).kind !== 'choice' && gOK(s.userId)).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
   if (!L.length) return '';
-  return `<div class="panel pendp" style="margin-top:0"><h3 style="margin-top:0">📝 待批改（${L.length}）</h3>${L.slice(0, 5).map(s => { const m = (bd.members || []).find(x => x.id === s.userId) || {}; return `<button class="prow" onclick="openReview('${s.id}')">${avatarHtml(m, 38)}<div class="grow"><b>${esc(FN(m))}・${esc(taskOf(s.taskId).title)}</b><div class="cmeta">${fmtT(s.updatedAt || s.submittedAt)}</div></div><span class="cmeta">批改 ›</span></button>`; }).join('')}${L.length > 5 ? `<button class="btn sm block" style="margin-top:8px" onclick="S.p.tab='review';render()">看全部 ${L.length} 份 ›</button>` : ''}</div>`;
+  return `<div class="panel pendp" style="margin-top:0"><h3 style="margin-top:0">📝 待批改（${L.length}）</h3>${L.slice(0, 5).map(s => { const m = (bd.members || []).find(x => x.id === s.userId) || {}; return `<button class="prow" onclick="openReview('${s.id}')">${avatarHtml(m, 38)}<div class="grow"><b>${esc(FN(m))}・${esc(taskOf(s.taskId).title)}</b>${resubTag(s)}<div class="cmeta">${fmtT(s.updatedAt || s.submittedAt)}</div></div><span class="cmeta">批改 ›</span></button>`; }).join('')}${L.length > 5 ? `<button class="btn sm block" style="margin-top:8px" onclick="S.p.tab='review';render()">看全部 ${L.length} 份 ›</button>` : ''}</div>`;
 }
 function bReview() {
   const f = S.p.f;
@@ -2209,7 +2219,7 @@ function bReview() {
   return `${missingBox()}<div class="pick" style="margin-bottom:14px">${fs.map(([k, l]) => `<button class="${f === k ? 'on pass' : ''}" style="padding:9px 4px;font-size:15px" onclick="S.p.f='${k}';render()">${l}</button>`).join('')}</div>
   ${list.length && f !== 'pass' ? (selOn ? `<div class="selbar"><label><input type="checkbox" ${nSel === list.length ? 'checked' : ''} onchange="S.selSub={};if(this.checked)(${JSON.stringify(list.map(s => s.id)).replace(/"/g, "'")}).forEach(i=>S.selSub[i]=1);render()"> 全選</label><span class="cmeta">已選 ${nSel} 份</span><button class="btn sm gold" ${nSel ? '' : 'disabled'} onclick="reviewMany()">✅ 一鍵通過</button><button class="btn sm ghost" onclick="S.selMode=0;S.selSub={};render()">取消</button></div>` : `<button class="btn sm" style="margin-bottom:10px" onclick="S.selMode=1;S.selSub={};render()">☑️ 多選批改（一次通過多份）</button>`) : ''}
   ${list.length ? list.map(s => selOn ? `<label class="qcard selcard ${SEL[s.id] ? 'on' : ''}"><input type="checkbox" class="selck" ${SEL[s.id] ? 'checked' : ''} onchange="S.selSub['${s.id}']=this.checked?1:0;render()"><div class="grow"><div class="q1"><b>${esc(nameOf(s.userId))}</b><span class="st ${s.status}">${STW[s.status]}</span></div><div class="cmeta">${esc(taskOf(s.taskId).title)}，${fmtT(s.updatedAt)}${s.files.length ? `，${s.files.length} 個檔案` : ''}</div>${s.text ? `<div class="q2">${esc(s.text)}</div>` : ''}</div></label>` : `<button class="qcard" onclick="openReview('${s.id}')">
-    <div class="q1"><b>${esc(nameOf(s.userId))}</b><span class="st ${s.status}">${STW[s.status]}</span></div>
+    <div class="q1"><b>${esc(nameOf(s.userId))}</b>${s.status === 'pending' ? resubTag(s) : ''}<span class="st ${s.status}">${STW[s.status]}</span></div>
     ${(() => { const m = S.bd.members.find(x => x.id === s.userId) || {}; return `<div class="cmeta">${[m.level, upTxt(m) ? '上家 ' + upTxt(m) : '', m.royal ? '皇家 ' + m.royal : '', m.lineName ? 'LINE ' + m.lineName : '', m.ig ? '@' + m.ig : ''].filter(Boolean).map(esc).join('・')}</div>`; })()}
     <div class="cmeta">${esc(taskOf(s.taskId).title)}，${fmtT(s.updatedAt)}${s.files.length ? `，${s.files.length} 個檔案` : ''}</div>
     ${s.text ? `<div class="q2">${esc(s.text)}</div>` : ''}
@@ -3419,10 +3429,17 @@ function vReview() {
   const s = S.bd.subs.find(x => x.id === S.p.subId), t = taskOf(s.taskId), rv = S.rv;
   const m = S.bd.members.find(x => x.id === s.userId) || {};
   const left = (S.bd.subs || []).filter(x => x.status === 'pending' && taskOf(x.taskId)).length, meId = S.me.user.id;
-  const oc = (s.comments || []).filter(c => c.authorId && c.authorId !== meId && c.id !== 'local' && String(c.createdAt || '') >= String(s.updatedAt || s.submittedAt || '')).slice(-1)[0];
+  const oc = (s.comments || []).filter(c => c.authorId && c.authorId !== meId && c.id !== 'local' && String(c.createdAt || '') >= String(s.updatedAt || s.submittedAt || '') && (!s.resubAt || String(c.createdAt || '') > String(s.resubAt))).slice(-1)[0];
   const byOther = s.status !== 'pending' && s.reviewedBy && s.reviewedBy !== meId ? (s.reviewedByName || '其他管理員') : '';
   const warn = byOther ? `✅ 這份已經由 <b>${esc(byOther)}</b> 批改（${STW[s.status]}），不用再改了` : s.status === 'pending' && oc ? `💬 <b>${esc(oc.authorName || '其他管理員')}</b> 已經回覆過了，但還沒選通過或需修改` : '';
+  const rn = Number(s.resub) || 0, ob = (S.bd.bonus || []).find(b => b.subId === s.id);
+  const lastC = (s.comments || []).filter(c => c.id !== 'local' && (!s.resubAt || String(c.createdAt || '') <= String(s.resubAt))).slice(-1)[0];
+  const resubBox = rn && s.status === 'pending' ? `<div class="resubbox"><div class="rsh">🔁 這是「修改後重新提交」${rn > 1 ? `（第 ${rn + 1} 次）` : ''}</div>
+    <div>上次${s.prevByName ? `由 <b>${esc(s.prevByName)}</b> ` : ''}批改為「<b>${STW[s.prevSt] || '需修改'}</b>」，夥伴已經改好重新交，${s.resubAt ? fmtT(s.resubAt) + ' 送出' : ''}</div>
+    ${lastC ? `<div class="rsc">💬 上次的評語（${esc(lastC.authorName || '')}）：${esc(String(lastC.text || '').slice(0, 80))}</div>` : ''}
+    <div class="rsn">✅ 這次按「通過」只會算一次分數，不會重複加分${ob ? `・這份已經額外加過 <b>+${ob.points}</b>，不用再加` : ''}</div></div>` : '';
   return `${backBar('返回列表')}
+  ${resubBox}
   ${warn ? `<div class="rvdone"><span>${warn}</span>${left ? `<button class="btn sm gold" onclick="skipReview()">下一份 ›</button>` : ''}</div>` : ''}
   ${left && !byOther ? `<div class="rvleft"><span>📝 這堂課還有 <b>${left}</b> 份待批改・改完自動跳下一份</span>${left > 1 || s.status !== 'pending' ? `<button class="btn sm ghost" onclick="skipReview()">跳過 ›</button>` : ''}</div>` : ''}
   <div class="chead" style="margin-bottom:10px"><span class="st ${s.status}">${STW[s.status]}</span><h1 class="title">${esc(FN(m) || '夥伴')}</h1>
@@ -3431,15 +3448,17 @@ function vReview() {
   <div class="sub">${subBody(s)}</div>
   <h2 class="sec">批改</h2>
   <div class="pick"><button class="pass ${rv.status === 'pass' ? 'on' : ''}" onclick="pickRv('pass')">✓ 通過</button><button class="revise ${rv.status === 'revise' ? 'on' : ''}" onclick="pickRv('revise')">✎ 需修改</button></div>
-  <label class="f">評分（選填）</label><div class="starpick">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= rv.stars ? 'on' : ''}" onclick="S.rv.stars=(S.rv.stars===${n}?0:${n});render()" aria-label="${n} 顆星">★</button>`).join('')}</div>
+  ${rv.status === 'revise' ? `<div class="hint" style="margin:10px 0 4px">📝 選了「需修改」，先不打星星、不額外加分，等夥伴改好重交、按通過時再給</div>` : `<label class="f">評分（選填）</label><div class="starpick">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= rv.stars ? 'on' : ''}" onclick="S.rv.stars=(S.rv.stars===${n}?0:${n});render()" aria-label="${n} 顆星">★</button>`).join('')}</div>`}
   <label class="f">評語</label><textarea id="rvText" placeholder="寫給夥伴的話，她登入就看得到" oninput="S.rv.text=this.value">${esc(rv.text || '')}</textarea>
   ${(() => {
+    if (rv.status === 'revise') return '';
     return `<label class="f">🌟 這份作業額外加分（選填）</label><div class="bonusrow"><input id="rvBonus" type="number" inputmode="numeric" value="${esc(rv.bonus || '')}" placeholder="0" oninput="S.rv.bonus=this.value"><span class="cmeta">分</span>${[2, 4, 6, 8, 10].map(v => `<button type="button" onclick="rvBonusAdd(${v})">+${v}</button>`).join('')}${rv.bonus ? `<button type="button" onclick="S.rv.bonus='';render()">清除</button>` : ''}</div>
     ${rv.bonus0 ? `<div class="hint">已加過 +${esc(rv.bonus0)}，改數字會直接覆蓋</div>` : ''}`; })()}
   <button class="btn gold block" onclick="sendReview()">送出批改</button>`;
 }
 async function sendReview() {
-  const rv = S.rv, text = val('rvText'), bn = String(Math.round(Number(val('rvBonus')) || 0)), bChg = bn !== String(Math.round(Number(rv.bonus0) || 0));
+  const rv = S.rv, text = val('rvText'); if (rv.status === 'revise') rv.stars = 0;
+  const bn = $('rvBonus') ? String(Math.round(Number(val('rvBonus')) || 0)) : String(Math.round(Number(rv.bonus0) || 0)), bChg = bn !== String(Math.round(Number(rv.bonus0) || 0));
   if (!rv.status && !text.trim() && !bChg) return toast('請選擇通過或需修改，或寫一段評語');
   if (Math.abs(Number(bn)) > 200) return toast('額外加分要在 -200 到 200 之間');
   if (bChg) { const sid = S.p.subId, bd0 = S.bd; api('setSubBonus', { subId: sid, points: Number(bn) }).then(b => { bd0.bonus = (bd0.bonus || []).filter(x => x.subId !== sid); if (!b.removed) bd0.bonus.push(b); toast(Number(bn) ? '🌟 額外加分 +' + bn + ' 已送出' : '已取消額外加分'); if (S.v === 'board') render(); }).catch(e => sysPop({ warn: true, title: '額外加分沒有成功', body: (e.message || '網路不穩') + '\n請回到這份作業再加一次', btn: '知道了' })); }
