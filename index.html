@@ -381,7 +381,7 @@ html,body{height:100%;overflow:hidden}
 .hnit{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:12px;padding:6px 4px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .hnit .accico{width:100%;height:auto;max-height:46px}.hnit small{font-size:11px;color:#6A5A3A;text-align:center;line-height:1.25;margin-top:2px}
 .hntop{display:flex;gap:6px;margin:2px 0 8px}.hntop button{flex:1;margin:0!important;padding:8px 4px!important;font-size:13px!important;min-height:0!important;border-radius:20px!important}html .sysbox .hntop button:last-child,html.petmode .sysbox .hntop button:last-child{background:rgba(255,255,255,.15)!important;color:#fff!important}
-.hnlist{max-height:36vh;overflow:auto;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}html .sysbox .hnlist button,html.petmode .sysbox .hnlist button{margin:0!important;padding:10px 12px!important;min-height:0!important;font-size:15px!important;text-align:left!important;background:rgba(255,255,255,.92)!important;color:#1E2A4F!important;border:2px solid transparent!important;border-radius:12px!important;box-shadow:none!important}html .sysbox .hnlist button.on,html.petmode .sysbox .hnlist button.on{background:#FFF0C2!important;border-color:#E8B23A!important}.hnlist button:disabled{opacity:.5}
+.hnlist{display:block}html .sysbox .hnlist button,html.petmode .sysbox .hnlist button{display:block!important;width:100%!important;flex:none!important;height:auto!important;line-height:1.4!important;margin:0 0 6px!important;padding:10px 12px!important;min-height:0!important;font-size:15px!important;text-align:left!important;background:rgba(255,255,255,.92)!important;color:#1E2A4F!important;border:2px solid transparent!important;border-radius:12px!important;box-shadow:none!important}html .sysbox .hnlist button.on,html.petmode .sysbox .hnlist button.on{background:#FFF0C2!important;border-color:#E8B23A!important}.hnlist button:disabled{opacity:.5}
 .hnpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 html .sysbox .hnpick button,html.petmode .sysbox .hnpick button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px!important;margin:0!important;background:#fff!important;color:#3A2A10!important;border:1.5px solid #EEE!important;border-radius:12px!important;font-size:11px!important;min-height:0!important}
 html .sysbox .hnpick button.on,html.petmode .sysbox .hnpick button.on{border-color:#E8B23A!important;background:#FFF6D6!important}
@@ -1191,7 +1191,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261205-0010';
+const APP_VER = '20261205-0020';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
