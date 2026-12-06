@@ -1038,6 +1038,40 @@ html.petmode .kindpick button.on::before{content:"✓ "}
 .qone .qnav{display:flex;gap:10px;margin-top:4px}.qone .qnav .btn{flex:1}
 .qone .qnav .btn:disabled{opacity:.4}
 .qone .qn em{color:#FFB86B !important}
+
+/* 🎁 完成獎勵儀式 */
+.rwcer{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s;overflow:hidden}
+.rwcer.on{opacity:1}.rwc-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#3A2A6A 0%,#141A3A 60%,#0A0D20 100%)}
+.rwc-rays{position:absolute;left:50%;top:45%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,rgba(255,226,122,.10) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);border-radius:50%;opacity:0;transform:scale(.3);transition:opacity .6s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.rwcer.burst .rwc-rays{opacity:1;transform:scale(1);animation:rwSpin 18s linear infinite}
+@keyframes rwSpin{to{transform:scale(1) rotate(360deg)}}
+.rwc-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFE9A8;transition:opacity .4s,transform .4s}
+.rwc-pre{font-size:14px;opacity:.75;margin-bottom:12px;letter-spacing:1px}
+.rwc-gift{font-size:110px;line-height:1;animation:rwShake .5s ease-in-out 3;filter:none}
+.rwc-tap{margin-top:16px;font-size:16px;font-weight:800;letter-spacing:3px;animation:rwBlink 1s infinite}
+@keyframes rwShake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-14deg) scale(1.05)}40%{transform:rotate(12deg) scale(1.08)}60%{transform:rotate(-8deg) scale(1.1)}80%{transform:rotate(6deg) scale(1.12)}}
+@keyframes rwBlink{50%{opacity:.4}}
+.rwcer.burst .rwc-stage{opacity:0;transform:scale(2.4)}
+.rwc-conf{position:absolute;inset:0;pointer-events:none}.rwc-conf i{position:absolute;top:-30px;border-radius:2px;opacity:0;animation-name:rwFall;animation-timing-function:linear;animation-iteration-count:1;animation-fill-mode:forwards}
+@keyframes rwFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(110vh) rotate(var(--r))}}
+.rwc-card{position:relative;width:min(86vw,360px);background:linear-gradient(160deg,#FFFDF3,#FFF1D6 60%,#FFE3EE);border:2px solid #E8B23A;border-radius:26px;padding:24px 20px 18px;text-align:center;color:#3A2A10;opacity:0;transform:scale(.5) translateY(40px);transition:opacity .5s,transform .7s cubic-bezier(.2,1.4,.4,1)}
+.rwcer.show .rwc-card{opacity:1;transform:scale(1) translateY(0)}
+.rwc-top{font-size:13px;font-weight:900;letter-spacing:4px;color:#C98A14}
+.rwc-h{font-size:23px;font-weight:900;margin:8px 0 2px;color:#7A4B00;font-family:var(--serif)}.rwc-c{font-size:13px;color:#9A7434}
+.rwc-prize{margin:16px 0 8px;padding:14px 12px;border-radius:18px;background:linear-gradient(135deg,#F5CB4A,#E8A21E);color:#fff}
+.rwc-prize small{display:block;font-size:12px;font-weight:700;opacity:.9;letter-spacing:2px}.rwc-prize b{display:block;font-size:22px;margin-top:2px}
+.rwc-note{font-size:14px;line-height:1.55;color:#5A4A2A;margin:6px 4px 4px;white-space:pre-wrap}
+.rwc-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.rwc-go{flex:1 1 120px;display:block;padding:13px 8px;border-radius:14px;background:#1B2650!important;color:#FFE9A8!important;font-weight:900;font-size:15px;text-decoration:none!important}
+.rwc-go.b2{background:#fff!important;color:#1B2650!important;border:1.5px solid #1B2650}
+.rwc-ok{margin-top:12px;width:100%;padding:12px;border:0;border-radius:14px;background:transparent;color:#8A6A2A;font-size:15px;font-weight:700}
+/* 全站取消陰影 */
+html:root body *:not(.cropmask),html:root body *::before,html:root body *::after{box-shadow:none!important;text-shadow:none!important}
+.dirt .ghost{filter:none!important}
+.spbar{outline:1.5px solid #CBD8F3;outline-offset:-1.5px}html.petmode .spbar{outline-color:rgba(232,199,122,.6)}
+.hncard.open,.ccard.pinned,.rwcard:not(.lock){outline:2px solid #E8B23A;outline-offset:-1px}
+.stamp.sel{outline:3px solid rgba(255,233,168,.75);outline-offset:1px}
+html.petmode .kindpick button.on,.opt.picked{outline:3px solid rgba(255,233,168,.6)}
+.todop{outline:3px solid rgba(224,96,122,.25)}
 </style>
 </head>
 <body>
@@ -1199,7 +1233,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261206-2215';
+const APP_VER = '20261206-2300';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1471,7 +1505,7 @@ function groupAsk() {
   const d = S.cd; if (S.v !== 'course' || !d || !d.course) return;
   const c = d.course; S.gAsk = S.gAsk || {};
   if (c.groupSelf !== '1' || !(d.groups || []).length || d.myGroup || c.archived === '1' || S.gAsk[c.id]) return;
-  if (document.querySelector('.sysmodal') || (typeof typing === 'function' && typing())) { setTimeout(groupAsk, 1200); return; }
+  if (document.querySelector('.sysmodal,.rwcer') || (typeof typing === 'function' && typing())) { setTimeout(groupAsk, 1200); return; }
   S.gAsk[c.id] = 1;
   const el = document.createElement('div'); el.className = 'sysmodal gaskm';
   el.innerHTML = `<div class="sysbox"><div class="ding">叮！【系統提示】</div><h3>👥 選擇你的組別</h3><p style="text-align:center">「${esc(c.title)}」有分組，請選擇你的組別</p><div class="gask">${d.groups.map(g => `<button data-g="${esc(g.id)}">${esc(g.name)}${g.leaderName ? '<small>組長 ' + esc(g.leaderName) + '</small>' : ''}</button>`).join('')}</div><button class="gask-later">等一下再選</button></div>`;
@@ -1569,7 +1603,10 @@ function openTask(id) {
   const s = S.cd.subs.find(x => x.taskId === id);
   S.draft = { text: s ? s.text : '', links: s ? s.links.join('\n') : '', extra: Object.assign({}, s ? s.extra : {}), keep: s ? s.files.slice() : [], files: [] };
   go('task', { taskId: id });
+  // 還沒完成的任務：直接跳到交作業的地方
+  if ((!s || s.status !== 'pass') && !S.cd.canManage) setTimeout(() => { if (S.v !== 'task' || S.p.taskId !== id) return; const h = $('subForm'); if (h) { const sc = SCR(), top = h.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 64; sc.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } }, 120);
 }
+function toTaskTop() { SCR().scrollTo({ top: 0, behavior: 'smooth' }); }
 function extraList(t) { return String(t.extraFields || '').split('\n').map(x => x.trim()).filter(Boolean); }
 function driveImg(id, w) { return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w || 600}`; }
 function driveView(id) { return `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`; }
@@ -1684,7 +1721,7 @@ function vTask0() {
   ${t.template ? `<div class="row" style="justify-content:space-between;margin-top:6px"><b class="tplh" style="font-family:var(--serif)">參考模板</b><button class="btn sm" onclick="copyText(curTask().template)">複製模板</button></div><div class="tpl">${esc(t.template)}</div>` : ''}
   ${s ? `<div class="sub"><div class="row" style="justify-content:space-between"><b>我交的作業</b><span class="cmeta">${fmtT(s.updatedAt)}</span></div>
      ${s.stars ? `<div class="stars">${starStr(s.stars)}</div>` : ''}${subBody(s)}${s.uploading && UPT[t.id] ? `<div class="hint" style="color:#B4532A;font-weight:800">⏳ 還有 ${s.uploading} 張照片／影片上傳中，先不要關掉 App</div>` : ''}${canEdit ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" onclick="subEdit()">✏️ 編輯</button><button class="btn sm" style="background:#FCE8EC;color:#C2334D" onclick="subDel('${s.id}')">🗑 刪除</button></div>` : '<div class="cmeta" style="margin-top:8px">✅ 已通過，不能再修改或刪除</div>'}</div>` : ''}
-  ${canEdit ? `<h2 class="sec">${s ? '修改後重新送出' : '交作業'}</h2>
+  ${canEdit ? `<h2 class="sec" id="subForm" style="display:flex;align-items:center;justify-content:space-between;gap:8px">${s ? '修改後重新送出' : '交作業'}<button class="btn sm" style="font-size:13px;padding:6px 10px" onclick="toTaskTop()">📖 看任務說明</button></h2>
     ${extraList(t).map((k, i) => `<label class="f">${esc(k)}</label><input value="${esc(dr.extra[k] || '')}" oninput="S.draft.extra[${JSON.stringify(k).replace(/"/g, '&quot;')}]=this.value">`).join('')}
     ${t.allowText === '1' ? `<label class="f">心得內容</label><textarea oninput="S.draft.text=this.value" placeholder="今天做了什麼、有什麼收穫">${esc(dr.text)}</textarea>` : ''}
     ${t.allowLink === '1' ? `<label class="f">連結（IG 貼文、限動、影片網址，一行一個）</label><textarea style="min-height:80px" oninput="S.draft.links=this.value" placeholder="https://www.instagram.com/...">${esc(dr.links)}</textarea>` : ''}
@@ -2444,7 +2481,7 @@ function hnPopOne(h) {
 }
 function hnWonPop(list, n) {
   const L = (list || []).filter(h => { try { return !localStorage.getItem('hn_got_' + h.id); } catch (e) { return false; } }); if (!L.length) return;
-  if (document.querySelector('.sysmodal') || (typeof typing === 'function' && typing())) { if ((n || 0) < 40) setTimeout(() => hnWonPop(list, (n || 0) + 1), 1500); return; }
+  if (document.querySelector('.sysmodal,.rwcer') || (typeof typing === 'function' && typing())) { if ((n || 0) < 40) setTimeout(() => hnWonPop(list, (n || 0) + 1), 1500); return; }
   L.forEach(h => { try { localStorage.setItem('hn_got_' + h.id, '1'); } catch (e) {} });
   const items = [].concat(...L.map(h => h.items || [])), h0 = L[0];
   const el = document.createElement('div'); el.className = 'sysmodal lvm';
@@ -2473,7 +2510,7 @@ async function togglePin(id) {
   try { const r = await api('setPin', { courseId: id, on: on ? 1 : 0 }); S.me.pins = r.pins; } catch (e) { S.me.pins = old; render(); toast(e.message || '沒有成功，請再試一次'); }
 }
 const __bonusPop0 = bonusPop;
-bonusPop = function () { const r = __bonusPop0.apply(this, arguments); setTimeout(() => { if (S.me && ['auth', 'setup'].indexOf(S.v) < 0) { hnWonPop(S.me.honorsWon || []); hnPopNew(S.me.honorsOpen || []); } }, 1800); return r; };
+bonusPop = function () { const r = __bonusPop0.apply(this, arguments); setTimeout(() => { if (S.me && ['auth', 'setup'].indexOf(S.v) < 0) { rwCeremony(S.me.rewardsGot || []); hnWonPop(S.me.honorsWon || []); hnPopNew(S.me.honorsOpen || []); } }, 1800); return r; };
 function hnDays(k, P) { const e = ((P.bag || {})._exp || {})[k]; if (!e) return ''; const d = Math.max(1, Math.ceil((new Date(e).getTime() - Date.now()) / 86400000)); return `<span class="hnbag">限定 ${d} 天</span>`; }
 function hnLock(ic, name, sub) { return `<div class="item locked honor"><div class="ic">${ic}</div><div class="nm">${esc(name)}</div><div class="sm2">${sub || '👑 榮譽限定・獲得可用 7 天'}</div><button disabled>🎖 只能由管理員頒發</button></div>`; }
 function hnShopFood(k, it, p, P) { const n = (P.bag || {})[k] || 0; if (!n) return hnLock(foodIcon(k), it.name, `飽足 +${it.add}・成長 +${it.grow || it.add}`);
@@ -2535,15 +2572,31 @@ function rewardCard(d) {
 }
 function rwCourse() {
   const d = S.cd; if (S.v !== 'course' || !d || d.canManage || !d.doneReward || !d.doneReward.unlocked) return;
-  const k = 'rw_seen_' + d.course.id; try { if (localStorage.getItem(k)) return; } catch (e) { return; }
-  if (document.querySelector('.sysmodal')) return setTimeout(rwCourse, 1500);
-  try { localStorage.setItem(k, '1'); } catch (e) {}
-  const r = d.doneReward, el = document.createElement('div'); el.className = 'sysmodal lvm';
-  el.innerHTML = `<div class="lvcard hnpop"><div class="lvburst">${'✦'.repeat(12).split('').map((c, i) => `<i style="--a:${i * 30}deg">✦</i>`).join('')}</div><div class="lvtop">ALL CLEAR!</div>
-    <h3>🎁 全部任務通過！</h3><div class="cmeta">${esc(d.course.title)}</div><div style="font-size:18px;font-weight:800;margin:10px 0;color:#7A4B00">解鎖「${esc(r.title)}」</div>${r.note ? `<div class="hncond" style="text-align:left">${esc(r.note)}</div>` : ''}
-    <button>馬上領取</button></div>`;
-  el.querySelector('button').onclick = () => { el.remove(); const e = $('rwPanel'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  rwCeremony([Object.assign({ courseId: d.course.id, courseTitle: d.course.title, at: 'c' }, d.doneReward)]);
+}
+/* 🎁 完成獎勵：自動彈窗＋儀式感（禮物搖晃→爆開→彩帶→獎勵出場） */
+function rwCeremony(list, n) {
+  const L = (list || []).filter(r => { try { return !localStorage.getItem('rw_seen_' + r.courseId); } catch (e) { return false; } }); if (!L.length) return;
+  if (document.querySelector('.sysmodal,.rwcer') || (typeof typing === 'function' && typing())) { if ((n || 0) < 40) setTimeout(() => rwCeremony(list, (n || 0) + 1), 1500); return; }
+  const r = L[0]; try { localStorage.setItem('rw_seen_' + r.courseId, '1'); } catch (e) {}
+  const C = ['#F5CB4A', '#FF8FB8', '#8FD3FF', '#B9F0A8', '#C9A8FF', '#FFFFFF', '#FF6B6B'];
+  const conf = Array.from({ length: 46 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${C[i % C.length]};animation-delay:${1.5 + Math.random() * 1.2}s;animation-duration:${2.4 + Math.random() * 1.8}s;--r:${Math.round(Math.random() * 720 - 360)}deg;width:${6 + Math.random() * 6}px;height:${10 + Math.random() * 8}px"></i>`).join('');
+  const fn = r.fileName ? (r.fileName.length > 16 ? r.fileName.slice(0, 16) + '…' : r.fileName) : '打開檔案';
+  const el = document.createElement('div'); el.className = 'rwcer';
+  el.innerHTML = `<div class="rwc-bg"></div><div class="rwc-rays"></div><div class="rwc-conf">${conf}</div>
+    <div class="rwc-stage"><div class="rwc-pre">${esc(r.courseTitle || '')}</div><div class="rwc-gift">🎁</div><div class="rwc-tap">全部任務通過…</div></div>
+    <div class="rwc-card"><div class="rwc-top">✦ ALL CLEAR ✦</div><div class="rwc-h">恭喜你完成全部任務！</div><div class="rwc-c">${esc(r.courseTitle || '')}</div>
+      <div class="rwc-prize"><small>解鎖完成獎勵</small><b>${esc(r.title || '完成獎勵')}</b></div>${r.note ? `<div class="rwc-note">${esc(r.note)}</div>` : ''}
+      <div class="rwc-btns">${r.link ? `<a class="rwc-go" href="${esc(r.link)}" target="_blank" rel="noopener">🔗 打開連結</a>` : ''}${r.fileId ? `<a class="rwc-go ${r.link ? 'b2' : ''}" href="${rwFileUrl(r.fileId)}" target="_blank" rel="noopener">📎 ${esc(fn)}</a>` : ''}</div>
+      <button class="rwc-ok">收下了，謝謝老師 💛</button></div>`;
   document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('on'));
+  setTimeout(() => el.classList.add('burst'), 1500);
+  setTimeout(() => el.classList.add('show'), 1900);
+  try { if (navigator.vibrate) navigator.vibrate([60, 40, 120]); } catch (e) {}
+  const close = () => { el.classList.remove('on'); setTimeout(() => { el.remove(); if (L.length > 1) rwCeremony(L.slice(1)); }, 350); };
+  el.querySelector('.rwc-ok').onclick = close;
+  el.querySelectorAll('.rwc-go').forEach(a => a.addEventListener('click', () => setTimeout(close, 300)));
 }
 function selfJoinRow() {
   const bd = S.bd, me = S.me && S.me.user; if (!me || bd.leaderOnly || bd.course.archived === '1') return '';
