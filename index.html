@@ -393,6 +393,14 @@ html .sysbox .hnpick button.on,html.petmode .sysbox .hnpick button.on{border-col
 .ccard{position:relative}.ccard .pinb{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:16px;display:flex;align-items:center;justify-content:center;opacity:.45;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .ccard .pinb.on{opacity:1;background:#FFF0C2}.ccard.pinned{box-shadow:0 0 0 2px #E8B23A,0 4px 14px rgba(0,0,0,.12)}
 .ccard .ctop{padding-right:40px}
+th small.thn{display:block;font-size:10px;font-weight:500;opacity:.7;line-height:1.2;margin-top:2px;white-space:nowrap}
+.rwcard{background:linear-gradient(135deg,#FFF9E6,#EAF6FF);border:1.5px solid #E8B23A;border-radius:16px;padding:12px 14px;margin:0 0 12px;color:#3A2A10;box-shadow:0 0 0 3px rgba(245,203,74,.2),0 4px 14px rgba(200,150,40,.18)}
+.rwcard.lock{border-style:dashed;box-shadow:none;background:linear-gradient(135deg,#FFFBF0,#F4F6FB)}
+.rwcard .hnh b{color:#7A4B00}.rwcard .cmeta,.rwcard .hint{color:#8A6A2A!important}.rwi{font-size:14px;margin:4px 0;word-break:break-all}.rwi a{color:#2E5AAC}
+.rwbar{height:10px;border-radius:6px;background:#EDE6D6;overflow:hidden;margin:8px 0 4px}.rwbar i{display:block;height:100%;background:linear-gradient(90deg,#F5CB4A,#E8A21E);border-radius:6px}
+.rwfile{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.9);color:#1E2A4F;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:6px;word-break:break-all}.rwfile small{opacity:.6}
+html .sysbox .rwfile button,html.petmode .sysbox .rwfile button{margin:0 0 0 auto!important;width:auto!important;padding:4px 10px!important;font-size:12px!important;min-height:0!important;background:#eee!important;color:#555!important;border-radius:8px!important;flex:none}
+.rwpick{display:block;text-align:center;padding:12px;border:2px dashed rgba(255,255,255,.5);border-radius:12px;color:#fff;font-weight:700;margin-bottom:4px;cursor:pointer}
 </style>
 <style id="pinkTheme">
 :root{--bg:#FFE8F4;--bg2:#FFF6FA;--card:rgba(255,255,255,.72);--line:#F2C6D7;--gold:#C8748A;--gold2:#E2A2B6;--ink:#2C2226;--mute:#8A6B78;--pend:#5B84D6;--revise:#E0883A;--late:#D65A6A;--serif:"Cormorant Garamond","Noto Serif TC",Georgia,serif}
@@ -1086,9 +1094,9 @@ function resubTag(x) { const n = Number(x && x.resub) || 0; return n ? `<span cl
 function lateOpenC(c) { return !!(c && c.lateUntil && today() <= c.lateUntil); }
 function taskClosed(t, c) { return !!(t && t.dueDate && nowHM() > t.dueDate + ' ' + (t.dueTime || '23:59') && !lateOpenC(c)); }
 function stampState(t, s) { if (s) return s.status; if (t.dueDate && t.dueDate < today()) return 'overdue'; return 'todo'; }
+function thShort(v) { v = String(v || '').replace(/^Day\s*\d+\s*[｜|:：.、-]?\s*/i, '').replace(/^【[^】]*】/, '').trim(); return v.length > 5 ? v.slice(0, 5) + '…' : v; }
 function stampLabel(t, i) {
   let m = /^Day\s*(\d+)/i.exec(t.title); if (m) return m[1];
-  m = /第\s*(\d+)\s*堂/.exec(t.title); if (m) return m[1];
   return String((t.no != null ? Number(t.no) : i) + 1);
 }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
@@ -1191,7 +1199,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261205-0020';
+const APP_VER = '20261206-2215';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1478,7 +1486,7 @@ function certAuto() {
   if (document.querySelector('.sysmodal')) return setTimeout(certAuto, 1500);
   store.set(k, '1'); openCert(c.id);
 }
-function hnCourse() { const d = S.cd; if (S.v !== 'course' || !d || !d.course || d.canManage) return; hnPopNew((d.honors || []).map(h => Object.assign({ courseTitle: d.course.title }, h))); }
+function hnCourse() { setTimeout(rwCourse, 300); const d = S.cd; if (S.v !== 'course' || !d || !d.course || d.canManage) return; hnPopNew((d.honors || []).map(h => Object.assign({ courseTitle: d.course.title }, h))); }
 function openCourse(id) {
   const k = 'cd_' + id;
   if (MEM[k]) { S.cd = MEM[k]; go('course', { id }); setTimeout(groupAsk, 500); setTimeout(certAuto, 900); setTimeout(hnCourse, 1400); bgFresh(k, () => api('getCourse', { courseId: id }), v => { if (S.cd && S.cd.course && S.cd.course.id === id) S.cd = v; }, () => S.v === 'course' && S.p.id === id); return; }
@@ -1503,7 +1511,7 @@ function vCourse() {
   ${d.tasks.length ? (() => { const ids = {}; d.tasks.forEach(t => ids[t.id] = 1); const ms = d.subs.filter(x => ids[x.taskId]); return `<div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b>${ms.length}<small style="font-size:.55em;opacity:.7">/${d.tasks.length}</small></b><span>我的完成數</span></div><div class="num"><b>${ms.filter(x => x.status === 'pass').length}</b><span>已通過</span></div><div class="num"><b>${d.tasks.length - ms.length}</b><span>還沒交</span></div></div>`; })() : ''}
   ${(d.groupScores || []).length ? `<h2 class="sec">👥 小組排行</h2><div class="mx"><table class="score"><tr><th>#</th><th>組別</th><th>人數</th><th>完成數</th><th>總分</th></tr>${d.groupScores.map((x, i) => `<tr${x.id === d.myGroup ? ' class="mine"' : ''}><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">${esc(x.name)}${x.id === d.myGroup ? ' ⭐' : ''}${x.leaderName ? `<div class="cmeta" style="font-weight:400">組長 ${esc(x.leaderName)}</div>` : ''}</td><td>${x.n}</td><td>${x.done}</td><td><b>${x.total}</b></td></tr>`).join('')}</table></div><div style="height:12px"></div>` : ''}
   <div class="legend"><span class="l1">已通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>
-  ${honorBanner(d)}${lateBanner(c)}
+  ${rewardCard(d)}${honorBanner(d)}${lateBanner(c)}
   ${d.tasks.length ? `<div class="stamps">${d.tasks.map((t, i) => {
     const s = subOf(t.id), st = stampState(t, s);
     return `<button class="stamp ${st} ${t.kind === 'choice' ? 'quest-s' : ''} ${S.lastTask === t.id ? 'sel' : ''}" onclick="openTask('${t.id}')"><b>${esc(stampLabel(t, i))}</b><small>${st === 'todo' ? (t.dueDate ? fmtDue(t) : '待交') : STW[st]}</small>${s && s.isNew ? '<em></em>' : ''}</button>`;
@@ -1524,7 +1532,7 @@ function classGridHTML(d) {
   const me = S.me.user.id, dot = { p: '<i class="cg p"></i>', w: '<i class="cg w"></i>', r: '<i class="cg r"></i>', '0': '<i class="cg n"></i>', '-': '<span style="color:#C3C8D6">–</span>' };
   return `<h2 class="sec">📋 全班繳交表</h2>
   ${groups.length ? `<div class="adchips" style="flex-wrap:wrap;overflow:visible;margin-bottom:8px"><button class="${!gf ? 'on' : ''}" onclick="S.cgG='';render()">全部</button>${groups.map(g => `<button class="${gf === g.id ? 'on' : ''}" onclick="S.cgG='${g.id}';render()">${esc(g.name)}</button>`).join('')}</div>` : ''}
-  <div class="cgwrap"><table class="cgt"><tr><th class="cgn">夥伴</th><th>完成</th>${G.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}</th>`).join('')}</tr>
+  <div class="cgwrap"><table class="cgt"><tr><th class="cgn">夥伴</th><th>完成</th>${G.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}</tr>
   ${rows.map(r => `<tr class="${r.id === me ? 'mine' : ''}"><td class="cgn">${esc(r.name)}${r.id === me ? ' ⭐' : ''}</td><td><b>${r.done}</b><span style="color:#8A93AD;font-size:12px">/${r.need}</span></td>${r.st.split('').map(ch => `<td>${dot[ch] || ''}</td>`).join('')}</tr>`).join('')}</table></div>
   <div class="legend" style="margin-top:8px"><span class="l1">已通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>`;
 }
@@ -2121,6 +2129,8 @@ function vCourseEdit() {
   <label class="ck"><input type="checkbox" id="cFb" ${c.feedbackOn === '1' ? 'checked' : ''}>開放課程回饋問卷</label>
   <label class="f">自動封存日期（選填）</label><input id="cArch" type="date" value="${esc(c.archiveAt || '')}"><div class="hint">設定後，每天早上會提醒還沒完成任務的夥伴「還剩幾天封存」。過了這天課程自動封存，沒交的作業不能再交，沒填回饋的也領不到獎狀。不用每天都完成才能結業，隨時都能依積分頒獎。</div>
   ${admins.length ? `<label class="f">一起管理這個課程的管理員</label>${admins.map(u => `<label class="ck"><input type="checkbox" class="cAdm" value="${u.id}" ${sel.indexOf(u.id) >= 0 ? 'checked' : ''}>${esc(FN(u))}</label>`).join('')}` : ''}
+  <label class="ck" style="background:#FFF4D6;color:#7A4B00;border-radius:12px;padding:12px;margin-top:12px"><input type="checkbox" id="cSelf" ${S.p.id && ((S.bd.allMembers || S.bd.members || []).some(m => m.id === S.me.user.id && m.status === 'active')) ? 'checked' : ''}>🙋 我自己也要參加這堂課（交作業・排名・拿獎狀）</label>
+  <div class="hint">勾選後你會出現在全班成績表，「我的課程」也會看到這堂課；管理權限不變</div>
   <button class="btn gold block" onclick="saveCourse()">${S.p.id ? '儲存' : '建立課程'}</button>`;
 }
 async function saveCourse() {
@@ -2128,12 +2138,14 @@ async function saveCourse() {
     id: S.p.id || '', title: val('cTitle'), type: val('cType'), startDate: val('cStart'), endDate: val('cEnd'), desc: val('cDesc'),
     needApprove: chk('cApprove'), feedbackOn: chk('cFb'), genTasks: 0, archiveAt: val('cArch'),
     admins: Array.prototype.slice.call(document.querySelectorAll('.cAdm:checked')).map(x => x.value),
-    listedAdmins: Array.prototype.slice.call(document.querySelectorAll('.cAdm')).map(x => x.value), baseAdmins: S.cAdmBase || []
+    listedAdmins: Array.prototype.slice.call(document.querySelectorAll('.cAdm')).map(x => x.value), baseAdmins: S.cAdmBase || [],
+    selfJoin: chk('cSelf') ? 1 : 0
   };
   const c = await run(() => api('saveCourse', data), '儲存中…');
   if (!c) return;
-  toast(S.p.id ? '已儲存' : '課程已建立');
-  if (S.p.id) back();
+  delete MEM.me; if (S.p.id) delete MEM['bd_' + S.p.id];
+  toast(S.p.id ? '已儲存' : (data.selfJoin ? '課程已建立，你也加入成為學員了' : '課程已建立'));
+  if (S.p.id) { const id = S.p.id; back(); loadBoard(id).then(() => { if (S.v === 'board') render(); }).catch(() => {}); }
   else { await run(loadAdmin); S.hist = [{ v: 'admin', p: {} }]; openBoardReplace(c.id, 'tasks'); }
 }
 function openBoardReplace(id, t) { run(async () => { await loadBoard(id); S.v = 'board'; S.p = { id, tab: t || 'class', f: 'pending' }; render(); SCR().scrollTop = 0; }); }
@@ -2169,7 +2181,7 @@ function vBoard() {
   const bd = S.bd, c = bd.course, tb = S.p.tab;
   const pend = bd.subs.filter(s => s.status === 'pending' && bd.tasks.some(t => t.id === s.taskId)).length;
   const waiting = bd.members.filter(m => m.status === 'pending').length;
-  let tabs = [['class', '全班成績'], ['review', '批改' + (pend ? ' ' + pend : '')], ['tasks', '任務'], ['setting', '設定' + (waiting ? ' ' + waiting : '')], ['care', '需要關心'], ['honor', '🎖 榮譽'], ['fb', '回饋']];
+  let tabs = [['class', '全班成績'], ['review', '批改' + (pend ? ' ' + pend : '')], ['tasks', '任務'], ['setting', '設定' + (waiting ? ' ' + waiting : '')], ['care', '需要關心'], ['honor', '🎁 獎勵'], ['fb', '回饋']];
   if (bd.leaderOnly) { tabs = tabs.filter(x => ['review', 'class', 'care'].indexOf(x[0]) >= 0); if (['review', 'class', 'care'].indexOf(tb) < 0) S.p.tab = 'class'; }
   const G = bd.groups || [], gShow = bd.leaderOnly ? G.filter(g => (bd.myLeads || []).indexOf(g.id) >= 0) : G;
   return `<div class="bdtop">${backBar('課程管理')}${bd.leaderOnly ? '' : `<div class="bdact"><button class="btn sm gold" onclick="go('taskEdit',{})">＋ 新增任務</button><button class="btn sm" onclick="S.p.tab='setting';render()">⚙️ 設定</button></div>`}</div>
@@ -2358,7 +2370,7 @@ function honorBanner(d) {
 }
 function bHonor() {
   const L = S.bd.honors || [];
-  return `<div class="hint" style="margin-top:0">限定翅膀、皇冠、食物、佈置・<b>只有管理員頒發才拿得到，商店不能買</b><br>適合當課程額外獎勵（全勤、前三名、最佳進步…）<br>發布條件後，課程夥伴會收到通知和跳窗提醒・獲得者可免費使用 <b>7 天</b>，到期自動收回</div>
+  return `<h2 class="sec" style="margin-top:0">🎁 全部任務通過獎勵</h2>${bReward()}<h2 class="sec">🎖 限定榮譽獎勵</h2><div class="hint" style="margin-top:0">限定翅膀、皇冠、食物、佈置・<b>只有管理員頒發才拿得到，商店不能買</b><br>適合當課程額外獎勵（全勤、前三名、最佳進步…）<br>發布條件後，課程夥伴會收到通知和跳窗提醒・獲得者可免費使用 <b>7 天</b>，到期自動收回</div>
   <div class="row" style="gap:8px;margin:8px 0 14px;flex-wrap:wrap"><button class="btn gold" onclick="hnEditPop()">📣 發布榮譽挑戰（設條件）</button><button class="btn" onclick="hnGrantPop()">🎁 直接頒發</button></div>
   ${L.length ? L.map(h => hnCard(h, true)).join('') : '<div class="empty">還沒有榮譽獎勵<br>按上面發布一個，讓大家努力爭取吧！</div>'}`;
 }
@@ -2467,6 +2479,72 @@ function hnLock(ic, name, sub) { return `<div class="item locked honor"><div cla
 function hnShopFood(k, it, p, P) { const n = (P.bag || {})[k] || 0; if (!n) return hnLock(foodIcon(k), it.name, `飽足 +${it.add}・成長 +${it.grow || it.add}`);
   const e = ((P.bag || {})._exp || {})[k], dd = e ? Math.max(1, Math.ceil((new Date(e).getTime() - Date.now()) / 86400000)) : 0;
   return `<div class="item honor"><span class="hnbag">剩 ${n} 份${dd ? '・' + dd + ' 天' : ''}</span><div class="ic">${foodIcon(k)}</div><div class="nm">${it.name}</div><div class="sm2">飽足 +${it.add}・成長 +${it.grow || it.add}</div><button ${p.full >= 100 ? 'disabled' : ''} onclick="petCall('petBuy',{item:'${k}'},{eat:'${k}',say:'是榮譽大餐！'})">🎖 餵牠</button></div>`; }
+/* ===== 🎁 全部任務通過獎勵（連結／檔案） ===== */
+const rwFileUrl = id => 'https://drive.google.com/file/d/' + id + '/view';
+function bReward() {
+  const r = S.bd.doneReward, who = S.bd.rewardWho || [], byId = {}; (S.bd.allMembers || S.bd.members || []).forEach(m => byId[m.id] = m);
+  if (!r) return `<div class="rwcard lock" style="text-align:center"><b style="font-size:16px">🎁 全部任務通過獎勵</b><div class="hint" style="margin:6px 0 10px">設定一個連結或檔案（電子書、講義、課程錄影、優惠連結…）<br>夥伴全部任務都通過，就會自動解鎖、收到通知</div><button class="btn gold block" onclick="rwEditPop()">＋ 設定完成獎勵</button></div>`;
+  return `<div class="rwcard"><div class="hnh"><b>🎁 ${esc(r.title)}</b><span class="hnst on">全部通過解鎖</span></div>${r.note ? `<div class="hncond">${esc(r.note)}</div>` : ''}
+    ${r.link ? `<div class="rwi">🔗 <a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link.length > 40 ? r.link.slice(0, 40) + '…' : r.link)}</a></div>` : ''}${r.fileId ? `<div class="rwi">📎 <a href="${rwFileUrl(r.fileId)}" target="_blank" rel="noopener">${esc(r.fileName || '檔案')}</a></div>` : ''}
+    <div class="hnwin">🔓 已解鎖 ${who.length} 人${who.length ? '：' + who.map(w => esc(byId[w.id] ? FN(byId[w.id]) : '')).filter(Boolean).join('、') : ''}</div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm gold" onclick="rwEditPop()">✏️ 編輯</button><button class="btn sm ghost" onclick="rwClear()">🗑 移除</button></div></div>`;
+}
+function rwEditPop() {
+  const bd = S.bd, r = bd.doneReward || {}; let file = null, keepFile = r.fileId ? { id: r.fileId, name: r.fileName } : null;
+  const el = document.createElement('div'); el.className = 'sysmodal';
+  const draw = () => { const g = id => el.querySelector('#' + id), keep = g('rwT') ? [g('rwT').value, g('rwN').value, g('rwL').value] : [r.title || '', r.note || '', r.link || ''];
+    const fn0 = file ? file.name : keepFile ? keepFile.name : '';
+    el.innerHTML = `<div class="sysbox" style="max-height:88vh;overflow:auto"><div class="ding">叮！【完成獎勵】</div><h3>🎁 全部任務通過獎勵</h3>
+    <label class="f">獎勵名稱</label><input id="rwT" maxlength="40" placeholder="例如：結業電子書、完整課程錄影" value="${esc(keep[0])}">
+    <label class="f">說明（選填）</label><textarea id="rwN" rows="2" maxlength="300" placeholder="例如：全部通過的夥伴送你這份獨家講義！">${esc(keep[1])}</textarea>
+    <label class="f">🔗 連結（選填）</label><input id="rwL" type="url" inputmode="url" placeholder="https://..." value="${esc(keep[2])}">
+    <label class="f">📎 檔案（選填）</label>
+    ${fn0 ? `<div class="rwfile">📎 ${esc(fn0)}${file ? `<small>（${(file.size / 1048576).toFixed(1)}MB・儲存時上傳）</small>` : ''}<button data-a="rmf">移除</button></div>` : ''}
+    <label class="rwpick">${fn0 ? '換一個檔案' : '＋ 選擇檔案（PDF、圖片、影片、簡報…）'}<input type="file" id="rwF" style="display:none"></label>
+    <div class="hint" style="margin:2px 0 8px">連結和檔案放一個或兩個都可以・檔案最大 80MB</div>
+    ${bd.doneReward ? '' : '<div class="hint" style="margin:0 0 8px">📣 儲存後會通知課程夥伴「全部通過就能領」，已經全部通過的人會直接解鎖</div>'}
+    <button data-a="ok">儲存</button><button data-a="x" class="gask-later" style="margin-top:8px">取消</button></div>`;
+    el.querySelector('#rwF').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (f.size > 80 * 1048576) return toast('檔案太大了，請控制在 80MB 以內'); file = f; draw(); }; };
+  draw(); document.body.appendChild(el);
+  el.onclick = async e => { const b = e.target.closest('button'); if (!b) { if (e.target === el) el.remove(); return; }
+    if (b.dataset.a === 'x') return el.remove();
+    if (b.dataset.a === 'rmf') { file = null; keepFile = null; draw(); return; }
+    if (b.dataset.a !== 'ok') return;
+    const title = el.querySelector('#rwT').value.trim(), note = el.querySelector('#rwN').value.trim(), link = el.querySelector('#rwL').value.trim();
+    if (!link && !file && !keepFile) return toast('請放一個連結或選一個檔案');
+    if (link && !/^https?:\/\//i.test(link)) return toast('連結要用 https:// 開頭');
+    const res = await run(async () => {
+      let fid = keepFile ? keepFile.id : '', fname = keepFile ? keepFile.name : '';
+      if (file) { busyText('上傳檔案中…'); const up = await upVideo(file, p => busyText(`上傳檔案中… ${Math.round(p * 100)}%`, p)); fid = up.id; fname = file.name; }
+      return api('setReward', { courseId: bd.course.id, title, note, link, fileId: fid, fileName: fname });
+    }, '儲存中…');
+    if (res) { el.remove(); bd.doneReward = res.doneReward; bd.rewardWho = res.rewardWho || []; delete MEM['bd_' + bd.course.id]; render(); toast('🎁 完成獎勵已設定'); } };
+}
+async function rwClear() {
+  if (!confirm('移除完成獎勵？夥伴就看不到這個連結／檔案了')) return;
+  const r = await run(() => api('setReward', { courseId: S.bd.course.id, clear: 1 }), '處理中…'); if (r) { S.bd.doneReward = null; render(); }
+}
+function rewardCard(d) {
+  const r = d.doneReward; if (!r) return '';
+  if (r.unlocked) return `<div id="rwPanel" class="rwcard"><div class="hnh"><b>🎁 ${esc(r.title)}</b><span class="hnwon">🔓 已解鎖</span></div>${r.note ? `<div class="hncond">${esc(r.note)}</div>` : ''}
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${r.link ? `<a class="btn gold" style="flex:1;text-align:center;text-decoration:none" href="${esc(r.link)}" target="_blank" rel="noopener">🔗 打開連結</a>` : ''}${r.fileId ? `<a class="btn" style="flex:1;text-align:center;text-decoration:none" href="${rwFileUrl(r.fileId)}" target="_blank" rel="noopener">📎 ${esc(r.fileName ? (r.fileName.length > 14 ? r.fileName.slice(0, 14) + '…' : r.fileName) : '打開檔案')}</a>` : ''}</div></div>`;
+  const myT = d.tasks.filter(t => true), ok = myT.filter(t => d.subs.some(s => s.taskId === t.id && s.status === 'pass')).length, pct = myT.length ? Math.round(ok / myT.length * 100) : 0;
+  return `<div id="rwPanel" class="rwcard lock"><div class="hnh"><b>🔒 ${esc(r.title)}</b><span class="hnst">全部通過解鎖</span></div>${r.note ? `<div class="hncond">${esc(r.note)}</div>` : ''}
+    <div class="cmeta">內含：${[r.hasLink ? '🔗 專屬連結' : '', r.hasFile ? '📎 ' + esc(r.fileName || '檔案') : ''].filter(Boolean).join('・')}</div>
+    <div class="rwbar"><i style="width:${pct}%"></i></div><div class="cmeta">已通過 ${ok} / ${myT.length} 個任務${ok < myT.length ? `・再 ${myT.length - ok} 個就解鎖！` : '・等老師批改就解鎖'}</div></div>`;
+}
+function rwCourse() {
+  const d = S.cd; if (S.v !== 'course' || !d || d.canManage || !d.doneReward || !d.doneReward.unlocked) return;
+  const k = 'rw_seen_' + d.course.id; try { if (localStorage.getItem(k)) return; } catch (e) { return; }
+  if (document.querySelector('.sysmodal')) return setTimeout(rwCourse, 1500);
+  try { localStorage.setItem(k, '1'); } catch (e) {}
+  const r = d.doneReward, el = document.createElement('div'); el.className = 'sysmodal lvm';
+  el.innerHTML = `<div class="lvcard hnpop"><div class="lvburst">${'✦'.repeat(12).split('').map((c, i) => `<i style="--a:${i * 30}deg">✦</i>`).join('')}</div><div class="lvtop">ALL CLEAR!</div>
+    <h3>🎁 全部任務通過！</h3><div class="cmeta">${esc(d.course.title)}</div><div style="font-size:18px;font-weight:800;margin:10px 0;color:#7A4B00">解鎖「${esc(r.title)}」</div>${r.note ? `<div class="hncond" style="text-align:left">${esc(r.note)}</div>` : ''}
+    <button>馬上領取</button></div>`;
+  el.querySelector('button').onclick = () => { el.remove(); const e = $('rwPanel'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  document.body.appendChild(el);
+}
 function selfJoinRow() {
   const bd = S.bd, me = S.me && S.me.user; if (!me || bd.leaderOnly || bd.course.archived === '1') return '';
   const m = (bd.allMembers || bd.members || []).find(x => x.id === me.id && x.status === 'active');
@@ -2578,7 +2656,7 @@ function bClass0() {
   <h2 class="sec">🏆 ${S.p.g && S.p.g !== '__none' ? esc(gName(S.p.g)) + ' 成績表' : '全班成績表'}</h2>
   <div class="hint">✓ 通過　… 待批改　✎ 需修改　✕ 漏交・點格子直接批改・點名字可以加分<br>分數＝交作業 5～30＋通過 10（闖關 5）＋額外加分</div>
   <div class="mx gb"><table>
-  <tr><th>夥伴</th>${bd.tasks.map((t, i) => `<th>${esc(stampLabel(t, i))}</th>`).join('')}<th>完成數</th><th>加分</th><th class="tt">總分</th></tr>
+  <tr><th>夥伴</th>${bd.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}<th>完成數</th><th>加分</th><th class="tt">總分</th></tr>
   ${R0.map((r, i) => `<tr><td onclick="memberPop('${r.x.m.id}')" style="cursor:pointer"><span class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>${esc(FN(r.x.m))}${(bd.groups || []).length && !S.p.g && r.x.m.groupId ? `<div class="cmeta" style="font-weight:400;font-size:11px">${esc(gName(r.x.m.groupId))}</div>` : ''}</td>${bd.tasks.map(t => {
     const s = r.x.by[t.id];
     if (s) return `<td class="${s.status}" onclick="openReview('${s.id}')">${icon[s.status]}</td>`;
@@ -3938,6 +4016,7 @@ function openNotifs() {
 function nfGo(g) {
   if (!g) return; const p = g.split(':');
   if (p[0] === 'c') return openCourse(p[1]);
+  if (p[0] === 'rw') { openCourse(p[1]); let n = 0; const t = setInterval(() => { n++; const e = $('rwPanel'); if (e && S.v === 'course') { clearInterval(t); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else if (n > 30) clearInterval(t); }, 200); return; }
   if (p[0] === 'hn') { openCourse(p[1]); let n = 0; const t = setInterval(() => { n++; const e = $('hnPanel'); if (e && S.v === 'course') { clearInterval(t); e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else if (n > 30) clearInterval(t); }, 200); return; }
   if (p[0] === 'fbm') return goFeedback(p[1]);
   if (p[0] === 'pet') return tab('pet');
