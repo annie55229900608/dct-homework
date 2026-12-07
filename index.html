@@ -1346,7 +1346,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261208-0240';
+const APP_VER = '20261208-0255';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -2901,7 +2901,7 @@ async function annotate(fileId, srcUrl) {
   const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   const tb = el.querySelector('.antext'), ti = tb.querySelector('input'), hint = el.querySelector('.anhint');
   const hit = p => { for (let i = ops.length - 1; i >= 0; i--) { const o = ops[i]; if (o.t !== 'text' || !o.bb) continue; const m = o.bb[3] * .35; if (p[0] >= o.bb[0] - m && p[0] <= o.bb[0] + o.bb[2] + m && p[1] >= o.bb[1] - m && p[1] <= o.bb[1] + o.bb[3] + m) return i; } return -1; };
-  const syncUI = () => { const o = ops[sel]; labs(); el.classList.toggle('antx', tool === 'text' || (o && o.t === 'text'));
+  const syncUI = () => { const o = ops[sel]; labs(); el.classList.toggle('antx', !!(tool === 'text' || (o && o.t === 'text')));
     hint.textContent = o && o.t === 'text' ? '拖曳移動・點文字修改・右上 ✕ 刪除' : '點照片任何地方開始打字'; hint.hidden = editing >= 0 || !(tool === 'text' || (o && o.t === 'text'));
     if (o && o.t === 'text') {  el.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('on', x.dataset.c === o.c)); el.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', Math.abs(Number(x.dataset.s) * base() - o.w) < .01)); } };
   const selText = () => ops[sel] && ops[sel].t === 'text' ? ops[sel] : null;
