@@ -401,6 +401,8 @@ th small.thn{display:block;font-size:10px;font-weight:500;opacity:.7;line-height
 .rwfile{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.9);color:#1E2A4F;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:6px;word-break:break-all}.rwfile small{opacity:.6}
 html .sysbox .rwfile button,html.petmode .sysbox .rwfile button{margin:0 0 0 auto!important;width:auto!important;padding:4px 10px!important;font-size:12px!important;min-height:0!important;background:#eee!important;color:#555!important;border-radius:8px!important;flex:none}
 .rwpick{display:block;text-align:center;padding:12px;border:2px dashed rgba(255,255,255,.5);border-radius:12px;color:#fff;font-weight:700;margin-bottom:4px;cursor:pointer}
+.dndbar{display:flex;align-items:center;gap:10px;background:#F4F1FF;color:#2A2E6A;border:1.5px dashed #A79EE8;border-radius:14px;padding:10px 12px;margin:0 0 14px}.dndbar>span{font-size:24px}
+.dndbar .cmeta{color:#5A5A8A!important}.dndbar.on{background:linear-gradient(135deg,#2A2E6A,#3A2A6A);border:1.5px solid #8F86E8;color:#EDE8FF}.dndbar.on .cmeta{color:#C9C2F2!important}
 </style>
 <style id="pinkTheme">
 :root{--bg:#FFE8F4;--bg2:#FFF6FA;--card:rgba(255,255,255,.72);--line:#F2C6D7;--gold:#C8748A;--gold2:#E2A2B6;--ink:#2C2226;--mute:#8A6B78;--pend:#5B84D6;--revise:#E0883A;--late:#D65A6A;--serif:"Cormorant Garamond","Noto Serif TC",Georgia,serif}
@@ -1233,7 +1235,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261206-2300';
+const APP_VER = '20261207-0020';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -2068,23 +2070,28 @@ function vAdmin() {
   const a = S.ad, P = a.pendingList || [], own = !!a.overview;
   const ago = iso => { const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000); return h < 1 ? '剛剛' : h < 24 ? h + ' 小時前' : Math.floor(h / 24) + ' 天前'; };
   const L0 = a.courses.filter(c => !S.adBy || c.createdBy === S.adBy), PT = perTabs(L0, c => c.endDate || c.startDate || c.createdAt, 'adPer');
-  const L = PT.list.slice().sort((x, y) => (x.archived === '1') - (y.archived === '1') || String(y.createdAt || y.startDate || '').localeCompare(String(x.createdAt || x.startDate || '')));
+  const PIN = (S.me && S.me.pins) || [], pinL = sortCourses(L0.filter(c => PIN.indexOf(c.id) >= 0));
+  const L = PT.list.filter(c => PIN.indexOf(c.id) < 0).sort((x, y) => (x.archived === '1') - (y.archived === '1') || String(y.createdAt || y.startDate || '').localeCompare(String(x.createdAt || x.startDate || '')));
+  const card = c => { const pin = PIN.indexOf(c.id) >= 0; return `<button class="ccard ${c.archived === '1' ? 'arch' : ''} ${pin ? 'pinned' : ''}" onclick="openBoard('${c.id}')"><span role="button" aria-label="置頂" class="pinb ${pin ? 'on' : ''}" onclick="event.stopPropagation();togglePin('${c.id}')">📌</span>
+    <div class="ctop"><span class="chip">${TYPE[c.type] || ''}</span>${c.toReview ? `<span class="badge">${c.toReview} 份待批改</span>` : c.waiting ? `<span class="badge">${c.waiting} 人等審核</span>` : ''}</div>
+    <div class="ctitle">${esc(c.title)}${c.archived === '1' ? '<span class="cmeta">（已封存）</span>' : ''}</div>
+    <div class="cmeta">${dateRange(c)}${c.creatorName && c.createdBy !== S.me.user.id ? `・建立者 <b>${esc(c.creatorName)}</b>` : ''}</div>
+    <div class="cmeta" style="margin-top:6px">邀請碼 ${esc(c.code)}，成員 ${c.members} 人，任務 ${c.taskCount} 個${c.waiting && c.toReview ? `，<span style="color:var(--pend)">${c.waiting} 人等待審核</span>` : ''}</div>
+  </button>`; };
   return `<header class="top"><div><div class="hi">${S.me.user.role === 'owner' ? '👑 最高管理員' : '管理員'}</div><h1 class="title">課程管理</h1></div>${isAdmin() ? `<button class="btn gold" onclick="go('courseEdit',{})">＋ 新增課程</button>` : ''}</header>
+  ${dndBar()}
   ${own && a.overview.levelCounts ? lvCountHTML(a.overview.levelCounts, Object.values(a.overview.levelCounts).reduce((x, y) => x + y, 0)) : ''}
   <div class="panel pendp"><h3 style="margin-top:0">📝 需要回覆的作業${P.length ? `（${P.length}）` : ''}</h3>
   ${P.length ? P.slice(0, S.pendAll ? 999 : 6).map(x => `<button class="prow" onclick="openPend('${x.courseId}','${x.id}')">${avatarHtml(x, 40)}<div class="grow"><b>${esc(x.realName || x.name)}・${esc(x.taskTitle)}</b>${resubTag(x)}<div class="cmeta">${esc(x.courseTitle)}・${ago(x.at)}交</div></div><span class="cmeta">回覆 ›</span></button>`).join('')
     + (P.length > 6 && !S.pendAll ? `<button class="btn sm block" style="margin-top:8px" onclick="S.pendAll=1;render()">看全部 ${P.length} 份</button>` : '')
     : '<div class="cmeta">✨ 目前沒有需要回覆的作業</div>'}
   ${P.length ? '<div class="hint">最早交的排最前面，點下去直接批改</div>' : ''}</div>
+  ${pinL.length ? `<h2 class="sec">📌 置頂課程（${pinL.length}）</h2>${pinL.map(card).join('')}` : ''}
   <h2 class="sec">${own ? '所有課程' : '我的課程'}（${L0.length}）</h2>
+  <div class="hint" style="margin-top:-4px">點課程右上角 📌 就能置頂，數量不限</div>
   ${PT.html}
   ${(() => { if (!own) return ''; const cnt = {}; a.courses.forEach(c => { cnt[c.createdBy] = (cnt[c.createdBy] || 0) + 1; }); const ad = a.overview.byAdmin.filter(x => cnt[x.id]); if (ad.length < 2) return ''; return `<div class="adchips"><button class="${!S.adBy ? 'on' : ''}" onclick="S.adBy='';render()">全部 ${a.courses.length}</button>${ad.map(x => `<button class="${S.adBy === x.id ? 'on' : ''}" onclick="S.adBy='${x.id}';render()">${esc(x.name)}${x.role === 'owner' ? '👑' : ''} ${cnt[x.id]}</button>`).join('')}</div>`; })()}
-  ${L.length ? L.map(c => `<button class="ccard ${c.archived === '1' ? 'arch' : ''}" onclick="openBoard('${c.id}')">
-    <div class="ctop"><span class="chip">${TYPE[c.type] || ''}</span>${c.toReview ? `<span class="badge">${c.toReview} 份待批改</span>` : c.waiting ? `<span class="badge">${c.waiting} 人等審核</span>` : ''}</div>
-    <div class="ctitle">${esc(c.title)}${c.archived === '1' ? '<span class="cmeta">（已封存）</span>' : ''}</div>
-    <div class="cmeta">${dateRange(c)}${c.creatorName && c.createdBy !== S.me.user.id ? `・建立者 <b>${esc(c.creatorName)}</b>` : ''}</div>
-    <div class="cmeta" style="margin-top:6px">邀請碼 ${esc(c.code)}，成員 ${c.members} 人，任務 ${c.taskCount} 個${c.waiting && c.toReview ? `，<span style="color:var(--pend)">${c.waiting} 人等待審核</span>` : ''}</div>
-  </button>`).join('') : `<div class="empty">${L0.length ? '這段期間沒有課程，點上方其他分頁看更早的課程' : S.adBy ? '這位管理員還沒有建立課程' : '還沒有課程<br>按右上角「新增課程」開第一個班'}</div>`}
+  ${L.length ? L.map(card).join('') : pinL.length && PT.list.length ? '<div class="cmeta" style="text-align:center;padding:10px">這段期間的課程都已經置頂在上面了 📌</div>' : `<div class="empty">${L0.length ? '這段期間沒有課程，點上方其他分頁看更早的課程' : S.adBy ? '這位管理員還沒有建立課程' : '還沒有課程<br>按右上角「新增課程」開第一個班'}</div>`}
   <button class="btn block" style="margin:18px 0" onclick="openNoticeEdit()">📢 發公告給夥伴</button>
   ${ownerPanel(a)}`;
 }
@@ -2505,7 +2512,6 @@ function hnPopNew(list) {
 function sortCourses(L) { const P = (S.me && S.me.pins) || []; return L.slice().sort((a, b) => { const pa = P.indexOf(a.id), pb = P.indexOf(b.id); if (pa >= 0 || pb >= 0) return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb); return String(b.createdAt || b.startDate || '').localeCompare(String(a.createdAt || a.startDate || '')); }); }
 async function togglePin(id) {
   const P = S.me.pins || [], on = P.indexOf(id) < 0;
-  if (on && P.length >= 3) return toast('最多只能置頂 3 堂課，先取消一個吧');
   const old = P.slice(); S.me.pins = on ? [id].concat(P) : P.filter(x => x !== id); render(); toast(on ? '📌 已置頂' : '已取消置頂');
   try { const r = await api('setPin', { courseId: id, on: on ? 1 : 0 }); S.me.pins = r.pins; } catch (e) { S.me.pins = old; render(); toast(e.message || '沒有成功，請再試一次'); }
 }
@@ -2597,6 +2603,30 @@ function rwCeremony(list, n) {
   const close = () => { el.classList.remove('on'); setTimeout(() => { el.remove(); if (L.length > 1) rwCeremony(L.slice(1)); }, 350); };
   el.querySelector('.rwc-ok').onclick = close;
   el.querySelectorAll('.rwc-go').forEach(a => a.addEventListener('click', () => setTimeout(close, 300)));
+}
+/* 🌙 勿擾模式：這段時間不跳推播（鈴鐺通知還是會記錄） */
+function dndUntil() { const u = S.me && S.me.user, t = u && u.dnd ? new Date(u.dnd).getTime() : 0; return t > Date.now() ? t : 0; }
+function dndBar() {
+  const t = dndUntil();
+  if (t) { const d = new Date(t), tm = pad(d.getHours()) + ':' + pad(d.getMinutes()), tomorrow = d.getDate() !== new Date().getDate();
+    return `<div class="dndbar on"><span>🌙</span><div class="grow"><b>勿擾中</b><div class="cmeta">到${tomorrow ? '明天' : ''} ${tm} 都不會跳通知</div></div><button class="btn sm" onclick="dndSet(0)">提前結束</button></div>`; }
+  return `<div class="dndbar"><span>🌙</span><div class="grow"><b>勿擾模式</b><div class="cmeta">睡覺時開著，有人交作業也不會吵到你</div></div><button class="btn sm gold" onclick="dndPop()">開啟</button></div>`;
+}
+function dndPop() {
+  const now = new Date(), m8 = new Date(now); m8.setHours(8, 0, 0, 0); if (m8 <= now) m8.setDate(m8.getDate() + 1);
+  const hrs = Math.round((m8 - now) / 360000) / 10;
+  const opts = [[1, '1 小時'], [2, '2 小時'], [4, '4 小時'], [8, '8 小時'], ['m', `到明早 8:00（約 ${hrs} 小時）`]];
+  const el = document.createElement('div'); el.className = 'sysmodal';
+  el.innerHTML = `<div class="sysbox"><div class="ding">叮！【勿擾模式】</div><h3>🌙 要安靜多久？</h3><p>這段時間不會跳任何推播通知<br>時間到自動恢復・鈴鐺裡還是看得到</p>
+    <div class="gask">${opts.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('')}</div><button class="gask-later" style="margin-top:8px" data-v="x">取消</button></div>`;
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) { if (e.target === el) el.remove(); return; } el.remove(); const v = b.dataset.v; if (v === 'x') return;
+    dndSet(v === 'm' ? m8.toISOString() : new Date(Date.now() + Number(v) * 3600000).toISOString()); };
+  document.body.appendChild(el);
+}
+async function dndSet(until) {
+  const old = S.me.user.dnd; S.me.user.dnd = until || ''; render();
+  try { const r = await api('setDnd', { until: until || '' }); S.me.user.dnd = r.dnd; delete MEM.me; render(); toast(r.dnd ? '🌙 勿擾已開啟，好好休息' : '已結束勿擾，通知恢復囉'); }
+  catch (e) { S.me.user.dnd = old; render(); toast(e.message || '沒有成功，請再試一次'); }
 }
 function selfJoinRow() {
   const bd = S.bd, me = S.me && S.me.user; if (!me || bd.leaderOnly || bd.course.archived === '1') return '';
