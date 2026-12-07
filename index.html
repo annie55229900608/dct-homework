@@ -1074,6 +1074,84 @@ html:root body *:not(.cropmask),html:root body *::before,html:root body *::after
 .stamp.sel{outline:3px solid rgba(255,233,168,.75);outline-offset:1px}
 html.petmode .kindpick button.on,.opt.picked{outline:3px solid rgba(255,233,168,.6)}
 .todop{outline:3px solid rgba(224,96,122,.25)}
+
+/* 放大檢視 */
+.mvbody{overflow:hidden;touch-action:none}.mvbody img{transition:transform .12s ease-out;transform-origin:center center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mview.zoomed .mvnav,.mview.zoomed .mvdots{opacity:0;pointer-events:none}
+.mvtop .mvmark{width:auto!important;padding:0 14px;border-radius:20px!important;font-size:15px!important;font-weight:800;background:#FFD233!important;color:#1B2650!important}
+.mvb .lvid{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:30px;background:#1B2650}
+/* 語音 */
+.audb{--p:0%;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;max-width:280px;margin:8px 0 4px;padding:10px 14px;border:0;border-radius:24px;background:#EAF0FF;color:#1B2650;font-size:15px;text-align:left}
+.audb i{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:#C9D8FF;transition:width .25s linear}.audb .ap,.audb b{position:relative}
+.audb .ap{width:30px;height:30px;border-radius:50%;background:#2E5AAC;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}.audb.on .ap{background:#E0464A}
+.audb.on .ap::after{content:'❚❚';font-size:11px}.audb.on .ap{font-size:0}
+/* 批改附件 */
+.rvatt{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}.rvai{position:relative}
+.rvthumb{width:78px;height:78px;object-fit:cover;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1B2650;color:#fff;font-size:26px}.rvthumb small{font-size:10px}
+.rvaud .audb{margin:0;width:200px}
+.rvx{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#E0464A;color:#fff;font-size:12px;line-height:24px;padding:0}
+.rvtools{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}.rvtools .btn{flex:1}
+/* 錄音 */
+.vrec .vtime{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:14px 0}.vrec .vtime b{font-size:40px;color:#FFE9A8;font-variant-numeric:tabular-nums}.vrec .vtime small{opacity:.7}
+.vrec .vdot{width:14px;height:14px;border-radius:50%;background:#888;align-self:center}.vrec .vtime.on .vdot{background:#FF3B4E;animation:rwBlink 1s infinite}
+html .sysbox .vbig,html.petmode .sysbox .vbig{padding:18px!important;font-size:19px!important}html .sysbox .vbig.stop,html.petmode .sysbox .vbig.stop{background:#E0464A!important;color:#fff!important}
+/* 標記 */
+.annot{position:fixed;inset:0;z-index:130;background:#111;display:flex;flex-direction:column;color:#fff}
+.antop{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px}.antop b{font-size:16px}
+.antop button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:18px;padding:8px 14px;font-size:15px}
+.anwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:4px}
+.anwrap canvas{max-width:100%;max-height:100%;touch-action:none;background:#000}
+.antext{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;background:#fff;border-radius:14px;padding:8px}.antext[hidden]{display:none}
+.antext input{flex:1;border:0;font-size:17px;color:#111;padding:6px;outline:none;background:transparent}.antext button{border:0;background:#1B2650;color:#FFE9A8;border-radius:10px;padding:8px 14px;font-weight:800}
+.anbar{padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 10px);background:#1A1A22}
+.antools{display:flex;gap:6px}.antools button{flex:1;border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:6px 0;display:flex;flex-direction:column;align-items:center;font-size:20px}.antools small{font-size:11px;margin-top:2px}
+.antools button.on{background:#FFD233;color:#1B2650}
+.ancols{display:flex;align-items:center;gap:8px;margin:10px 2px}.ancols button[data-c]{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35);padding:0}.ancols button.on{outline:3px solid #fff;outline-offset:2px}
+.ansep{flex:1}.ancols .sz{width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}.ancols .sz i{background:#fff;border-radius:50%}.ancols .sz.on{background:rgba(255,210,51,.35);outline:none}
+.anact{display:flex;gap:8px}.anact button{flex:1;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:800;background:#fff;color:#1B2650}.anact button.gold{background:linear-gradient(135deg,#F5CB4A,#E8A21E);color:#1B2650}
+
+/* 👑 負責人 */
+.leadsbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:-4px 0 12px;font-size:13px}
+.leadsbar .lbt{font-size:12px;font-weight:800;color:#C9A46A}
+.leadsbar .lbp{display:inline-flex;align-items:center;gap:5px}.leadsbar .lbp .ava{border:1.5px solid #E9C987}.leadsbar .lbp b{font-size:13px;color:#E9C987}
+.leadsbar .lbp a{font-size:10px;font-weight:800;color:#3A2620;background:#E9C987;border-radius:8px;padding:0 6px;text-decoration:none}
+.lbl{display:flex;justify-content:center;gap:22px;flex-wrap:wrap}.lbp.dark{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px}
+.lbp.dark b{color:inherit}
+/* ⭐ 優秀作業推薦 */
+.ftwrap{background:linear-gradient(180deg,#3A2620 0%,#5A3A30 45%,#8A5A50 100%);border-radius:22px;padding:16px 12px 12px;margin:0 0 16px;color:#F6E3C0;text-align:center}
+.fttop{font-size:12px;letter-spacing:5px;color:#E9C987;font-weight:800}.fth{font-family:var(--serif);font-size:24px;font-weight:900;margin:6px 0 12px;color:#FFF1D6}
+.ftbig,.ftsm{position:relative;background:linear-gradient(160deg,rgba(255,236,200,.18),rgba(255,236,200,.06));border:1.5px solid rgba(233,201,135,.6);border-radius:20px;padding:16px 12px 14px;display:flex;flex-direction:column;align-items:center}
+.ftcrown{font-size:22px;color:#E9C987;line-height:1;margin-bottom:4px}
+.ftbig .ava,.ftsm .ava{border:3px solid #E9C987}
+.ftbadge{margin-top:10px;background:#F2D9A2;color:#5A3A20;font-weight:900;font-size:13px;border-radius:14px;padding:4px 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftbadge.s{margin:0 0 8px;font-size:11px;padding:3px 8px}
+.ftname{font-family:var(--serif);font-size:24px;font-weight:900;color:#FFF1D6;margin-top:8px}.ftname.s{font-size:18px;margin-top:6px}
+.ftsub{font-size:12px;color:#D9BFA0}
+.ftwhy{margin-top:10px;background:rgba(255,248,232,.92);color:#4A3020;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.55;text-align:left;width:100%;box-sizing:border-box;white-space:pre-wrap}
+.ftwhy small{display:block;font-size:11px;font-weight:900;color:#B0802A;letter-spacing:1px;margin-bottom:2px}.ftwhy.s{font-size:12.5px;padding:8px 10px}
+.ftbtns{display:flex;gap:8px;margin-top:10px;width:100%}.ftbtns.col{flex-direction:column;gap:6px}
+.ftbtns button,.ftig{flex:1;border:0;border-radius:12px;padding:9px 8px;font-size:14px;font-weight:800;background:#E9C987;color:#3A2620;text-decoration:none;text-align:center;display:block}
+.ftig{background:rgba(255,255,255,.14)!important;color:#FFF1D6!important;border:1px solid rgba(233,201,135,.6)}.ftig.sm{flex:none;padding:6px 10px;font-size:12px;background:#3A2620!important}
+.ftrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.ftrow.one{grid-template-columns:1fr}
+.ftfoot{font-size:11px;color:#D9BFA0;margin-top:8px}
+html .sysbox .ftwhy,html.petmode .sysbox .ftwhy{color:#4A3020!important}html .ftview .sub,html .ftview .sub *:not(a):not(.st){color:#2A2140!important}
+.ftedit{background:rgba(255,255,255,.1);border-radius:12px;padding:10px;margin:8px 0;text-align:left}.ftedit b{font-size:14px}
+html .sysbox .ftedit button,html.petmode .sysbox .ftedit button{width:auto!important;margin:0 0 0 4px!important;padding:2px 10px!important;min-height:0!important;font-size:13px!important;background:rgba(255,255,255,.18)!important;color:#fff!important;border-radius:8px!important}
+.ftedit textarea{margin-top:6px;min-height:60px}
+
+/* 📣 課程公告 */
+.cnwrap{background:#FFF8EC;border:1.5px solid #F0C878;border-radius:16px;padding:12px 14px;margin:0 0 14px;color:#3A2A10}.cnh{font-weight:900;color:#B0701A;margin-bottom:6px}
+.cnitem{position:relative;padding:8px 0;border-top:1px dashed #EAD6A8}.cnwrap .cnitem:first-of-type{border-top:0}.cnitem b{font-size:15px}
+.cnbody{white-space:pre-wrap;font-size:14px;line-height:1.55;margin:3px 0}.cnwrap .cmeta{color:#9A7A4A!important}
+.cnnew{display:inline-block;background:#E0464A;color:#fff;font-size:10px;font-weight:900;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.cnlist{background:rgba(255,255,255,.9);color:#2A2140;border-radius:14px;padding:10px 12px;margin:0 0 12px}.cnlist summary{font-weight:800;cursor:pointer}.cnlist .cmeta{color:#6A6A8A!important}
+.cnseg{display:flex;gap:6px;margin:8px 0}html .sysbox .cnseg button,html.petmode .sysbox .cnseg button{flex:1;margin:0!important;padding:10px 4px!important;font-size:14px!important;min-height:0!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.3)!important}
+html .sysbox .cnseg button.on,html.petmode .sysbox .cnseg button.on{background:#FFE9A8!important;color:#1B2650!important;border-color:#FFE9A8!important}
+.cnwho{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13px;text-align:left;color:#F1E8FF}.cnwho b{color:#FFE9A8}
+.cnquick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}html .sysbox .cnquick button,html.petmode .sysbox .cnquick button{width:auto!important;margin:0!important;padding:6px 10px!important;font-size:12px!important;min-height:0!important;background:rgba(255,255,255,.15)!important;color:#fff!important;border-radius:14px!important}
+.fqfull{background:rgba(224,70,74,.15);border:1px solid rgba(255,150,150,.5);border-radius:12px;padding:10px;margin-top:10px;text-align:left}.fqfull b{display:block;color:#FFD0D0;font-size:13px;margin-bottom:6px}
+html .sysbox .fqfull button,html.petmode .sysbox .fqfull button{display:block;width:100%!important;margin:0 0 6px!important;padding:9px 10px!important;font-size:14px!important;min-height:0!important;text-align:left!important;background:rgba(255,255,255,.9)!important;color:#1E2A4F!important;border:2px solid transparent!important}
+html .sysbox .fqfull button.on,html.petmode .sysbox .fqfull button.on{border-color:#E0464A!important;background:#FFE1E6!important;text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -1235,7 +1313,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261207-0020';
+const APP_VER = '20261207-1230';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1536,6 +1614,7 @@ function vCourse() {
   const subOf = id => d.subs.find(s => s.taskId === id);
   return `${backBar('我的課程')}
   <div class="chead"><span class="chip">${TYPE[c.type] || ''}</span><h1 class="title">${esc(c.title)}</h1><div class="cmeta">${dateRange(c)}</div>${c.desc ? `<p class="desc">${nl(c.desc)}</p>` : ''}</div>
+  ${leadsBar(d.leads)}
   ${c.archived === '1' ? `<div class="wrapbar" style="border-color:#B9C2D6;background:#EEF1F8"><div style="font-size:26px">🔒</div><div class="grow"><b>這堂課已經封存</b><div class="cmeta">不能再交作業了${(c.wrap || c.feedbackOn === '1') && !d.feedback && !d.canManage ? `，填完最下面的「課程回饋」${c.wrap ? '就能領取獎狀 👇' : ' 👇'}` : ''}</div>${c.videoClean ? '<div class="cmeta">🧹 作業影片已在封存 30 天後清除，照片和文字都還在</div>' : c.archivedAt ? `<div class="cmeta">🎬 ${vcDay(c.archivedAt)} 會清除這堂課的作業影片，想留念請先下載</div>` : ''}</div>${c.wrap && (d.feedback || d.canManage) ? `<button class="btn sm gold" onclick="openCert('${c.id}')">🏅 看獎狀</button>` : (c.wrap || c.feedbackOn === '1') && !d.feedback ? `<button class="btn sm gold" onclick="const p=$('fbPanel');if(p){p.scrollIntoView({behavior:'smooth',block:'start'});p.classList.add('flash')}">去填回饋</button>` : ''}</div>` : ''}
   ${c.archiveAt && c.archived !== '1' ? (() => { const left = Math.round((new Date(c.archiveAt) - new Date(today())) / 86400000); return `<div class="wrapbar" style="border-color:#F2B8C6"><div style="font-size:26px">⏰</div><div class="grow"><b>${left <= 0 ? '今天' : left + ' 天後'}封存（${c.archiveAt.slice(5).replace('-', '/')}）</b><div class="cmeta">還沒交的作業可以在這之前補交，封存後就不能交了</div></div></div>`; })() : ''}
   ${c.wrap && c.archived !== '1' ? (() => { const fbNeed = !d.feedback && !d.canManage; return `<div class="wrapbar"><div style="font-size:30px">🎓</div><div class="grow"><b>課程結業了！</b><div class="cmeta">${fbNeed ? '填完最下面的「課程回饋」，就能領取你的獎狀 👇' : '你的獎狀已經準備好了'}</div></div>${fbNeed ? `<button class="btn sm gold" onclick="const p=$('fbPanel');if(p){p.scrollIntoView({behavior:'smooth',block:'start'});p.classList.add('flash')}">去填回饋</button>` : `<button class="btn sm gold" onclick="openCert('${c.id}')">🏅 看獎狀</button>`}</div>`; })() : ''}
@@ -1547,7 +1626,7 @@ function vCourse() {
   ${d.tasks.length ? (() => { const ids = {}; d.tasks.forEach(t => ids[t.id] = 1); const ms = d.subs.filter(x => ids[x.taskId]); return `<div class="nums" style="grid-template-columns:repeat(3,1fr)"><div class="num"><b>${ms.length}<small style="font-size:.55em;opacity:.7">/${d.tasks.length}</small></b><span>我的完成數</span></div><div class="num"><b>${ms.filter(x => x.status === 'pass').length}</b><span>已通過</span></div><div class="num"><b>${d.tasks.length - ms.length}</b><span>還沒交</span></div></div>`; })() : ''}
   ${(d.groupScores || []).length ? `<h2 class="sec">👥 小組排行</h2><div class="mx"><table class="score"><tr><th>#</th><th>組別</th><th>人數</th><th>完成數</th><th>總分</th></tr>${d.groupScores.map((x, i) => `<tr${x.id === d.myGroup ? ' class="mine"' : ''}><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">${esc(x.name)}${x.id === d.myGroup ? ' ⭐' : ''}${x.leaderName ? `<div class="cmeta" style="font-weight:400">組長 ${esc(x.leaderName)}</div>` : ''}</td><td>${x.n}</td><td>${x.done}</td><td><b>${x.total}</b></td></tr>`).join('')}</table></div><div style="height:12px"></div>` : ''}
   <div class="legend"><span class="l1">已通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>
-  ${rewardCard(d)}${honorBanner(d)}${lateBanner(c)}
+  ${rewardCard(d)}${featCard(d.featured)}${honorBanner(d)}${lateBanner(c)}
   ${d.tasks.length ? `<div class="stamps">${d.tasks.map((t, i) => {
     const s = subOf(t.id), st = stampState(t, s);
     return `<button class="stamp ${st} ${t.kind === 'choice' ? 'quest-s' : ''} ${S.lastTask === t.id ? 'sel' : ''}" onclick="openTask('${t.id}')"><b>${esc(stampLabel(t, i))}</b><small>${st === 'todo' ? (t.dueDate ? fmtDue(t) : '待交') : STW[st]}</small>${s && s.isNew ? '<em></em>' : ''}</button>`;
@@ -1618,28 +1697,53 @@ function mediaHtml(files0) {
   const files = files0.filter(f => !f.cleared), gone = files0.length - files.length;
   if (!files.length) return `<div class="cmeta">🎬 ${gone} 支影片已在課程封存 30 天後清除</div>`;
   const k = MV.push(files) - 1;
-  return `${gone ? `<div class="cmeta">🎬 ${gone} 支影片已在課程封存 30 天後清除</div>` : ''}<div class="media">${files.map((f, i) => `<button type="button" class="mvb" onclick="mvOpen(${k},${i})"><img src="${driveImg(f.id)}" loading="lazy" alt="">${f.type === 'video' ? '<span class="play">▶</span>' : ''}</button>`).join('')}</div>`;
+  return `${gone ? `<div class="cmeta">🎬 ${gone} 支影片已在課程封存 30 天後清除</div>` : ''}<div class="media">${files.map((f, i) => `<button type="button" class="mvb" onclick="mvOpen(${k},${i})">${f.src ? (f.type === 'video' ? '<span class="lvid">🎬</span>' : `<img src="${f.src}" alt="">`) : `<img src="${driveImg(f.id)}" loading="lazy" alt="">`}${f.type === 'video' ? '<span class="play">▶</span>' : ''}</button>`).join('')}</div>`;
 }
 /* 作業照片／影片：在 App 裡直接看，可左右滑 */
 const MV = [];
 function mvOpen(k, i) {
-  const files = MV[k]; if (!files) return; let idx = i;
+  const files = MV[k]; if (!files) return; let idx = i, zs = 1, zx = 0, zy = 0;
   const el = document.createElement('div'); el.className = 'mview';
+  const canMark = () => S.v === 'review' && S.rv && files[idx].type !== 'video' && files[idx].type !== 'audio';
+  const apply = () => { const im = el.querySelector('.mvbody img'); if (im) im.style.transform = `translate(${zx}px,${zy}px) scale(${zs})`; el.classList.toggle('zoomed', zs > 1.01); };
+  const reset = () => { zs = 1; zx = 0; zy = 0; apply(); };
   const show = () => {
+    zs = 1; zx = 0; zy = 0;
     const f = files[idx], v = f.src || driveView(f.id), local = !!f.src || /^data:/.test(v);
     const body = f.type === 'video'
       ? (local ? `<video src="${v}" controls playsinline autoplay></video>` : `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`)
-      : `<img src="${local ? v : driveImg(f.id, 1600)}" alt="">`;
-    el.innerHTML = `<div class="mvtop"><span>${idx + 1} / ${files.length}</span><button data-a="x">✕</button></div><div class="mvbody">${body}</div>
+      : `<img src="${local ? v : driveImg(f.id, 2000)}" alt="" draggable="false">`;
+    el.innerHTML = `<div class="mvtop"><span>${idx + 1} / ${files.length}</span><div style="display:flex;gap:8px">${canMark() ? '<button data-a="mark" class="mvmark">✏️ 標記</button>' : ''}<button data-a="x">✕</button></div></div><div class="mvbody">${body}</div>
       ${files.length > 1 ? `<button class="mvnav l" data-a="p" ${idx ? '' : 'disabled'}>‹</button><button class="mvnav r" data-a="n" ${idx < files.length - 1 ? '' : 'disabled'}>›</button>
       <div class="mvdots">${files.map((x, j) => `<i class="${j === idx ? 'on' : ''}"></i>`).join('')}</div>` : ''}
-      ${f.type === 'video' ? '<div class="mvhint">影片第一次播放要等雲端轉檔，打不開請過幾分鐘再看</div>' : ''}`;
+      ${f.type === 'video' ? '<div class="mvhint">影片第一次播放要等雲端轉檔，打不開請過幾分鐘再看</div>' : '<div class="mvhint">🔍 兩指放大・點兩下放大縮小</div>'}`;
   };
   const go = d => { const n = idx + d; if (n < 0 || n >= files.length) return; idx = n; show(); };
-  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'x') close(); else if (b.dataset.a === 'p') go(-1); else if (b.dataset.a === 'n') go(1); };
-  let sx = null, sy = 0;
-  el.addEventListener('touchstart', e => { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
-  el.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) close(); }, { passive: true });
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'x') close(); else if (b.dataset.a === 'p') go(-1); else if (b.dataset.a === 'n') go(1); else if (b.dataset.a === 'mark') { const f = files[idx]; close(); annotate(f.src ? null : f.id, f.src || null); } };
+  // 放大：兩指縮放、單指拖曳、點兩下
+  let sx = null, sy = 0, pin = null, pan = null, lastTap = 0, moved = false;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  el.addEventListener('touchstart', e => {
+    moved = false;
+    if (!e.target.closest('.mvbody img')) { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } return; }
+    if (e.touches.length === 2) { pin = { d: dist(e.touches), s: zs }; sx = null; }
+    else if (e.touches.length === 1) { if (zs > 1.01) pan = { x: e.touches[0].clientX - zx, y: e.touches[0].clientY - zy }; else { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (pin && e.touches.length === 2) { e.preventDefault(); zs = Math.min(5, Math.max(1, pin.s * dist(e.touches) / pin.d)); if (zs <= 1.01) { zx = zy = 0; } apply(); moved = true; }
+    else if (pan && e.touches.length === 1) { e.preventDefault(); zx = e.touches[0].clientX - pan.x; zy = e.touches[0].clientY - pan.y; apply(); moved = true; }
+  }, { passive: false });
+  el.addEventListener('touchend', e => {
+    if (pin) { if (e.touches.length < 2) { pin = null; if (zs < 1.05) reset(); } return; }
+    if (pan) { pan = null; return; }
+    if (e.target.closest && e.target.closest('.mvbody img') && !moved && e.changedTouches.length === 1) { const t = Date.now(); if (t - lastTap < 300) { lastTap = 0; sx = null; if (zs > 1.01) reset(); else { const r = e.target.getBoundingClientRect(), p = e.changedTouches[0]; zs = 2.5; zx = (r.left + r.width / 2 - p.clientX) * 1.5; zy = (r.top + r.height / 2 - p.clientY) * 1.5; apply(); } return; } lastTap = t; }
+    if (sx == null || zs > 1.01) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1); else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) close();
+  }, { passive: true });
+  el.addEventListener('dblclick', e => { if (!e.target.closest('.mvbody img')) return; if (zs > 1.01) reset(); else { zs = 2.5; apply(); } });
+  el.addEventListener('wheel', e => { if (!e.target.closest('.mvbody img')) return; e.preventDefault(); zs = Math.min(5, Math.max(1, zs * (e.deltaY < 0 ? 1.15 : 0.87))); if (zs <= 1.01) zx = zy = 0; apply(); }, { passive: false });
+  let mx = null; el.addEventListener('mousedown', e => { if (zs > 1.01 && e.target.closest('.mvbody img')) { e.preventDefault(); mx = { x: e.clientX - zx, y: e.clientY - zy }; } });
+  el.addEventListener('mousemove', e => { if (mx) { zx = e.clientX - mx.x; zy = e.clientY - mx.y; apply(); } }); el.addEventListener('mouseup', () => { mx = null; });
   const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); };
   const close = () => { el.remove(); document.removeEventListener('keydown', key); document.documentElement.classList.remove('mvopen'); };
   document.addEventListener('keydown', key); document.documentElement.classList.add('mvopen');
@@ -1664,7 +1768,7 @@ function subBody(s) {
   ${s.text ? `<div class="text">${esc(s.text)}</div>` : ''}
   ${s.links && s.links.length ? `<div class="links">${s.links.map(l => /^https?:\/\//.test(l) ? `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>` : `<div>${esc(l)}</div>`).join('')}</div>` : ''}
   ${mediaHtml(s.files)}
-  ${s.comments && s.comments.length ? s.comments.map(c => `<div class="cm"><div class="who">${esc(c.authorName)}<span class="when">${fmtT(c.createdAt)}</span></div><p>${esc(c.text)}</p></div>`).join('') : ''}`;
+  ${s.comments && s.comments.length ? s.comments.map(c => `<div class="cm"><div class="who">${esc(c.authorName)}<span class="when">${fmtT(c.createdAt)}</span></div>${c.text ? `<p>${esc(c.text)}</p>` : ''}${cmFiles(c.files)}</div>`).join('') : ''}`;
 }
 async function delTaskQuick(id) {
   const t = S.bd.tasks.find(x => x.id === id); if (!t) return;
@@ -2225,7 +2329,7 @@ function vBoard() {
   const bd = S.bd, c = bd.course, tb = S.p.tab;
   const pend = bd.subs.filter(s => s.status === 'pending' && bd.tasks.some(t => t.id === s.taskId)).length;
   const waiting = bd.members.filter(m => m.status === 'pending').length;
-  let tabs = [['class', '全班成績'], ['review', '批改' + (pend ? ' ' + pend : '')], ['tasks', '任務'], ['setting', '設定' + (waiting ? ' ' + waiting : '')], ['care', '需要關心'], ['honor', '🎁 獎勵'], ['fb', '回饋']];
+  let tabs = [['class', '全班成績'], ['review', '批改' + (pend ? ' ' + pend : '')], ['tasks', '任務'], ['setting', '設定' + (waiting ? ' ' + waiting : '')], ['care', '需要關心'], ['honor', '🎁 推薦・獎勵'], ['fb', '回饋']];
   if (bd.leaderOnly) { tabs = tabs.filter(x => ['review', 'class', 'care'].indexOf(x[0]) >= 0); if (['review', 'class', 'care'].indexOf(tb) < 0) S.p.tab = 'class'; }
   const G = bd.groups || [], gShow = bd.leaderOnly ? G.filter(g => (bd.myLeads || []).indexOf(g.id) >= 0) : G;
   return `<div class="bdtop">${backBar('課程管理')}${bd.leaderOnly ? '' : `<div class="bdact"><button class="btn sm gold" onclick="go('taskEdit',{})">＋ 新增任務</button><button class="btn sm" onclick="S.p.tab='setting';render()">⚙️ 設定</button></div>`}</div>
@@ -2392,7 +2496,7 @@ function bClass() {
   const R = boardRoster(), g = S.p.g;
   if (R && g) { if (g === '__none') R.groups = []; else { R.groups = R.groups.filter(x => x.id === g); R.none = []; } }
   const gb = g && g !== '__none' ? `<button class="btn gold" onclick="groupBonusPop('${g}')">🎁 「${esc(gName(g))}」組別加分</button>` : '';
-  return selfJoinRow() + `<div class="row" style="gap:8px;margin:0 0 12px;flex-wrap:wrap"><button class="btn gold" onclick="bonusQuick()">🌟 額外加分</button>${gb}</div>` + bPendTop() + rosterHTML(R, true) + groupLogHTML() + bClass0();
+  return selfJoinRow() + `<div class="row" style="gap:8px;margin:0 0 12px;flex-wrap:wrap"><button class="btn gold" onclick="bonusQuick()">🌟 額外加分</button><button class="btn" onclick="cnPop()">📣 推播通知</button>${gb}</div>` + cnAdminList() + bPendTop() + rosterHTML(R, true) + groupLogHTML() + bClass0();
 }
 /* ===== 🎖 榮譽限定獎勵：管理員頒發 ===== */
 const HN_KEYS = ['hn_goldwings', 'hn_starwings', 'hn_crystalwings', 'hn_laurel', 'hn_medal', 'hn_goldcake', 'hn_starcandy', 'hn_feast', 'hn_trophy', 'hn_medalwall', 'hn_carpet'];
@@ -2414,7 +2518,7 @@ function honorBanner(d) {
 }
 function bHonor() {
   const L = S.bd.honors || [];
-  return `<h2 class="sec" style="margin-top:0">🎁 全部任務通過獎勵</h2>${bReward()}<h2 class="sec">🎖 限定榮譽獎勵</h2><div class="hint" style="margin-top:0">限定翅膀、皇冠、食物、佈置・<b>只有管理員頒發才拿得到，商店不能買</b><br>適合當課程額外獎勵（全勤、前三名、最佳進步…）<br>發布條件後，課程夥伴會收到通知和跳窗提醒・獲得者可免費使用 <b>7 天</b>，到期自動收回</div>
+  return `${featPanel()}<h2 class="sec" style="margin-top:0">🎁 全部任務通過獎勵</h2>${bReward()}<h2 class="sec">🎖 限定榮譽獎勵</h2><div class="hint" style="margin-top:0">限定翅膀、皇冠、食物、佈置・<b>只有管理員頒發才拿得到，商店不能買</b><br>適合當課程額外獎勵（全勤、前三名、最佳進步…）<br>發布條件後，課程夥伴會收到通知和跳窗提醒・獲得者可免費使用 <b>7 天</b>，到期自動收回</div>
   <div class="row" style="gap:8px;margin:8px 0 14px;flex-wrap:wrap"><button class="btn gold" onclick="hnEditPop()">📣 發布榮譽挑戰（設條件）</button><button class="btn" onclick="hnGrantPop()">🎁 直接頒發</button></div>
   ${L.length ? L.map(h => hnCard(h, true)).join('') : '<div class="empty">還沒有榮譽獎勵<br>按上面發布一個，讓大家努力爭取吧！</div>'}`;
 }
@@ -2628,6 +2732,300 @@ async function dndSet(until) {
   try { const r = await api('setDnd', { until: until || '' }); S.me.user.dnd = r.dnd; delete MEM.me; render(); toast(r.dnd ? '🌙 勿擾已開啟，好好休息' : '已結束勿擾，通知恢復囉'); }
   catch (e) { S.me.user.dnd = old; render(); toast(e.message || '沒有成功，請再試一次'); }
 }
+/* ===== 🖼 回覆附件：圖片／影片／語音＋照片標記 ===== */
+const FBLOB = {};
+async function fileBlobUrl(id, w) {
+  const k = id + '|' + (w || ''); if (FBLOB[k]) return FBLOB[k];
+  const r = await api('fileData', { id, w: w || 0 }), bin = atob(r.data), a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return FBLOB[k] = URL.createObjectURL(new Blob([a], { type: r.mime }));
+}
+const fmtDur = s => { s = Math.round(Number(s) || 0); return Math.floor(s / 60) + ':' + pad(s % 60); };
+let AUDNOW = null;
+async function playAud(btn, id, src) {
+  if (AUDNOW && AUDNOW.btn === btn) { if (AUDNOW.a.paused) { AUDNOW.a.play(); btn.classList.add('on'); } else { AUDNOW.a.pause(); btn.classList.remove('on'); } return; }
+  if (AUDNOW) { AUDNOW.a.pause(); AUDNOW.btn.classList.remove('on'); AUDNOW = null; }
+  const lb = btn.querySelector('b'), t0 = lb ? lb.textContent : '';
+  try {
+    if (lb) lb.textContent = '載入中…';
+    const url = src || await fileBlobUrl(id), a = new Audio(url); a.setAttribute('playsinline', '');
+    AUDNOW = { a, btn }; btn.classList.add('on'); if (lb) lb.textContent = t0;
+    a.ontimeupdate = () => { const p = a.duration ? a.currentTime / a.duration : 0; btn.style.setProperty('--p', (p * 100).toFixed(1) + '%'); };
+    a.onended = () => { btn.classList.remove('on'); btn.style.setProperty('--p', '0%'); AUDNOW = null; };
+    await a.play();
+  } catch (e) { if (lb) lb.textContent = t0; btn.classList.remove('on'); AUDNOW = null; toast('語音播放失敗，請再按一次'); }
+}
+function audBtn(f) { return `<button type="button" class="audb" onclick="playAud(this,'${esc(f.id || '')}'${f.src ? `,'${f.src}'` : ''})"><i></i><span class="ap">▶</span><b>🎤 語音 ${fmtDur(f.dur)}</b></button>`; }
+function cmFiles(files) {
+  if (!files || !files.length) return '';
+  const au = files.filter(f => f.type === 'audio'), md = files.filter(f => f.type !== 'audio');
+  return `${au.map(audBtn).join('')}${md.length ? mediaHtml(md) : ''}`;
+}
+/* 批改：附件區 */
+function rvAttHTML() {
+  const A = (S.rv && S.rv.att) || [];
+  return `<div class="rvatt">${A.map((f, i) => `<div class="rvai">${f.type === 'audio' ? `<div class="rvaud">${audBtn(f)}</div>` : f.type === 'video' ? `<div class="rvthumb vid">🎬<small>${esc((f.name || '影片').slice(0, 10))}</small></div>` : `<img class="rvthumb" src="${f.src}" alt="">`}<button class="rvx" onclick="rvAttDel(${i})">✕</button></div>`).join('')}</div>
+  <div class="rvtools"><label class="btn sm">📷 圖片／影片<input type="file" accept="image/*,video/*" multiple style="display:none" onchange="rvAttPick(this)"></label><button class="btn sm" onclick="voicePop()">🎤 語音回覆</button></div>
+  <div class="hint" style="margin-top:4px">💡 點夥伴的照片 →「✏️ 標記」可以直接畫圈、寫字，改完加到回覆</div>`;
+}
+function rvKeep() { const t = $('rvText'); if (t && S.rv) S.rv.text = t.value; }
+function rvAttAdd(o) { rvKeep(); S.rv.att = S.rv.att || []; S.rv.att.push(o); render(); setTimeout(() => { const e = document.querySelector('.rvatt'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); }
+function rvAttDel(i) { rvKeep(); S.rv.att.splice(i, 1); render(); }
+function rvAttPick(inp) {
+  const L = Array.from(inp.files || []); inp.value = '';
+  L.forEach(f => { const v = /^video/.test(f.type); if (v && f.size > 80 * 1048576) return toast('影片太大了，請控制在 80MB 以內');
+    rvAttAdd({ file: f, type: v ? 'video' : 'image', name: f.name, src: URL.createObjectURL(f) }); });
+}
+async function rvUploadAtts(att) {
+  const out = [];
+  for (let i = 0; i < att.length; i++) {
+    const a = att[i]; busyText(`上傳附件 ${i + 1}/${att.length}…`, i / att.length);
+    let r;
+    if (a.type === 'image') r = await api('uploadFile', await compressImage(a.file));
+    else r = await upVideo(a.file, p => busyText(`上傳附件 ${i + 1}/${att.length}… ${Math.round(p * 100)}%`, (i + p) / att.length));
+    out.push({ id: r.id, type: a.type, name: a.name || '', dur: a.dur || 0 });
+  }
+  return out;
+}
+/* 🎤 語音錄音 */
+function voicePop() {
+  rvKeep();
+  if (!navigator.mediaDevices || !window.MediaRecorder) return sysPop({ warn: true, title: '這支手機不能錄音', body: 'iPhone 請更新到 iOS 14.3 以上，並用 Safari 開啟', btn: '知道了' });
+  const el = document.createElement('div'); el.className = 'sysmodal'; let rec = null, chunks = [], stream = null, t0 = 0, tm = null, blob = null, dur = 0, url = '';
+  const MAX = 180, mt = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/aac'].find(x => { try { return MediaRecorder.isTypeSupported(x); } catch (e) { return false; } }) || '';
+  const draw = st => { el.innerHTML = `<div class="sysbox vrec"><div class="ding">叮！【語音回覆】</div><h3>🎤 ${st === 'rec' ? '錄音中…' : st === 'done' ? '錄好了' : '按下開始說話'}</h3>
+    <div class="vtime ${st === 'rec' ? 'on' : ''}"><span class="vdot"></span><b id="vT">${fmtDur(st === 'done' ? dur : 0)}</b><small>／最長 3 分鐘</small></div>
+    ${st === 'rec' ? `<button data-a="stop" class="vbig stop">■ 停止</button>` : st === 'done' ? `<button data-a="play" style="background:#fff!important;color:#1B2650!important">▶ 試聽</button><button data-a="use" style="margin-top:8px">✓ 加到回覆</button><button data-a="again" class="gask-later" style="margin-top:8px">重錄</button>` : `<button data-a="start" class="vbig">● 開始錄音</button>`}
+    <button data-a="x" class="gask-later" style="margin-top:8px">取消</button></div>`; };
+  const stopAll = () => { try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} if (stream) stream.getTracks().forEach(t => t.stop()); clearInterval(tm); };
+  draw('idle'); document.body.appendChild(el);
+  el.onclick = async e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
+    if (a === 'x') { stopAll(); el.remove(); return; }
+    if (a === 'start' || a === 'again') {
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (err) { return sysPop({ warn: true, title: '沒有麥克風權限', body: '請到「設定 → Safari → 麥克風」允許，再試一次', btn: '知道了' }); }
+      chunks = []; rec = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream);
+      rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onstop = () => { const ty = rec.mimeType || mt || 'audio/mp4'; blob = new Blob(chunks, { type: ty }); dur = Math.max(1, Math.round((Date.now() - t0) / 1000)); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); if (stream) stream.getTracks().forEach(t => t.stop()); draw('done'); };
+      rec.start(); t0 = Date.now(); draw('rec');
+      tm = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000), x = el.querySelector('#vT'); if (x) x.textContent = fmtDur(s); if (s >= MAX) { clearInterval(tm); rec.stop(); } }, 300);
+      return;
+    }
+    if (a === 'stop') { clearInterval(tm); rec.stop(); return; }
+    if (a === 'play') { const au = new Audio(url); au.play().catch(() => toast('試聽失敗')); return; }
+    if (a === 'use') { const ext = /webm/.test(blob.type) ? 'webm' : 'm4a', f = new File([blob], `語音回覆_${Date.now()}.${ext}`, { type: blob.type || 'audio/mp4' });
+      el.remove(); rvAttAdd({ file: f, type: 'audio', name: f.name, src: url, dur }); toast('🎤 語音已加到回覆'); }
+  };
+}
+/* ✏️ 照片標記：畫筆／形狀／顏色／打字 */
+async function annotate(fileId, srcUrl) {
+  let url;
+  try { url = srcUrl || await run(() => fileBlobUrl(fileId, 1600), '載入照片…'); } catch (e) { return; }
+  if (!url) return;
+  const img = new Image(); img.src = url;
+  await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(); }).catch(() => toast('照片載入失敗'));
+  if (!img.naturalWidth) return;
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), W = Math.round(img.naturalWidth * k), H = Math.round(img.naturalHeight * k);
+  const COL = ['#FF3B4E', '#FFD233', '#2E8BFF', '#2FC46A', '#FFFFFF', '#111111'], TOOLS = [['pen', '🖊', '畫筆'], ['rect', '⬜', '方框'], ['circle', '⭕', '圓圈'], ['arrow', '➡️', '箭頭'], ['text', '🔤', '打字']];
+  let tool = 'pen', col = COL[0], sz = 2, ops = [], cur = null;
+  const el = document.createElement('div'); el.className = 'annot';
+  el.innerHTML = `<div class="antop"><button data-a="x">✕</button><b>標記照片</b><button data-a="undo">↩︎ 復原</button></div>
+    <div class="anwrap"><canvas width="${W}" height="${H}"></canvas><div class="antext" hidden><input maxlength="60" placeholder="輸入文字"><button data-a="tok">確定</button></div></div>
+    <div class="anbar"><div class="antools">${TOOLS.map(([t, i, l]) => `<button data-t="${t}" class="${t === tool ? 'on' : ''}"><span>${i}</span><small>${l}</small></button>`).join('')}</div>
+    <div class="ancols">${COL.map(c => `<button data-c="${c}" class="${c === col ? 'on' : ''}" style="background:${c}"></button>`).join('')}<span class="ansep"></span>${[1, 2, 3].map(n => `<button data-s="${n}" class="sz ${n === sz ? 'on' : ''}"><i style="width:${n * 5}px;height:${n * 5}px"></i></button>`).join('')}</div>
+    <div class="anact"><button data-a="save">💾 存到手機</button><button data-a="reply" class="gold">💬 加到回覆</button></div></div>`;
+  document.body.appendChild(el); document.documentElement.classList.add('mvopen');
+  const cv = el.querySelector('canvas'), cx = cv.getContext('2d'), lw = () => Math.max(3, W / 160) * sz;
+  const drawOp = o => { cx.strokeStyle = cx.fillStyle = o.c; cx.lineWidth = o.w; cx.lineCap = cx.lineJoin = 'round';
+    if (o.t === 'pen') { cx.beginPath(); o.p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); if (o.p.length === 1) cx.lineTo(o.p[0][0] + .1, o.p[0][1]); cx.stroke(); }
+    else if (o.t === 'rect') { cx.strokeRect(Math.min(o.a[0], o.b[0]), Math.min(o.a[1], o.b[1]), Math.abs(o.b[0] - o.a[0]), Math.abs(o.b[1] - o.a[1])); }
+    else if (o.t === 'circle') { cx.beginPath(); cx.ellipse((o.a[0] + o.b[0]) / 2, (o.a[1] + o.b[1]) / 2, Math.abs(o.b[0] - o.a[0]) / 2 || 1, Math.abs(o.b[1] - o.a[1]) / 2 || 1, 0, 0, Math.PI * 2); cx.stroke(); }
+    else if (o.t === 'arrow') { const [x1, y1] = o.a, [x2, y2] = o.b, an = Math.atan2(y2 - y1, x2 - x1), h = o.w * 4; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); cx.beginPath(); cx.moveTo(x2, y2); cx.lineTo(x2 - h * Math.cos(an - .45), y2 - h * Math.sin(an - .45)); cx.lineTo(x2 - h * Math.cos(an + .45), y2 - h * Math.sin(an + .45)); cx.closePath(); cx.fill(); }
+    else if (o.t === 'text') { const fs = o.w * 5.5; cx.font = `900 ${fs}px -apple-system,"PingFang TC","Noto Sans TC",sans-serif`; cx.textBaseline = 'top'; cx.lineWidth = fs / 6; cx.strokeStyle = o.c === '#111111' ? '#fff' : '#000'; cx.strokeText(o.s, o.a[0], o.a[1]); cx.fillStyle = o.c; cx.fillText(o.s, o.a[0], o.a[1]); } };
+  const redraw = () => { cx.clearRect(0, 0, W, H); cx.drawImage(img, 0, 0, W, H); ops.forEach(drawOp); if (cur) drawOp(cur); };
+  redraw();
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  const tb = el.querySelector('.antext'), ti = tb.querySelector('input'); let tpos = null;
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); const p = pt(e);
+    if (tool === 'text') { tpos = p; tb.hidden = false; ti.value = ''; setTimeout(() => ti.focus(), 30); return; }
+    cv.setPointerCapture(e.pointerId); cur = tool === 'pen' ? { t: 'pen', c: col, w: lw(), p: [p] } : { t: tool, c: col, w: lw(), a: p, b: p }; redraw(); });
+  cv.addEventListener('pointermove', e => { if (!cur) return; e.preventDefault(); const p = pt(e); if (cur.t === 'pen') cur.p.push(p); else cur.b = p; redraw(); });
+  const up = () => { if (!cur) return; if (cur.t === 'pen' || Math.hypot(cur.b[0] - cur.a[0], cur.b[1] - cur.a[1]) > 6) ops.push(cur); cur = null; redraw(); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const addText = () => { const v = ti.value.trim(); tb.hidden = true; ti.blur(); if (v && tpos) { ops.push({ t: 'text', c: col, w: lw(), a: tpos, s: v }); redraw(); } tpos = null; };
+  ti.addEventListener('keydown', e => { if (e.key === 'Enter') addText(); });
+  const out = () => new Promise(res => cv.toBlob(b => res(b), 'image/jpeg', 0.9));
+  const close = () => { el.remove(); document.documentElement.classList.remove('mvopen'); };
+  el.onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.t) { tool = b.dataset.t; el.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); if (tool !== 'text') tb.hidden = true; return; }
+    if (b.dataset.c) { col = b.dataset.c; el.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('on', x === b)); return; }
+    if (b.dataset.s) { sz = Number(b.dataset.s); el.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); return; }
+    const a = b.dataset.a;
+    if (a === 'tok') return addText();
+    if (a === 'undo') { ops.pop(); redraw(); return; }
+    if (a === 'x') { if (ops.length && !confirm('還沒儲存，確定離開？')) return; close(); return; }
+    if (a === 'save') { const bl = await out(), f = new File([bl], `標記_${Date.now()}.jpg`, { type: 'image/jpeg' });
+      try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+      const u = URL.createObjectURL(bl), x = document.createElement('a'); x.href = u; x.download = f.name; document.body.appendChild(x); x.click(); x.remove(); toast('已存下標記照片'); return; }
+    if (a === 'reply') { const bl = await out(), f = new File([bl], `標記_${Date.now()}.jpg`, { type: 'image/jpeg' }); close();
+      if (S.v === 'review' && S.rv) { rvAttAdd({ file: f, type: 'image', name: f.name, src: URL.createObjectURL(bl) }); toast('✏️ 標記照片已加到回覆，記得按送出'); } else toast('請在批改畫面使用'); }
+  };
+}
+/* ===== 👑 課程負責人 ===== */
+function leadsBar(L) {
+  if (!L || !L.length) return '';
+  return `<div class="leadsbar"><span class="lbt">👑 負責人</span>${L.map(p => `<span class="lbp">${avatarHtml({ avatar: p.avatar, name: p.name }, 26)}<b>${esc(p.name)}</b>${p.igUrl ? `<a href="${esc(p.igUrl)}" target="_blank" rel="noopener">IG</a>` : ''}</span>`).join('')}</div>`;
+}
+function leadsPanel() {
+  const bd = S.bd, L = bd.leads || [];
+  return `<div class="panel"><h3>👑 課程負責人（最多 2 位）</h3><div class="cmeta" style="margin-bottom:8px">課程頁最上面會顯示她們的頭像和名字</div>
+    ${L.length ? `<div class="lbl" style="justify-content:flex-start;margin-bottom:10px">${L.map(p => `<div class="lbp dark">${avatarHtml({ avatar: p.avatar, name: p.name }, 44)}<b>${esc(p.name)}</b></div>`).join('')}</div>` : ''}
+    <button class="btn sm gold" onclick="leadsPick()">${L.length ? '更換負責人' : '＋ 設定負責人'}</button></div>`;
+}
+function leadsPick() {
+  const bd = S.bd, sel = (bd.leads || []).map(p => p.id), seen = {}, cand = [];
+  const push = u => { if (u && u.id && !seen[u.id]) { seen[u.id] = 1; cand.push(u); } };
+  push(S.me.user); (bd.admins || []).forEach(push); (bd.allMembers || bd.members || []).filter(m => m.status === 'active').forEach(push);
+  const el = document.createElement('div'); el.className = 'sysmodal'; let q = '';
+  const draw = () => { el.innerHTML = `<div class="sysbox" style="max-height:88vh;overflow:auto"><div class="ding">叮！【課程負責人】</div><h3>👑 選負責人（${sel.length}/2）</h3>
+    <input id="lpQ" placeholder="🔍 搜尋名字" value="${esc(q)}" style="margin:6px 0">
+    <div class="hnlist">${cand.map(u => `<button data-u="${u.id}" data-n="${esc(FN(u))}" class="${sel.indexOf(u.id) >= 0 ? 'on' : ''}" style="${q && FN(u).indexOf(q) < 0 ? 'display:none' : ''}">${sel.indexOf(u.id) >= 0 ? '👑 ' : ''}${esc(FN(u))}</button>`).join('')}</div>
+    <button data-a="ok" style="margin-top:10px">儲存</button><button data-a="x" class="gask-later" style="margin-top:8px">取消</button></div>`;
+    el.querySelector('#lpQ').oninput = e => { q = e.target.value.trim(); el.querySelectorAll('[data-u]').forEach(b => b.style.display = !q || b.dataset.n.indexOf(q) >= 0 ? '' : 'none'); }; };
+  draw(); document.body.appendChild(el);
+  el.onclick = async e => { const b = e.target.closest('button'); if (!b) { if (e.target === el) el.remove(); return; }
+    if (b.dataset.u) { const i = sel.indexOf(b.dataset.u); if (i >= 0) sel.splice(i, 1); else { if (sel.length >= 2) return toast('最多 2 位負責人'); sel.push(b.dataset.u); } draw(); return; }
+    if (b.dataset.a === 'x') return el.remove();
+    const r = await run(() => api('setLeads', { courseId: bd.course.id, ids: sel }), '儲存中…'); if (r) { el.remove(); bd.leads = r.leads; delete MEM['bd_' + bd.course.id]; render(); toast('👑 已設定課程負責人'); } };
+}
+/* ===== ⭐ 優秀作業推薦 ===== */
+function igBtn(p, cls) { return p.igUrl ? `<a class="${cls || 'ftig'}" href="${esc(p.igUrl)}" target="_blank" rel="noopener">📷 IG${p.ig && !/^https?:/i.test(p.ig) ? ' @' + esc(p.ig.replace(/^@/, '')) : ''}</a>` : ''; }
+function featCard(F, ctx) {
+  if (!F || !F.items || !F.items.length) return '';
+  const k = FT.push(F) - 1, [a, ...rest] = F.items;
+  const big = (p, i) => `<div class="ftbig"><div class="ftcrown">✦</div>${avatarHtml({ avatar: p.avatar, name: p.name }, 96)}<div class="ftbadge">老師推薦・${esc(p.taskTitle)}</div><div class="ftname">${esc(p.name)}</div>${p.group ? `<div class="ftsub">${esc(p.group)}</div>` : ''}
+    ${p.reason ? `<div class="ftwhy"><small>值得學習的地方</small>${esc(p.reason)}</div>` : ''}<div class="ftbtns"><button onclick="featView(${k},${i})">📖 看她的作業</button>${igBtn(p)}</div></div>`;
+  const small = (p, i) => `<div class="ftsm"><div class="ftbadge s">${esc(p.taskTitle)}</div>${avatarHtml({ avatar: p.avatar, name: p.name }, 64)}<div class="ftname s">${esc(p.name)}</div>${p.group ? `<div class="ftsub">${esc(p.group)}</div>` : ''}
+    ${p.reason ? `<div class="ftwhy s">${esc(p.reason)}</div>` : ''}<div class="ftbtns col"><button onclick="featView(${k},${i})">📖 看作業</button>${igBtn(p)}</div></div>`;
+  return `<div id="ftPanel" class="ftwrap"><div class="fttop">✦ 優秀作業推薦 ✦</div><div class="fth">${esc(F.title || '值得學習的好作業')}</div>
+    ${big(a, 0)}${rest.length ? `<div class="ftrow ${rest.length === 1 ? 'one' : ''}">${rest.map((p, i) => rest.length === 1 ? big(p, i + 1) : small(p, i + 1)).join('')}</div>` : ''}
+    ${ctx === 'admin' ? '' : `<div class="ftfoot">${F.byName ? esc(F.byName) + ' 推薦' : ''}</div>`}</div>`;
+}
+const FT = [];
+function featView(k, i) {
+  const p = FT[k] && FT[k].items[i]; if (!p) return;
+  const el = document.createElement('div'); el.className = 'sysmodal';
+  el.innerHTML = `<div class="sysbox ftview" style="max-height:88vh;overflow:auto;text-align:left"><div class="row" style="gap:10px;align-items:center;margin-bottom:8px">${avatarHtml({ avatar: p.avatar, name: p.name }, 48)}<div class="grow"><b style="font-size:17px">${esc(p.name)}</b><div class="cmeta">${esc(p.taskTitle)}</div></div>${igBtn(p, 'ftig sm')}</div>
+    ${p.reason ? `<div class="ftwhy" style="margin:6px 0 12px"><small>⭐ 老師推薦：值得學習的地方</small>${esc(p.reason)}</div>` : ''}
+    <div class="sub" style="margin:0">${subBody({ extra: p.extra, text: p.text, links: p.links, files: p.files, comments: [] })}</div>
+    <button data-a="x" style="margin-top:12px">關閉</button></div>`;
+  el.onclick = e => { if (e.target === el || (e.target.closest('button') && e.target.closest('button').dataset.a === 'x')) el.remove(); };
+  document.body.appendChild(el);
+}
+function featPanel() {
+  const F = S.bd.featured;
+  return `<h2 class="sec" style="margin-top:0">⭐ 優秀作業推薦</h2><div class="hint" style="margin-top:-4px">挑寫得很棒的作業給大家參考（不看分數），最多 3 份，可以不同任務<br>批改畫面也可以直接按「⭐ 推薦給大家」</div>
+    ${F ? featCard(F, 'admin') : ''}<div class="row" style="gap:8px;margin:8px 0 18px"><button class="btn gold" style="flex:1" onclick="featEdit()">${F ? '✏️ 編輯推薦' : '＋ 挑選優秀作業'}</button>${F ? '<button class="btn ghost" onclick="featClear()">移除</button>' : ''}</div>`;
+}
+async function featSave(items, title, msg) {
+  const bd = S.bd, r = await run(() => api('setFeatured', { courseId: bd.course.id, items, title }), '儲存中…');
+  if (r) { bd.featured = r.featured; delete MEM['bd_' + bd.course.id]; render(); toast(msg || '⭐ 優秀作業推薦已更新'); return true; }
+}
+function featClear() { if (confirm('移除優秀作業推薦？')) featSave([], '', '已移除'); }
+function featItems() { return ((S.bd.featured && S.bd.featured.items) || []).map(p => ({ subId: p.subId, reason: p.reason })); }
+function featEdit(addSub) {
+  const bd = S.bd, F = bd.featured, items = featItems(); let title = (F && F.title) || '';
+  if (addSub && !items.some(x => x.subId === addSub)) { if (items.length >= 3) items.pop(); items.unshift({ subId: addSub, reason: '' }); }
+  const subs = bd.subs.filter(s => s.status === 'pass' || s.status === 'pending' || s.status === 'revise'), mById = {}; (bd.allMembers || bd.members || []).forEach(m => mById[m.id] = m);
+  const tById = {}; bd.tasks.forEach((t, i) => tById[t.id] = { t, i });
+  const lab = sid => { const s = bd.subs.find(x => x.id === sid); if (!s) return '（作業已刪除）'; return `${esc(FN(mById[s.userId] || {}) || '夥伴')}・${esc((tById[s.taskId] || { t: {} }).t.title || '')}`; };
+  let pickT = '';
+  const el = document.createElement('div'); el.className = 'sysmodal';
+  const keep = () => { el.querySelectorAll('[data-r]').forEach(t => { items[Number(t.dataset.r)].reason = t.value; }); const ti = el.querySelector('#ftT'); if (ti) title = ti.value; };
+  const draw = () => { el.innerHTML = `<div class="sysbox" style="max-height:90vh;overflow:auto"><div class="ding">叮！【優秀作業推薦】</div><h3>⭐ 推薦給大家（${items.length}/3）</h3>
+    <label class="f">標題（選填）</label><input id="ftT" maxlength="30" placeholder="例如：本週最值得學習的限動" value="${esc(title)}">
+    ${items.map((it, i) => `<div class="ftedit"><div class="row" style="justify-content:space-between;gap:6px"><b>${i + 1}. ${lab(it.subId)}</b><span><button data-up="${i}" ${i ? '' : 'disabled'}>▲</button><button data-rm="${i}">✕</button></span></div>
+      <textarea data-r="${i}" rows="2" maxlength="300" placeholder="為什麼推薦？值得學習的地方在哪裡">${esc(it.reason)}</textarea></div>`).join('')}
+    ${items.length < 3 ? `<label class="f">＋ 再挑一份作業</label><select id="ftTask"><option value="">先選任務…</option>${bd.tasks.map(t => `<option value="${t.id}" ${pickT === t.id ? 'selected' : ''}>${esc(stampLabel(t, tById[t.id].i))}　${esc(t.title)}</option>`).join('')}</select>
+      ${pickT ? `<div class="hnlist" style="margin-top:6px">${subs.filter(s => s.taskId === pickT && !items.some(x => x.subId === s.id)).map(s => `<button data-add="${s.id}">${esc(FN(mById[s.userId] || {}) || '夥伴')}${s.status === 'pass' ? '' : `<small style="opacity:.6">・${STW[s.status] || ''}</small>`}</button>`).join('') || '<div class="cmeta" style="color:#fff">這個任務還沒有人交</div>'}</div>` : ''}` : ''}
+    <div class="hint" style="margin:8px 0">儲存後會通知全班，被推薦的夥伴也會收到恭喜通知</div>
+    <button data-a="ok">儲存並發布</button><button data-a="x" class="gask-later" style="margin-top:8px">取消</button></div>`;
+    const se = el.querySelector('#ftTask'); if (se) se.onchange = e => { keep(); pickT = e.target.value; draw(); }; };
+  draw(); document.body.appendChild(el);
+  el.onclick = async e => { const b = e.target.closest('button'); if (!b) { if (e.target === el) el.remove(); return; }
+    keep();
+    if (b.dataset.add) { items.push({ subId: b.dataset.add, reason: '' }); pickT = ''; draw(); setTimeout(() => { const t = el.querySelector(`[data-r="${items.length - 1}"]`); if (t) t.focus(); }, 50); return; }
+    if (b.dataset.rm) { items.splice(Number(b.dataset.rm), 1); draw(); return; }
+    if (b.dataset.up) { const i = Number(b.dataset.up); [items[i - 1], items[i]] = [items[i], items[i - 1]]; draw(); return; }
+    if (b.dataset.a === 'x') return el.remove();
+    if (b.dataset.a === 'ok') { if (!items.length) return toast('請至少挑一份作業'); if (await featSave(items, title)) el.remove(); }
+  };
+}
+function featFromReview() { const id = S.p.subId; rvKeep(); featEdit(id); }
+/* ===== 📣 課程公告 ===== */
+function undoneList(taskId) {
+  const bd = S.bd, t0 = today(), T = bd.tasks.filter(t => taskId ? t.id === taskId : (!t.dueDate || t.dueDate <= t0));
+  return (bd.allMembers || bd.members || []).filter(m => m.status === 'active').filter(m => T.some(t => { if (!tFor(t, m.groupId)) return false; const s = bd.subs.find(x => x.userId === m.id && x.taskId === t.id); return !s || s.status === 'revise'; }));
+}
+function cnPop(target0) {
+  const bd = S.bd; let target = target0 || 'all', taskId = '', title = '', body = '';
+  const el = document.createElement('div'); el.className = 'sysmodal';
+  const keep = () => { const a = el.querySelector('#cnT'), b = el.querySelector('#cnB'); if (a) { title = a.value; body = b.value; } };
+  const draw = () => {
+    const act = (bd.allMembers || bd.members || []).filter(m => m.status === 'active'), tk = taskId && bd.tasks.find(t => t.id === taskId);
+    const who = target === 'undone' ? undoneList(taskId) : act.filter(m => !tk || tFor(tk, m.groupId));
+    el.innerHTML = `<div class="sysbox" style="max-height:90vh;overflow:auto"><div class="ding">叮！【推播通知】</div><h3>📣 推播給夥伴</h3>
+    <label class="f">範圍</label><select id="cnTask"><option value="">📚 全課程</option>${bd.tasks.map((t, i) => `<option value="${t.id}" ${taskId === t.id ? 'selected' : ''}>${esc(stampLabel(t, i))}　${esc(t.title)}</option>`).join('')}</select>
+    <label class="f">對象</label><div class="cnseg"><button data-tg="all" class="${target === 'all' ? 'on' : ''}">👥 所有人</button><button data-tg="undone" class="${target === 'undone' ? 'on' : ''}">⏰ 未完成的人</button></div>
+    <div class="hint" style="margin:2px 0 0;color:#C9C2F2">${target === 'undone' ? (tk ? '這個任務還沒交、或被退回要修改的人' : '已到期的任務裡，還有沒交或要修改的人') : (tk ? '這個任務的所有夥伴' : '課程裡所有夥伴')}</div>
+    <div class="cnwho"><b>會推播給 ${who.length} 位夥伴</b>${who.length ? `<div>${who.slice(0, 30).map(m => esc(FN(m))).join('、')}${who.length > 30 ? ' …' : ''}</div>` : `<div>${target === 'undone' ? '🎉 大家都完成了' : '還沒有夥伴'}</div>`}</div>
+    <label class="f">標題</label><input id="cnT" maxlength="40" placeholder="${target === 'undone' ? '例如：作業還沒交的夥伴看過來' : '例如：明天晚上 8 點線上課'}" value="${esc(title)}">
+    <label class="f">內容</label><textarea id="cnB" rows="4" maxlength="1000" placeholder="${target === 'undone' ? '例如：今天是截止日，還差一點點就完成了，加油！' : '要跟大家說的話'}">${esc(body)}</textarea>
+    <div class="cnquick">${(target === 'undone' ? ['⏰ 今天截止，記得交作業喔！', '還差一點點就完成了，加油 💪', '有問題隨時私訊我～'] : ['今天的作業很棒，繼續保持 👏', '明天記得準時上課喔！']).map(x => `<button data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <button data-a="ok" style="margin-top:10px" ${who.length ? '' : 'disabled'}>推播給 ${who.length} 人</button><button data-a="x" class="gask-later" style="margin-top:8px">取消</button></div>`;
+    el.querySelector('#cnTask').onchange = e => { keep(); taskId = e.target.value; draw(); };
+  };
+  draw(); document.body.appendChild(el);
+  el.onclick = async e => { const b = e.target.closest('button'); if (!b) { if (e.target === el) el.remove(); return; }
+    keep();
+    if (b.dataset.tg) { target = b.dataset.tg; draw(); return; }
+    if (b.dataset.q) { body = body ? body + '\n' + b.dataset.q : b.dataset.q; if (!title) title = target === 'undone' ? '作業提醒' : '課程通知'; draw(); return; }
+    if (b.dataset.a === 'x') return el.remove();
+    if (b.dataset.a === 'ok') { if (!title.trim()) return toast('請輸入標題'); if (!body.trim()) return toast('請輸入內容');
+      const r = await run(() => api('courseNotice', { courseId: bd.course.id, title, body, target, taskId }), '推播中…');
+      if (r) { el.remove(); bd.cnotices = r.cnotices; delete MEM['bd_' + bd.course.id]; render(); toast(`📣 已推播給 ${r.n} 位夥伴`); } }
+  };
+}
+async function cnDel(id) { if (!confirm('刪除這筆紀錄？（已經發出的推播收不回來）')) return; const r = await run(() => api('delCourseNotice', { id }), '刪除中…'); if (r) { S.bd.cnotices = r.cnotices; render(); } }
+function cnAdminList() {
+  const L = S.bd.cnotices || []; if (!L.length) return '';
+  return `<details class="cnlist"><summary>📣 已發的推播（${L.length}）</summary>${L.map(n => `<div class="cnitem"><div class="row" style="justify-content:space-between;gap:6px"><b>${esc(n.title)}</b><button class="btn sm ghost" onclick="cnDel('${n.id}')">刪除</button></div><div class="cmeta">${fmtT(n.createdAt)}・${n.taskTitle ? '「' + esc(n.taskTitle) + '」' : '全課程'}・${n.target === 'undone' ? '⏰ 未完成的人' : '👥 所有人'}・${n.n} 人</div><div class="cnbody">${esc(n.body)}</div></div>`).join('')}</details>`;
+}
+function cnCard(d) {
+  const L = d.cnotices || []; if (!L.length) return '';
+  const fresh = n => Date.now() - new Date(n.createdAt).getTime() < 2 * 86400000;
+  return `<div id="cnPanel" class="cnwrap"><div class="cnh">📣 課程公告</div>${L.slice(0, 3).map(n => `<div class="cnitem">${fresh(n) ? '<span class="cnnew">NEW</span>' : ''}<b>${esc(n.title)}</b><div class="cnbody">${esc(n.body)}</div><div class="cmeta">${esc(n.byName)}・${fmtT(n.createdAt)}</div></div>`).join('')}</div>`;
+}
+/* ⭐ 批改時：設為今日推薦（滿 3 則選要移除的） */
+function featQuick() {
+  rvKeep();
+  const bd = S.bd, id = S.p.subId, cur = featItems(), mById = {}; (bd.allMembers || bd.members || []).forEach(m => mById[m.id] = m);
+  const lab = sid => { const s = bd.subs.find(x => x.id === sid); const t = s && bd.tasks.find(x => x.id === s.taskId); return s ? `${esc(FN(mById[s.userId] || {}) || '夥伴')}・${esc((t || {}).title || '')}` : '（作業已刪除）'; };
+  const rm = {}; let reason = '';
+  const el = document.createElement('div'); el.className = 'sysmodal';
+  const draw = () => { const need = Math.max(0, cur.length + 1 - 3), sel = Object.keys(rm).filter(k => rm[k]).length;
+    el.innerHTML = `<div class="sysbox" style="max-height:90vh;overflow:auto"><div class="ding">叮！【今日推薦】</div><h3>⭐ 設為今日推薦</h3><div class="cmeta" style="color:#E9DBF7">${lab(id)}</div>
+    <label class="f">為什麼推薦？值得學習的地方</label><textarea id="fqR" rows="3" maxlength="300" placeholder="例如：限動開頭用自己的故事，很自然">${esc(reason)}</textarea>
+    ${need ? `<div class="fqfull"><b>⚠️ 推薦已經有 ${cur.length} 則（最多 3 則），請選 ${need} 則移除</b>${cur.map(it => `<button data-rm="${it.subId}" class="${rm[it.subId] ? 'on' : ''}">${rm[it.subId] ? '🗑 ' : ''}${lab(it.subId)}</button>`).join('')}</div>` : ''}
+    <button data-a="ok" style="margin-top:10px" ${need && sel < need ? 'disabled' : ''}>⭐ 設為推薦並通知大家</button><button data-a="x" class="gask-later" style="margin-top:8px">取消</button></div>`; };
+  draw(); document.body.appendChild(el);
+  el.onclick = async e => { const b = e.target.closest('button'); if (!b) { if (e.target === el) el.remove(); return; }
+    reason = el.querySelector('#fqR').value;
+    if (b.dataset.rm) { const need = Math.max(0, cur.length + 1 - 3); if (!rm[b.dataset.rm] && Object.keys(rm).filter(k => rm[k]).length >= need) { const k = Object.keys(rm).find(k => rm[k]); rm[k] = 0; } rm[b.dataset.rm] = !rm[b.dataset.rm]; draw(); return; }
+    if (b.dataset.a === 'x') return el.remove();
+    if (b.dataset.a === 'ok') { const items = [{ subId: id, reason: reason.trim() }].concat(cur.filter(it => !rm[it.subId])).slice(0, 3);
+      if (await featSave(items, (bd.featured && bd.featured.title) || '今日推薦', '⭐ 已設為今日推薦，全班都收到通知了')) el.remove(); }
+  };
+}
 function selfJoinRow() {
   const bd = S.bd, me = S.me && S.me.user; if (!me || bd.leaderOnly || bd.course.archived === '1') return '';
   const m = (bd.allMembers || bd.members || []).find(x => x.id === me.id && x.status === 'active');
@@ -2833,7 +3231,7 @@ function bSetting() {
   const bd = S.bd, c = bd.course, L = EMBED ? window.parent.location : location, link = L.origin + L.pathname + '?code=' + c.code;
   const wait = bd.members.filter(m => m.status === 'pending'), act = bd.members.filter(m => m.status === 'active');
   const adms = (c.admins || '').split(',').filter(Boolean).map(id => (bd.admins.find(u => u.id === id) || {}).name).filter(Boolean);
-  return `${groupPanel()}<div class="panel"><h3>邀請夥伴加入</h3><div class="code">${esc(c.code)}</div>
+  return `${leadsPanel()}${groupPanel()}<div class="panel"><h3>邀請夥伴加入</h3><div class="code">${esc(c.code)}</div>
     <div class="row wrap" style="margin-top:12px"><button class="btn sm" onclick="copyText('${esc(c.code)}')">複製邀請碼</button><button class="btn sm gold" onclick="copyInvite()">複製邀請訊息</button></div>
     <div class="hint">複製的訊息裡有邀請碼和連結：已經有 DCTx大瑩家 App 的夥伴，打開 App 輸入邀請碼就能加入，不用點連結</div></div>
   <div class="panel"><h3>這堂課的獨立管理員</h3>
@@ -3937,10 +4335,12 @@ function vReview() {
   <div class="cmeta">${esc(t.title)}，${fmtT(s.updatedAt)} 送出</div></div>
   ${whoCard(m)}
   <div class="sub">${subBody(s)}</div>
+  ${(S.bd.featured && S.bd.featured.items || []).some(x => x.subId === s.id) ? '<div class="hint" style="color:#C98A14;font-weight:800">⭐ 這份作業已經在優秀作業推薦裡</div>' : `<button class="btn sm" style="margin:8px 0 0;border:1.5px solid #E8B23A;color:#8A5A00;background:#FFF6D6" onclick="featQuick()">⭐ 設為今日推薦</button>`}
   <h2 class="sec">批改</h2>
   <div class="pick"><button class="pass ${rv.status === 'pass' ? 'on' : ''}" onclick="pickRv('pass')">✓ 通過</button><button class="revise ${rv.status === 'revise' ? 'on' : ''}" onclick="pickRv('revise')">✎ 需修改</button></div>
   ${rv.status === 'revise' ? `<div class="hint" style="margin:10px 0 4px">📝 選了「需修改」，先不打星星、不額外加分，等夥伴改好重交、按通過時再給</div>` : `<label class="f">評分（選填）</label><div class="starpick">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= rv.stars ? 'on' : ''}" onclick="S.rv.stars=(S.rv.stars===${n}?0:${n});render()" aria-label="${n} 顆星">★</button>`).join('')}</div>`}
   <label class="f">評語</label><textarea id="rvText" placeholder="寫給夥伴的話，她登入就看得到" oninput="S.rv.text=this.value">${esc(rv.text || '')}</textarea>
+  ${rvAttHTML()}
   ${(() => {
     if (rv.status === 'revise') return '';
     return `<label class="f">🌟 這份作業額外加分（選填）</label><div class="bonusrow"><input id="rvBonus" type="number" inputmode="numeric" value="${esc(rv.bonus || '')}" placeholder="0" oninput="S.rv.bonus=this.value"><span class="cmeta">分</span>${[2, 4, 6, 8, 10].map(v => `<button type="button" onclick="rvBonusAdd(${v})">+${v}</button>`).join('')}${rv.bonus ? `<button type="button" onclick="S.rv.bonus='';render()">清除</button>` : ''}</div>
@@ -3948,20 +4348,22 @@ function vReview() {
   <button class="btn gold block" onclick="sendReview()">送出批改</button>`;
 }
 async function sendReview() {
-  const rv = S.rv, text = val('rvText'); if (rv.status === 'revise') rv.stars = 0;
+  const rv = S.rv, text = val('rvText'), att = rv.att || []; if (rv.status === 'revise') rv.stars = 0;
   const bn = $('rvBonus') ? String(Math.round(Number(val('rvBonus')) || 0)) : String(Math.round(Number(rv.bonus0) || 0)), bChg = bn !== String(Math.round(Number(rv.bonus0) || 0));
-  if (!rv.status && !text.trim() && !bChg) return toast('請選擇通過或需修改，或寫一段評語');
+  if (!rv.status && !text.trim() && !bChg && !att.length) return toast('請選擇通過或需修改，或寫一段評語');
+  let cfiles = [];
+  if (att.length) { rv.text = text; cfiles = await run(() => rvUploadAtts(att), '上傳附件…'); if (!cfiles) return; }
   if (Math.abs(Number(bn)) > 200) return toast('額外加分要在 -200 到 200 之間');
   if (bChg) { const sid = S.p.subId, bd0 = S.bd; api('setSubBonus', { subId: sid, points: Number(bn) }).then(b => { bd0.bonus = (bd0.bonus || []).filter(x => x.subId !== sid); if (!b.removed) bd0.bonus.push(b); toast(Number(bn) ? '🌟 額外加分 +' + bn + ' 已送出' : '已取消額外加分'); if (S.v === 'board') render(); }).catch(e => sysPop({ warn: true, title: '額外加分沒有成功', body: (e.message || '網路不穩') + '\n請回到這份作業再加一次', btn: '知道了' })); }
-  if (!rv.status && !text.trim()) { const nx = nextPend(S.p.subId, (S.bd.subs.find(x => x.id === S.p.subId) || {}).taskId); if (nx) openReview(nx.id); else back(); return; }
+  if (!rv.status && !text.trim() && !att.length) { const nx = nextPend(S.p.subId, (S.bd.subs.find(x => x.id === S.p.subId) || {}).taskId); if (nx) openReview(nx.id); else back(); return; }
   const id = S.p.subId, bd = S.bd, i = bd.subs.findIndex(x => x.id === id), old = bd.subs[i];
-  const loc = Object.assign({}, old, { status: rv.status || old.status, stars: String(rv.stars || ''), comments: (old.comments || []).concat(text.trim() ? [{ id: 'local', authorName: S.me.user.name, text: text.trim(), createdAt: new Date().toISOString() }] : []) });
+  const loc = Object.assign({}, old, { status: rv.status || old.status, stars: String(rv.stars || ''), comments: (old.comments || []).concat(text.trim() || att.length ? [{ id: 'local', authorName: S.me.user.name, text: text.trim(), createdAt: new Date().toISOString(), files: att.map((a, i) => ({ id: (cfiles[i] || {}).id || '', type: a.type, src: a.type === 'video' ? '' : a.src, dur: a.dur || 0, name: a.name })) }] : []) });
   bd.subs[i] = loc; if (rv.status && rv.status !== 'pending') markGraded(old, rv.status); toast('已批改 ✓');
   const next = nextPend(id, old.taskId);
   if (next) openReview(next.id); else { back(); setTimeout(() => toast('🎉 這堂課的作業都改完了'), 300); }
   if (S.ad && S.ad.pendingList) S.ad.pendingList = S.ad.pendingList.filter(x => x.id !== id);
   try {
-    const sub = await api('review', { subId: id, status: rv.status || undefined, stars: rv.stars, comment: text, wasPending: old.status === 'pending' ? 1 : 0 });
+    const sub = await api('review', { subId: id, status: rv.status || undefined, stars: rv.stars, comment: text, cfiles, wasPending: old.status === 'pending' ? 1 : 0 });
     const k = bd.subs.findIndex(x => x.id === id); if (k >= 0) bd.subs[k] = sub;
     if (sub.graderCoin) { toast('✅ 已批改・🪙 批改獎勵 +' + sub.graderCoin); if (S.pet) S.pet.coins = (Number(S.pet.coins) || 0) + sub.graderCoin; delete MEM.notifs; api('petGet').then(x => { S.pet = x; saveBootCache(); }).catch(() => {}); }
   } catch (e) {
@@ -4099,6 +4501,8 @@ function openNotifs() {
 function nfGo(g) {
   if (!g) return; const p = g.split(':');
   if (p[0] === 'c') return openCourse(p[1]);
+  if (p[0] === 'cn') return openCourse(p[1]);
+  if (p[0] === 'ft') { openCourse(p[1]); let n = 0; const t = setInterval(() => { n++; const e = $('ftPanel'); if (e && S.v === 'course') { clearInterval(t); e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else if (n > 30) clearInterval(t); }, 200); return; }
   if (p[0] === 'rw') { openCourse(p[1]); let n = 0; const t = setInterval(() => { n++; const e = $('rwPanel'); if (e && S.v === 'course') { clearInterval(t); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else if (n > 30) clearInterval(t); }, 200); return; }
   if (p[0] === 'hn') { openCourse(p[1]); let n = 0; const t = setInterval(() => { n++; const e = $('hnPanel'); if (e && S.v === 'course') { clearInterval(t); e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else if (n > 30) clearInterval(t); }, 200); return; }
   if (p[0] === 'fbm') return goFeedback(p[1]);
