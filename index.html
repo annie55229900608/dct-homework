@@ -1222,6 +1222,15 @@ html .pubbox .hint,html.petmode .pubbox .hint{color:#8A6A2A!important;opacity:1!
 .ckg th{font-size:11px;line-height:1.2;white-space:nowrap}.ckg th small{font-size:9px;opacity:.6}.ckg .cknow{background:#FFF6D6}.ckg tr.mine .cknow{background:#FFEBA8}
 
 .dkshut{text-align:center;font-weight:900;color:#5A6488;background:#EEF1F8;border-radius:14px;padding:12px}
+
+.ckcol{background:#F3F0FF}
+
+#printRep .pmx th:first-child,#printRep .pmx td:first-child{position:sticky;left:0;z-index:1;min-width:24px;width:24px;box-sizing:border-box}
+#printRep .pmx th.nm,#printRep .pmx td.nm{position:sticky;left:24px;z-index:1;box-shadow:1px 0 0 #ccc}
+#printRep .pmx tr.tot td:first-child,#printRep .pmx tr.tot td.nm{background:#F0F2F8}
+#printRep.cap .mxw{overflow:visible}#printRep.cap .pmx th,#printRep.cap .pmx td{position:static!important;box-shadow:none!important}#printRep.cap .prdoc{max-width:none;width:max-content;min-width:900px}
+
+#printRep .pmx th:first-child,#printRep .pmx td:first-child{box-shadow:-6px 0 0 #fff}#printRep .pmx tr.tot td:first-child{box-shadow:-6px 0 0 #fff}
 </style>
 </head>
 <body>
@@ -1383,7 +1392,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261208-1945';
+const APP_VER = '20261208-2045';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1712,7 +1721,8 @@ function vCourse() {
 function fbKeep() { if ($('fbBest')) S.fbDraft = { cid: S.cd.course.id, best: val('fbBest'), improve: val('fbImprove'), wish: val('fbWish') }; }
 function lateBanner(c) { return lateOpenC(c) ? `<div class="wrapbar" style="margin:0 0 12px"><div style="font-size:26px">⏰</div><div class="grow"><b>開放補交到 ${c.lateUntil.slice(5).replace('-', '/')}</b><div class="cmeta">沒交的作業現在可以補交，把握機會！</div></div></div>` : ''; }
 function classGridHTML(d) {
-  const G = d.classGrid; if (!G || !G.rows || !G.rows.length || !G.tasks.length) return '';
+  const G = d.classGrid; if (!G || !G.rows || !G.rows.length || (!G.tasks.length && !(G.cks || []).length)) return '';
+  const CK = G.cks || [], CKU = { day: '日檢', week: '週檢', month: '月檢' };
   const gf = S.cgG || '', groups = d.groups || [];
   const rows = G.rows.filter(r => !gf || r.g === gf).map(r => { const need = r.st.replace(/-/g, '').length, done = (r.st.match(/[pwr]/g) || []).length; return Object.assign({ need, done }, r); }).sort((a, b) => (a.rk && b.rk ? a.rk - b.rk : 0) || (b.done / (b.need || 1)) - (a.done / (a.need || 1)) || b.done - a.done);
   const hasSc = rows.some(r => r.rk);
@@ -1721,9 +1731,9 @@ function classGridHTML(d) {
   const me = S.me.user.id, dot = { p: '<i class="cg p"></i>', w: '<i class="cg w"></i>', r: '<i class="cg r"></i>', '0': '<i class="cg n"></i>', '-': '<span style="color:#C3C8D6">–</span>' };
   return `<h2 class="sec">📋 全班繳交表${hasRk ? '・排名' : ''}</h2>
   ${groups.length ? `<div class="adchips" style="flex-wrap:wrap;overflow:visible;margin-bottom:8px"><button class="${!gf ? 'on' : ''}" onclick="S.cgG='';render()">全部</button>${groups.map(g => `<button class="${gf === g.id ? 'on' : ''}" onclick="S.cgG='${g.id}';render()">${esc(g.name)}</button>`).join('')}</div>` : ''}
-  <div class="cgwrap"><table class="cgt ${hasRk ? 'rk' : ''}"><tr>${hasRk ? '<th class="cgrk">名次</th>' : ''}<th class="cgn">夥伴</th>${hasSc ? '<th>總分</th>' : ''}<th>完成</th>${G.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}</tr>
-  ${rows.map(r => `<tr class="${r.id === me ? 'mine' : ''}">${hasRk ? `<td class="cgrk">${r.rk ? medal(r.rk) : '–'}</td>` : ''}<td class="cgn">${esc(r.name)}${r.id === me ? ' ⭐' : ''}</td>${hasSc ? `<td><b style="color:#B07A10">${r.sc}</b></td>` : ''}<td><b>${r.done}</b><span style="color:#8A93AD;font-size:12px">/${r.need}</span></td>${r.st.split('').map(ch => `<td>${dot[ch] || ''}</td>`).join('')}</tr>`).join('')}</table></div>
-  <div class="legend" style="margin-top:8px"><span class="l1">已通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>`;
+  <div class="cgwrap"><table class="cgt ${hasRk ? 'rk' : ''}"><tr>${hasRk ? '<th class="cgrk">名次</th>' : ''}<th class="cgn">夥伴</th>${hasSc ? '<th>總分</th>' : ''}<th>完成</th>${CK.map(k => `<th class="ckcol" title="${esc(k.title)}">🔁${CKU[k.repeat] || ''}<small class="thn">通過次數</small></th>`).join('')}${G.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}</tr>
+  ${rows.map(r => `<tr class="${r.id === me ? 'mine' : ''}">${hasRk ? `<td class="cgrk">${r.rk ? medal(r.rk) : '–'}</td>` : ''}<td class="cgn">${esc(r.name)}${r.id === me ? ' ⭐' : ''}</td>${hasSc ? `<td><b style="color:#B07A10">${r.sc}</b></td>` : ''}<td><b>${r.done}</b><span style="color:#8A93AD;font-size:12px">/${r.need}</span></td>${CK.map((k, j) => `<td class="ckcol"><b>${(r.ck || [])[j] || 0}</b>${k.pts ? `<small style="display:block;color:#B07A10;font-size:10px">+${((r.ck || [])[j] || 0) * k.pts}分</small>` : ''}</td>`).join('')}${r.st.split('').map(ch => `<td>${dot[ch] || ''}</td>`).join('')}</tr>`).join('')}</table></div>
+  <div class="legend" style="margin-top:8px"><span class="l1">已通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>${CK.length ? '<div class="hint">總分＝任務分數＋🔁 檢核通過分＋額外加分，一起排名</div>' : ''}`;
 }
 function goFeedback(cid) {
   openCourse(cid);
@@ -2391,11 +2401,11 @@ function memberStats(bd) {
     const ontime = subs.filter(s => { const t = tid[s.taskId]; return !t.dueDate || localDate(s.submittedAt) <= t.dueDate; }).length;
     const stars = subs.map(s => Number(s.stars)).filter(n => n > 0);
     const last = subs.reduce((a, s) => (s.updatedAt > a ? s.updatedAt : a), '');
-    const base = mdue.length || mt.length || 1;
+    const nDue = mdue.length, doneDue = mdue.filter(t => by[t.id] && by[t.id].status !== 'revise').length;
     return {
-      m, by, missing, last, ontime, submitted: subs.length, nTask: mt.length,
+      m, by, missing, last, ontime, submitted: subs.length, nTask: mt.length, nDue, doneDue,
       pass: subs.filter(s => s.status === 'pass').length, revise: subs.filter(s => s.status === 'revise').length,
-      rate: Math.min(1, subs.length / base), avgStar: stars.length ? stars.reduce((a, b) => a + b, 0) / stars.length : 0
+      rate: nDue ? doneDue / nDue : 0, avgStar: stars.length ? stars.reduce((a, b) => a + b, 0) / stars.length : 0
     };
   }).sort((a, b) => b.rate - a.rate);
 }
@@ -3424,10 +3434,10 @@ function exportPDF() {
   const T = bd.tasks.map((t, i) => ({ t, lb: stampLabel(t, i) }));
   const ft = iso => { if (!iso) return ''; const d = new Date(iso); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   const ST = { pass: '✓ 通過', pending: '待批改', revise: '需修改' };
-  const allN = R0.reduce((a, r) => a + r.x.nTask, 0), allD = R0.reduce((a, r) => a + Math.min(r.x.submitted, r.x.nTask), 0);
-  const sumRows = R0.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(FN(r.x.m))}</td><td>${esc(gName(r.x.m.groupId) || '')}</td><td>${r.x.submitted}／${r.x.nTask}</td><td>${r.x.pass}</td><td><b>${Math.round(r.x.rate * 100)}%</b></td><td>${r.total}</td></tr>`).join('');
+  const allN = R0.reduce((a, r) => a + r.x.nDue, 0), allD = R0.reduce((a, r) => a + r.x.doneDue, 0);
+  const sumRows = R0.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(FN(r.x.m))}</td><td>${esc(gName(r.x.m.groupId) || '')}</td><td>${r.x.doneDue}／${r.x.nDue}</td><td>${r.x.pass}</td><td><b>${Math.round(r.x.rate * 100)}%</b></td><td>${r.total}</td></tr>`).join('');
   const person = (r, i) => { const x = r.x, L = T.filter(o => tFor(o.t, x.m.groupId));
-    return `<section class="pp"><h3>${i + 1}. ${esc(FN(x.m))}${gName(x.m.groupId) ? `<small>${esc(gName(x.m.groupId))}</small>` : ''}<span>完成率 <b>${Math.round(x.rate * 100)}%</b>（${x.submitted}／${L.length}）・通過 ${x.pass}</span></h3>
+    return `<section class="pp"><h3>${i + 1}. ${esc(FN(x.m))}${gName(x.m.groupId) ? `<small>${esc(gName(x.m.groupId))}</small>` : ''}<span>完成率 <b>${Math.round(x.rate * 100)}%</b>（完成 ${x.doneDue}／應交 ${x.nDue}）・通過 ${x.pass}</span></h3>
     <table><tr><th style="width:42%">任務名稱</th><th>上傳日期時間</th><th>通過時間</th><th style="width:13%">狀態</th></tr>${L.map(o => { const s = x.by[o.t.id];
       return `<tr><td>${esc(o.lb)}　${esc(o.t.title)}</td><td>${s ? ft(s.submittedAt) : ''}</td><td>${s && s.status === 'pass' ? ft(s.reviewedAt || s.updatedAt) : ''}</td><td>${s ? ST[s.status] || s.status : (o.t.dueDate && o.t.dueDate < t0 ? '✕ 未交' : '未交')}</td></tr>`; }).join('')}</table></section>`; };
   const md = iso => { if (!iso) return ''; const d = new Date(iso); return (d.getMonth() + 1) + '/' + d.getDate() + '<br>' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
@@ -3439,15 +3449,43 @@ function exportPDF() {
     return o.t.dueDate && o.t.dueDate < t0 ? '<td class="no">✕ 未交</td>' : '<td class="nd">未交</td>'; };
   const CH = 10, chunks = []; for (let i = 0; i < T.length; i += CH) chunks.push(T.slice(i, i + CH));
   const sh = t => { const v = String(t || ''); return v.length > 9 ? v.slice(0, 9) + '…' : v; };
-  const matrix = chunks.map((ck, ci) => `<div class="mxw">${chunks.length > 1 ? `<div class="prmeta" style="margin:10px 0 2px">任務 ${ci * CH + 1}～${ci * CH + ck.length}</div>` : ''}<table class="pmx"><tr><th>#</th><th class="nm">夥伴</th><th>組別</th>${ck.map(o => `<th><b>${esc(o.lb)}</b><br><span>${esc(sh(o.t.title))}</span>${o.t.dueDate ? `<br><span>${o.t.dueDate.slice(5).replace('-', '/')} 截止</span>` : ''}</th>`).join('')}<th>完成</th><th>完成率</th></tr>
-    ${R0.map((r, i) => `<tr><td>${i + 1}</td><td class="nm">${esc(FN(r.x.m))}</td><td>${esc((gName(r.x.m.groupId) || '').replace(/\s/g, ''))}</td>${ck.map(o => cell(r, o)).join('')}<td>${r.x.submitted}/${r.x.nTask}</td><td><b>${Math.round(r.x.rate * 100)}%</b></td></tr>`).join('')}
+  const matrix = chunks.map((ck, ci) => `<div class="mxw">${chunks.length > 1 ? `<div class="prmeta" style="margin:10px 0 2px">任務 ${ci * CH + 1}～${ci * CH + ck.length}</div>` : ''}<table class="pmx"><tr><th>#</th><th class="nm">夥伴</th><th>組別</th>${ck.map(o => `<th><b>${esc(o.lb)}</b><br><span>${esc(sh(o.t.title))}</span>${o.t.dueDate ? `<br><span>${o.t.dueDate.slice(5).replace('-', '/')} 截止</span>` : ''}</th>`).join('')}<th>完成/應交</th><th>完成率</th></tr>
+    ${R0.map((r, i) => `<tr><td>${i + 1}</td><td class="nm">${esc(FN(r.x.m))}</td><td>${esc((gName(r.x.m.groupId) || '').replace(/\s/g, ''))}</td>${ck.map(o => cell(r, o)).join('')}<td>${r.x.doneDue}/${r.x.nDue}</td><td><b>${Math.round(r.x.rate * 100)}%</b></td></tr>`).join('')}
     <tr class="tot"><td></td><td class="nm">通過人數</td><td></td>${ck.map(o => { const n = R0.filter(r => tFor(o.t, r.x.m.groupId)).length, k = R0.filter(r => (r.x.by[o.t.id] || {}).status === 'pass').length, nn = R0.filter(r => tFor(o.t, r.x.m.groupId) && !r.x.by[o.t.id]).length; return `<td><b>${k}/${n}</b>${nn ? `<br><small class="nr">未交 ${nn}</small>` : ''}</td>`; }).join('')}<td></td><td></td></tr></table></div>`).join('');
   const el = document.createElement('div'); el.id = 'printRep';
-  el.innerHTML = `<div class="prbar"><button onclick="window.print()">🖨 列印／存成 PDF</button><button onclick="const r=document.getElementById('printRep');r.classList.toggle('det');this.textContent=r.classList.contains('det')?'隱藏個人明細':'＋ 加上個人明細'">＋ 加上個人明細</button><button onclick="document.body.classList.remove('printing');this.closest('#printRep').remove()">✕ 關閉</button><div class="prtip">iPhone：按「列印」→ 右上分享 → 儲存到檔案，就是 PDF</div></div>
-  <div class="prdoc"><h1>${esc(c.title)}</h1><div class="prmeta">${esc(dateRange(c))}・參加 ${R0.length} 人・任務 ${T.length} 個・全班完成率 <b>${allN ? Math.round(allD / allN * 100) : 0}%</b>・匯出 ${ft(new Date().toISOString())}</div>
+  el.innerHTML = `<div class="prbar"><button onclick="savePdfRep()">📄 存成 PDF</button><button onclick="const r=document.getElementById('printRep');r.classList.toggle('det');this.textContent=r.classList.contains('det')?'隱藏個人明細':'＋ 加上個人明細'">＋ 加上個人明細</button><button onclick="document.body.classList.remove('printing');this.closest('#printRep').remove()">✕ 關閉</button><div class="prtip">按「存成 PDF」會直接產生 PDF 檔，iPhone 選「儲存到檔案」或傳到 LINE 都可以・表格左右滑動時名字會固定在左邊</div></div>
+  <div class="prdoc"><h1>${esc(c.title)}</h1><div class="prmeta">${esc(dateRange(c))}・參加 ${R0.length} 人・任務 ${T.length} 個・全班完成率 <b>${allN ? Math.round(allD / allN * 100) : 0}%</b>（已完成 ÷ 到今天應交，不含需修改）・匯出 ${ft(new Date().toISOString())}</div>
   <h2>📋 任務通過一覽</h2><div class="lg"><span class="ok">12/1 21:15＝通過時間</span><span class="wt">待批改</span><span class="rv">需修改</span><span class="no">✕ 未交（已截止）</span><span class="nd">未交（還沒截止）</span><span class="na">－ 不用交</span></div>${matrix}
   <div class="ppwrap"><h2>👤 每個人的明細（上傳時間・通過時間）</h2>${R0.map(person).join('')}</div></div>`;
   document.body.appendChild(el); document.body.classList.add('printing'); window.scrollTo(0, 0);
+}
+
+/* 📄 直接產生 PDF（iPhone 主畫面 App 不能用列印） */
+function loadJs(src) { return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) { const t = setInterval(() => { if (window.__js && window.__js[src]) { clearInterval(t); res(); } }, 100); setTimeout(() => { clearInterval(t); res(); }, 15000); return; } const sc = document.createElement('script'); sc.src = src; sc.onload = () => { (window.__js = window.__js || {})[src] = 1; res(); }; sc.onerror = () => rej(new Error('載入失敗，請確認網路後再試一次')); document.head.appendChild(sc); }); }
+async function savePdfRep() {
+  const el = $('printRep'); if (!el) return;
+  const bar = el.querySelector('.prbar'), btn = bar.querySelector('button'), t0 = btn.textContent; btn.disabled = true; btn.textContent = '⏳ 產生中…';
+  try {
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    el.classList.add('cap'); el.scrollTop = 0;
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' }), PW = 842, PH = 595, M = 22, CW = PW - M * 2;
+    const blocks = []; el.querySelectorAll('.prdoc > *').forEach(b => { if (b.classList.contains('ppwrap')) { if (el.classList.contains('det')) b.querySelectorAll(':scope > *').forEach(x => blocks.push(x)); } else blocks.push(b); });
+    let y = M, n = 0;
+    for (const b of blocks) {
+      if (!b.offsetHeight) continue; n++; btn.textContent = `⏳ 產生中 ${Math.round(n / blocks.length * 100)}%`;
+      const cv = await window.html2canvas(b, { scale: 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: Math.max(b.scrollWidth, 900) });
+      const cssW = cv.width / 1.6, cssH = cv.height / 1.6, f = Math.min(0.75, CW / cssW), w = cssW * f, h = cssH * f;
+      if (h <= PH - M * 2) { if (y + h > PH - M) { doc.addPage(); y = M; } doc.addImage(cv.toDataURL('image/jpeg', 0.88), 'JPEG', M, y, w, h); y += h + 6; continue; }
+      const slicePx = Math.floor((PH - M * 2) / f * 1.6); let off = 0;
+      while (off < cv.height) { const sh = Math.min(slicePx, cv.height - off), c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = sh; c2.getContext('2d').drawImage(cv, 0, off, cv.width, sh, 0, 0, cv.width, sh);
+        if (y > M) { doc.addPage(); y = M; } const hh = sh / 1.6 * f; doc.addImage(c2.toDataURL('image/jpeg', 0.88), 'JPEG', M, y, w, hh); y += hh + 6; off += sh; if (off < cv.height) { doc.addPage(); y = M; } }
+    }
+    const name = `${(S.bd && S.bd.course.title || '課程成績').replace(/[\\/:*?"<>|]/g, '')}_成績_${today()}.pdf`, blob = doc.output('blob'), file = new File([blob], name, { type: 'application/pdf' });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => { try { window.open(u, '_blank'); } catch (e) {} }, 400); toast('📄 PDF 已產生');
+  } catch (e) { sysPop({ warn: true, title: 'PDF 沒有產生成功', body: (e && e.message) || '請再試一次', btn: '知道了' }); }
+  finally { el.classList.remove('cap'); btn.disabled = false; btn.textContent = t0; }
 }
 function groupLogHTML() {
   const L = S.bd.groupLog || []; if (!L.length || S.p.g) return '';
@@ -3508,24 +3546,24 @@ function bClass0() {
   return `${quietRow(bd)}${lateRow(bd)}${rankFrozen() ? '<div class="hint" style="margin:0 0 10px">🔒 已發布總結，排名和分數固定在總結當下，補交作業不影響排名</div>' : ''}<div class="nums">
     <div class="num"><b>${ms.length}</b><span>參加人數</span></div>
     <div class="num"><b>${R0.reduce((a, r) => a + r.x.submitted, 0)}</b><span>完成數</span></div>
-    <div class="num"><b>${(() => { const n = R0.reduce((a, r) => a + r.x.nTask, 0), d = R0.reduce((a, r) => a + Math.min(r.x.submitted, r.x.nTask), 0); return n ? Math.round(d / n * 100) + '<small style="font-size:.55em">%</small>' : '—'; })()}</b><span>完成率</span></div>
+    <div class="num"><b>${(() => { const n = R0.reduce((a, r) => a + r.x.nDue, 0), d = R0.reduce((a, r) => a + r.x.doneDue, 0); return n ? Math.round(d / n * 100) + '<small style="font-size:.55em">%</small>' : '—'; })()}</b><span>完成率</span></div>
     <div class="num"><b>${(() => { const ids = {}; R0.forEach(r => { ids[r.x.m.id] = 1; }); return bd.subs.filter(x => ids[x.userId] && taskOf(x.taskId) && x.status === 'pass').length; })()}</b><span>通過數</span></div></div>
-  ${(() => { const ex = exSet(bd), L = bd.members.filter(m => ex[m.id] && m.status === 'active'); return bd.leaderOnly ? `<div class="hint" style="margin:-4px 0 10px">完成率＝全班交的作業 ÷ 全班應交的任務數</div>` : L.length ? `<div class="hint" style="margin:-4px 0 10px">完成率＝全班交的作業 ÷ 全班應交的任務數<br>🚫 不計算（${L.length}）：${L.map(m => `<button class="exchip" onclick="memberPop('${m.id}')">${esc(FN(m))}</button>`).join('')}</div>` : `<div class="hint" style="margin:-4px 0 10px">完成率＝全班交的作業 ÷ 全班應交的任務數・沒參加的人點頭像可設定「不計算」</div>`; })()}
+  ${(() => { const ex = exSet(bd), L = bd.members.filter(m => ex[m.id] && m.status === 'active'); return bd.leaderOnly ? `<div class="hint" style="margin:-4px 0 10px">完成率＝已完成（已交、不含需修改）÷ 到今天應交的任務數（還沒截止的任務不算）</div>` : L.length ? `<div class="hint" style="margin:-4px 0 10px">完成率＝已完成（已交、不含需修改）÷ 到今天應交的任務數（還沒截止的任務不算）<br>🚫 不計算（${L.length}）：${L.map(m => `<button class="exchip" onclick="memberPop('${m.id}')">${esc(FN(m))}</button>`).join('')}</div>` : `<div class="hint" style="margin:-4px 0 10px">完成率＝已完成（已交、不含需修改）÷ 到今天應交的任務數（還沒截止的任務不算）・沒參加的人點頭像可設定「不計算」</div>`; })()}
   ${(bd.groups || []).length && !S.p.g ? (() => { const BR = boardRoster(); const GR = bd.groups.filter(g => !bd.leaderOnly || (bd.myLeads || []).indexOf(g.id) >= 0).map(g => { const rs = R0.filter(r => (r.x.m.groupId || '') === g.id), rg = BR && BR.groups.find(y => y.id === g.id); const tot = rs.reduce((a, r) => a + r.total, 0); return { g, n: rg ? rg.members.length : rs.length, tot, done: rs.reduce((a, r) => a + r.x.submitted, 0) }; }).sort((a, b) => b.tot - a.tot || b.done - a.done);
     return GR.length ? `<h2 class="sec">👥 小組排行</h2><div class="hint">依總分排名・點組別看該組成績</div><div class="mx"><table class="score"><tr><th>#</th><th>組別</th><th>人數</th><th>完成數</th><th>總分</th></tr>${GR.map((x, i) => `<tr onclick="S.p.g='${x.g.id}';render()"><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">${esc(x.g.name)}${x.g.leaderName ? `<div class="cmeta" style="font-weight:400">組長 ${esc(x.g.leaderName)}</div>` : ''}</td><td>${x.n}</td><td>${x.done}</td><td><b>${x.tot}</b></td></tr>`).join('')}</table></div>` : ''; })() : ''}
   ${bd.leaderOnly ? '' : `<button class="btn gold block" style="margin-top:14px" onclick="go('wrap',{})">🏆 ${bd.course.wrap ? '課程總結・獎狀（已發布）' : '課程結束總結・頒獎'}</button>`}
   <div class="row" style="gap:8px;margin:14px 0 0;flex-wrap:wrap">${bd.leaderOnly ? '' : '<button class="btn sm gold" onclick="exportPDF()">📄 匯出 PDF</button>'}<button class="btn sm" onclick="exportScores()">📥 匯出成績表</button><button class="btn sm" onclick="exportSubs()">📥 匯出作業內容</button></div>
   <h2 class="sec">🏆 ${S.p.g && S.p.g !== '__none' ? esc(gName(S.p.g)) + ' 成績表' : '全班成績表'}</h2>
-  <div class="hint">✓ 通過　… 待批改　✎ 需修改　✕ 漏交・點格子直接批改・點名字可以加分<br>分數＝交作業 5～30＋通過 10（闖關 5）＋額外加分</div>
+  <div class="hint">✓ 通過　… 待批改　✎ 需修改　✕ 漏交・點格子直接批改・點名字可以加分<br>分數＝交作業 5～30＋通過 10（闖關 5）＋🔁 檢核通過分＋額外加分</div>
   <div class="mx gb"><table>
-  <tr><th>夥伴</th>${bd.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}<th>完成數</th><th>加分</th><th class="tt">總分</th></tr>
-  ${R0.map((r, i) => `<tr><td onclick="memberPop('${r.x.m.id}')" style="cursor:pointer"><span class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>${esc(FN(r.x.m))}${(bd.groups || []).length && !S.p.g && r.x.m.groupId ? `<div class="cmeta" style="font-weight:400;font-size:11px">${esc(gName(r.x.m.groupId))}</div>` : ''}</td>${bd.tasks.map(t => {
+  <tr><th>夥伴</th>${(bd.checks || []).map(k => `<th class="ckcol" title="${esc(k.title)}">🔁${{ day: '日檢', week: '週檢', month: '月檢' }[k.repeat] || ''}<small class="thn">${esc(thShort(k.title))}</small></th>`).join('')}${bd.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}<th>完成數</th><th>加分</th><th class="tt">總分</th></tr>
+  ${R0.map((r, i) => `<tr><td onclick="memberPop('${r.x.m.id}')" style="cursor:pointer"><span class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>${esc(FN(r.x.m))}${(bd.groups || []).length && !S.p.g && r.x.m.groupId ? `<div class="cmeta" style="font-weight:400;font-size:11px">${esc(gName(r.x.m.groupId))}</div>` : ''}</td>${(bd.checks || []).map(ck => { const n = ((bd.ckPass || {})[r.x.m.id] || {})[ck.id] || 0; return `<td class="ckcol">${n ? '✓' + n : ''}${n && ck.pts ? `<small style="display:block;color:#B07A10;font-size:10px">+${n * ck.pts}</small>` : ''}</td>`; }).join('')}${bd.tasks.map(t => {
     const s = r.x.by[t.id];
     if (s) return `<td class="${s.status}" onclick="openReview('${s.id}')">${icon[s.status]}</td>`;
     if (!tFor(t, r.x.m.groupId)) return '<td style="color:#bbb">－</td>';
     return t.dueDate && t.dueDate < t0 ? '<td class="overdue">✕</td>' : '<td></td>';
   }).join('')}<td>${r.x.submitted}</td><td onclick="memberPop('${r.x.m.id}')">${r.bonus ? (r.bonus > 0 ? '+' : '') + r.bonus : '＋'}</td><td class="tt"><b>${r.total}</b></td></tr>`).join('')}
-  <tr class="tot"><td>全班合計</td>${bd.tasks.map(t => `<td>${bd.subs.filter(s => s.taskId === t.id).length}</td>`).join('')}<td>${R0.reduce((a, r) => a + r.x.submitted, 0)}</td><td>${sum('bonus')}</td><td class="tt"><b>${sum('total')}</b></td></tr>
+  <tr class="tot"><td>全班合計</td>${(bd.checks || []).map(ck => `<td class="ckcol">${Object.values(bd.ckPass || {}).reduce((a, m) => a + (m[ck.id] || 0), 0)}</td>`).join('')}${bd.tasks.map(t => `<td>${bd.subs.filter(s => s.taskId === t.id).length}</td>`).join('')}<td>${R0.reduce((a, r) => a + r.x.submitted, 0)}</td><td>${sum('bonus')}</td><td class="tt"><b>${sum('total')}</b></td></tr>
   </table></div>
   ${S.p.g ? `<h2 class="sec">📋 ${S.p.g === '__none' ? '未分組' : esc(gName(S.p.g))} 組員作業</h2>${S.p.g !== '__none' ? `<button class="btn gold block" style="margin:4px 0 8px" onclick="groupBonusPop('${S.p.g}')">🎁 幫「${esc(gName(S.p.g))}」組別加分（平分給組員）</button>` : ''}<div class="hint">點名字展開，看她交的每一份作業</div>
   ${R0.map(r => { const x = r.x, mt = bd.tasks.filter(t => tFor(t, x.m.groupId)), subs = mt.map(t => ({ t, s: x.by[t.id] })), pct = Math.round(x.rate * 100);
