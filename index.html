@@ -1231,6 +1231,14 @@ html .pubbox .hint,html.petmode .pubbox .hint{color:#8A6A2A!important;opacity:1!
 #printRep.cap .mxw{overflow:visible}#printRep.cap .pmx th,#printRep.cap .pmx td{position:static!important;box-shadow:none!important}#printRep.cap .prdoc{max-width:none;width:max-content;min-width:900px}
 
 #printRep .pmx th:first-child,#printRep .pmx td:first-child{box-shadow:-6px 0 0 #fff}#printRep .pmx tr.tot td:first-child{box-shadow:-6px 0 0 #fff}
+
+.vlurl{font-size:12px;word-break:break-all;background:#F4F5F9;border-radius:10px;padding:8px 10px;color:#3A4466;margin-top:8px}
+.pvtop{padding:14px 2px 6px}.pvbadge{display:inline-block;background:#1B2650;color:#FFE9B0;font-weight:900;font-size:12px;border-radius:12px;padding:3px 10px}.pvre{border:0;background:rgba(255,255,255,.18);color:inherit;border-radius:10px;padding:2px 8px;font-size:12px;margin-left:4px}
+.pvtabs{overflow-x:auto;flex-wrap:nowrap}.pvtabs button{white-space:nowrap}
+.pvchips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px}.pvchips button{flex:none;border:1.5px solid #E4E0D4;background:#fff;border-radius:12px;padding:6px 10px;font-weight:800;color:#1B2650;display:flex;flex-direction:column;align-items:center;min-width:52px}.pvchips button small{font-size:10px;font-weight:500;color:#8A93AD}.pvchips button.on{background:#1B2650;color:#fff;border-color:#1B2650}.pvchips button.on small{color:#cfd6ee}
+.pvsub{margin:10px 0}.pvtx{white-space:pre-wrap;line-height:1.6;margin-top:8px;font-size:15px}.pvln{display:flex;flex-direction:column;gap:4px;margin-top:6px}.pvln a{font-size:13px;color:#2E5BD8;word-break:break-all}
+.pvg{display:block;font-size:10px;color:#8A93AD;font-weight:500}.pvbar{height:6px;background:#EEF0F5;border-radius:4px;margin-top:5px;overflow:hidden}.pvbar i{display:block;height:100%;background:#2FB574}
+.cg.x{background:#E5484D}
 </style>
 </head>
 <body>
@@ -1256,7 +1264,8 @@ const store = {
 const S = { token: store.get('dct_token'), me: null, v: 'auth', p: {}, hist: [], authMode: 'login' };
 
 (function () {
-  const code = new URLSearchParams(location.search).get('code'), goL = new URLSearchParams(location.search).get('go');
+  const code = new URLSearchParams(location.search).get('code'), goL = new URLSearchParams(location.search).get('go'), vk = new URLSearchParams(location.search).get('view');
+  if (vk) S.viewKey = vk;
   if (goL) { S.goLink = goL; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   if (code) {
     store.set('dct_code', code.toUpperCase());
@@ -1280,6 +1289,7 @@ function fmtT(iso) { if (!iso) return ''; const d = new Date(iso); return (d.get
 function daysSince(iso) { return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000); }
 function dateRange(c) { if (!c.startDate && !c.endDate) return ''; return fmtD(c.startDate) + (c.endDate && c.endDate !== c.startDate ? ' 到 ' + fmtD(c.endDate) : ''); }
 function ended(c) { return c.archived === '1' || (c.endDate && c.endDate < today()); }
+function isArch(c) { return !!c && (c.archived === '1' || (!!c.archiveAt && c.archiveAt < today())); }
 function starStr(n) { n = Number(n) || 0; return n ? '★'.repeat(n) + '☆'.repeat(5 - n) : ''; }
 function isAdmin() { return S.me && (S.me.user.role === 'owner' || S.me.user.role === 'admin'); }
 function nowHM() { const d = new Date(); return today() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
@@ -1375,8 +1385,9 @@ function tab(v) {
 const backBar = (txt) => `<button class="back" onclick="back()">‹ ${esc(txt || '返回')}</button>`;
 
 function render() {
-  const views = { ckform: vCkForm, ckhist: vCkHist, ckedit: vCkEdit, dkinbox: vDkInbox, dkrev: vDkRev, pet: vPet, care: vCare, team: vTeam, member: vMember, notices: vNotices, notifs: vNotifs, cert: vCert, certAll: vCertAll, wrap: vWrap, noticeEdit: vNoticeEdit, auth: vAuth, home: vHome, course: vCourse, task: vTask, admin: vAdmin, courseEdit: vCourseEdit, board: vBoard, review: vReview, taskEdit: vTaskEdit, me: vMe, users: vUsers, pinfo: vPinfo, tsubs: vTsubs, mysubs: vMySubs };
+  const views = { pview: vPublic, ckform: vCkForm, ckhist: vCkHist, ckedit: vCkEdit, dkinbox: vDkInbox, dkrev: vDkRev, pet: vPet, care: vCare, team: vTeam, member: vMember, notices: vNotices, notifs: vNotifs, cert: vCert, certAll: vCertAll, wrap: vWrap, noticeEdit: vNoticeEdit, auth: vAuth, home: vHome, course: vCourse, task: vTask, admin: vAdmin, courseEdit: vCourseEdit, board: vBoard, review: vReview, taskEdit: vTaskEdit, me: vMe, users: vUsers, pinfo: vPinfo, tsubs: vTsubs, mysubs: vMySubs };
   document.documentElement.classList.add('petmode');
+  { const nr = S.cd && S.cd.course && S.cd.course.noReview === '1' && ['course', 'task', 'ckform', 'ckhist', 'certAll'].indexOf(S.v) >= 0; STW.pass = nr ? '已上傳' : '已通過'; if (typeof DKST !== 'undefined') DKST.pass = nr ? '✅ 已上傳' : '✅ 通過'; }
   $('app').innerHTML = (views[S.v] || vHome)();
   const nav = $('nav');
   if (S.v === 'auth' || !S.me || S.v === 'cert' || S.v === 'certAll') { nav.style.display = 'none'; return; }
@@ -1392,7 +1403,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261208-2045';
+const APP_VER = '20261210-1500';
 function checkUpdate() {
   if (EMBED || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1473,6 +1484,7 @@ async function loadBoard(id) { S.bd = MEM['bd_' + id] = await api('courseBoard',
 
 async function boot() {
   if (!/^https:\/\//.test(API_URL)) { $('app').innerHTML = vSetup(); return; }
+  if (S.viewKey) return pvBoot();
   if (!S.token) return go('auth', {}, true);
   let fast = false;
   try { if (EMBED && window.parent.dctMeData && window.parent.dctMeData.user) { S.me = window.parent.dctMeData; fast = true; } } catch (e) {}
@@ -1728,7 +1740,7 @@ function classGridHTML(d) {
   const hasSc = rows.some(r => r.rk);
   if (!hasSc) { rows.forEach(r => r.pp = (r.st.match(/p/g) || []).length); rows.sort((a, b) => b.pp - a.pp || b.done - a.done); let last = null, rk = 0; rows.forEach((r, i) => { const k = r.pp + '|' + r.done; if (k !== last) { rk = i + 1; last = k; } r.rk = rk; }); }
   const hasRk = rows.length > 0, medal = n => n === 1 ? '🥇' : n === 2 ? '🥈' : n === 3 ? '🥉' : n;
-  const me = S.me.user.id, dot = { p: '<i class="cg p"></i>', w: '<i class="cg w"></i>', r: '<i class="cg r"></i>', '0': '<i class="cg n"></i>', '-': '<span style="color:#C3C8D6">–</span>' };
+  const me = S.me && S.me.user ? S.me.user.id : '', dot = { p: '<i class="cg p"></i>', w: '<i class="cg w"></i>', r: '<i class="cg r"></i>', '0': '<i class="cg n"></i>', '-': '<span style="color:#C3C8D6">–</span>' };
   return `<h2 class="sec">📋 全班繳交表${hasRk ? '・排名' : ''}</h2>
   ${groups.length ? `<div class="adchips" style="flex-wrap:wrap;overflow:visible;margin-bottom:8px"><button class="${!gf ? 'on' : ''}" onclick="S.cgG='';render()">全部</button>${groups.map(g => `<button class="${gf === g.id ? 'on' : ''}" onclick="S.cgG='${g.id}';render()">${esc(g.name)}</button>`).join('')}</div>` : ''}
   <div class="cgwrap"><table class="cgt ${hasRk ? 'rk' : ''}"><tr>${hasRk ? '<th class="cgrk">名次</th>' : ''}<th class="cgn">夥伴</th>${hasSc ? '<th>總分</th>' : ''}<th>完成</th>${CK.map(k => `<th class="ckcol" title="${esc(k.title)}">🔁${CKU[k.repeat] || ''}<small class="thn">通過次數</small></th>`).join('')}${G.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}</tr>
@@ -1903,15 +1915,15 @@ function vTask0() {
     ${t0.desc ? `<p class="desc">${nl(t0.desc)}</p>` : ''}${taskMediaHtml(t0)}</div>${questHtml(t0, s0)}`;
   }
   const t = curTask(), s = S.cd.subs.find(x => x.taskId === t.id), dr = S.draft, st = stampState(t, s);
-  const closed = taskClosed(t, S.cd.course) && !(s && s.status === 'revise') && !S.cd.canManage;
-  const canEdit = (!s || s.status !== 'pass') && !closed;
+  const arch = isArch(S.cd.course), closed = arch || (taskClosed(t, S.cd.course) && !(s && s.status === 'revise') && !S.cd.canManage);
+  const noRv = S.cd.course.noReview === '1', canEdit = (!s || s.status !== 'pass' || noRv) && !closed;
   return `${backBar(S.cd.course.title)}
-  <div class="chead"><span class="st ${st}">${STW[st]}</span><h1 class="title">${esc(t.title)}</h1><div class="cmeta">${t.dueDate ? fmtDue(t) + ' 截止' : '不限時間'}　🪙 交作業 +${Number(t.coin) || 5}・通過再 +10</div>
+  <div class="chead"><span class="st ${st}">${STW[st]}</span><h1 class="title">${esc(t.title)}</h1><div class="cmeta">${t.dueDate ? fmtDue(t) + ' 截止' : '不限時間'}　🪙 交作業 +${Number(t.coin) || 5}${noRv ? '・📤 上傳就完成，不用批改' : '・通過再 +10'}</div>
   ${t.desc ? `<p class="desc">${nl(t.desc)}</p>` : ''}${taskMediaHtml(t)}</div>
   ${t.template ? `<div class="row" style="justify-content:space-between;margin-top:6px"><b class="tplh" style="font-family:var(--serif)">參考模板</b><button class="btn sm" onclick="copyText(curTask().template)">複製模板</button></div><div class="tpl">${esc(t.template)}</div>` : ''}
-  ${s ? `<div class="sub"><div class="row" style="justify-content:space-between"><b>我交的作業</b><span class="cmeta">${fmtT(s.updatedAt)}</span></div>
+  ${s ? `<div class="sub"><div class="row" style="justify-content:space-between"><b>我交的作業</b><span class="cmeta">${noRv ? '📤 上傳時間 ' : ''}${fmtT(s.updatedAt)}</span></div>
      ${s.stars ? `<div class="stars">${starStr(s.stars)}</div>` : ''}${subBody(s)}${s.uploading && UPT[t.id] ? `<div class="hint" style="color:#B4532A;font-weight:800">⏳ 還有 ${s.uploading} 張照片／影片上傳中，先不要關掉 App</div>` : ''}${canEdit ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" onclick="subEdit()">✏️ 編輯</button><button class="btn sm" style="background:#FCE8EC;color:#C2334D" onclick="subDel('${s.id}')">🗑 刪除</button></div>` : '<div class="cmeta" style="margin-top:8px">✅ 已通過，不能再修改或刪除</div>'}</div>` : ''}
-  ${canEdit ? `<h2 class="sec" id="subForm" style="display:flex;align-items:center;justify-content:space-between;gap:8px">${s ? '修改後重新送出' : '交作業'}<button class="btn sm" style="font-size:13px;padding:6px 10px" onclick="toTaskTop()">📖 看任務說明</button></h2>
+  ${canEdit ? `<h2 class="sec" id="subForm" style="display:flex;align-items:center;justify-content:space-between;gap:8px">${s ? (noRv ? '重新上傳（會更新上傳時間）' : '修改後重新送出') : (noRv ? '上傳作業' : '交作業')}<button class="btn sm" style="font-size:13px;padding:6px 10px" onclick="toTaskTop()">📖 看任務說明</button></h2>
     ${extraList(t).map((k, i) => `<label class="f">${esc(k)}</label><input value="${esc(dr.extra[k] || '')}" oninput="S.draft.extra[${JSON.stringify(k).replace(/"/g, '&quot;')}]=this.value">`).join('')}
     ${t.allowText === '1' ? `<label class="f">心得內容</label><textarea oninput="S.draft.text=this.value" placeholder="今天做了什麼、有什麼收穫">${esc(dr.text)}</textarea>` : ''}
     ${t.allowLink === '1' ? `<label class="f">連結（IG 貼文、限動、影片網址，一行一個）</label><textarea style="min-height:80px" oninput="S.draft.links=this.value" placeholder="https://www.instagram.com/...">${esc(dr.links)}</textarea>` : ''}
@@ -1923,6 +1935,7 @@ function vTask0() {
       </div>${t.allowVideo === '1' ? '<div class="hint">影片限 1 分鐘、80MB 以內，太大的影片請改貼連結<br>📌 課程封存 30 天後會自動清除作業影片，照片和文字會保留</div>' : ''}
       <div id="fileList">${fileListHtml()}</div>` : ''}
     <button class="btn gold block" onclick="sendWork()">${s ? '重新送出' : '送出作業'}</button>`
+    : arch ? `<div class="wrapbar" style="margin-top:16px;border-color:#B9C2D6;background:#EEF1F8"><div style="font-size:28px">🔒</div><div class="grow"><b>這堂課已經封存了</b><div class="cmeta">封存後不能再交或修改作業，紀錄都還在可以隨時回來看</div></div></div>`
     : closed ? `<div class="wrapbar" style="margin-top:16px"><div style="font-size:28px">⏰</div><div class="grow"><b>這個任務已經截止了</b><div class="cmeta">${s ? '截止後不能再修改' : '截止後不能再交作業'}，等管理員開放補交就可以${s ? '修改' : '補交'}囉</div></div></div>` : `<div class="empty">這份作業已通過，蓋章完成 ✓</div>`}`;
 }
 function fileListHtml() {
@@ -2078,7 +2091,7 @@ async function sendWork() {
   const local = Object.assign({}, old || { id: 'local_' + t.id, taskId: t.id, courseId: t.courseId, userId: S.me.user.id, submittedAt: now, comments: [], stars: '' }, { text: d.text, links, files: d.keep.slice(), uploading: files.filter(f => !f.removed).length, extra, status: 'pending', unread: '', updatedAt: now, uploading: files.length });
   if (i0 >= 0) cd.subs[i0] = local; else cd.subs.push(local);
   openTask(t.id); S.hist.pop();
-  sysPop({ title: '任務已提交！', xp: 10, body: `🪙 金幣 +${Math.max(5, Math.min(30, Math.round(Number(t.coin) || 5)))}\n導師批改通過後，再拿經驗值 +30、金幣 +10 🌟`, btn: '繼續加油' });
+  sysPop({ title: cd.course.noReview === '1' ? '📤 上傳完成！' : '任務已提交！', xp: 10, body: cd.course.noReview === '1' ? `已記錄上傳時間 ${fmtT(new Date().toISOString())}\n這個任務完成了 ✅` : `🪙 金幣 +${Math.max(5, Math.min(30, Math.round(Number(t.coin) || 5)))}\n導師批改通過後，再拿經驗值 +30、金幣 +10 🌟`, btn: '繼續加油' });
   UPT[t.id] = 1; BG_JOBS++; bgBar(files.length ? `⏳ 上傳中 0 / ${files.length}，先不要關掉 App` : '⏳ 作業送出中…', files.length ? 0 : null);
   try {
     const up = files.length ? await upWait(files, p => bgBar('⏳ 上傳中，先不要關掉 App', p)) : [];
@@ -2359,6 +2372,7 @@ function vCourseEdit() {
   <label class="f">課程說明</label><textarea id="cDesc" placeholder="這個班要做什麼、每天要交什麼">${esc(c.desc)}</textarea>
   <label class="ck"><input type="checkbox" id="cApprove" ${c.needApprove === '1' ? 'checked' : ''}>加入課程要經過管理員審核</label>
   <label class="ck"><input type="checkbox" id="cFb" ${c.feedbackOn === '1' ? 'checked' : ''}>開放課程回饋問卷</label>
+  <label class="ck"><input type="checkbox" id="cNoRv" ${c.noReview === '1' ? 'checked' : ''}>📤 只需上傳，不用批改（交了就算完成，記錄上傳時間）</label>
   <label class="f">自動封存日期（選填）</label><input id="cArch" type="date" value="${esc(c.archiveAt || '')}"><div class="hint">設定後，每天早上會提醒還沒完成任務的夥伴「還剩幾天封存」。過了這天課程自動封存，沒交的作業不能再交，沒填回饋的也領不到獎狀。不用每天都完成才能結業，隨時都能依積分頒獎。</div>
   ${admins.length ? `<label class="f">一起管理這個課程的管理員</label>${admins.map(u => `<label class="ck"><input type="checkbox" class="cAdm" value="${u.id}" ${sel.indexOf(u.id) >= 0 ? 'checked' : ''}>${esc(FN(u))}</label>`).join('')}` : ''}
   <label class="ck" style="background:#FFF4D6;color:#7A4B00;border-radius:12px;padding:12px;margin-top:12px"><input type="checkbox" id="cSelf" ${S.p.id && ((S.bd.allMembers || S.bd.members || []).some(m => m.id === S.me.user.id && m.status === 'active')) ? 'checked' : ''}>🙋 我自己也要參加這堂課（交作業・排名・拿獎狀）</label>
@@ -2368,7 +2382,7 @@ function vCourseEdit() {
 async function saveCourse() {
   const data = {
     id: S.p.id || '', title: val('cTitle'), type: val('cType'), startDate: val('cStart'), endDate: val('cEnd'), desc: val('cDesc'),
-    needApprove: chk('cApprove'), feedbackOn: chk('cFb'), genTasks: 0, archiveAt: val('cArch'),
+    needApprove: chk('cApprove'), feedbackOn: chk('cFb'), noReview: chk('cNoRv'), genTasks: 0, archiveAt: val('cArch'),
     admins: Array.prototype.slice.call(document.querySelectorAll('.cAdm:checked')).map(x => x.value),
     listedAdmins: Array.prototype.slice.call(document.querySelectorAll('.cAdm')).map(x => x.value), baseAdmins: S.cAdmBase || [],
     selfJoin: chk('cSelf') ? 1 : 0
@@ -3032,7 +3046,7 @@ function togglePinTask(id) { const t = S.bd.tasks.find(x => x.id === id); if (!t
 /* 📋 全班檢核表 */
 function ckGridsHTML(G) {
   G = (G || []).filter(g => g.rows && g.rows.length); if (!G.length) return '';
-  const me = S.me.user.id, dot = { p: '<i class="cg p"></i>', w: '<i class="cg w"></i>', r: '<i class="cg r"></i>', '0': '<i class="cg n"></i>' }, U = { day: '天', week: '週', month: '月' };
+  const me = S.me && S.me.user ? S.me.user.id : '', dot = { p: '<i class="cg p"></i>', w: '<i class="cg w"></i>', r: '<i class="cg r"></i>', '0': '<i class="cg n"></i>' }, U = { day: '天', week: '週', month: '月' };
   return G.map(g0 => { const g = Object.assign({}, g0, { keys: g0.keys.slice().reverse(), labels: g0.labels.slice().reverse(), rows: g0.rows.map(r => Object.assign({}, r, { st: r.st.split('').reverse().join('') })) }), NOW = { day: '今天', week: '本週', month: '本月' }; const short = l => g.repeat === 'week' ? l.split('–')[0] : l;
     return `<h2 class="sec">📋 全班${esc(g.title)}表</h2><div class="cgwrap"><table class="cgt rk ckg"><tr><th class="cgrk">🔥</th><th class="cgn">夥伴</th><th>累計</th>${g.keys.map((k, i) => `<th class="${i === 0 ? 'cknow' : ''}">${i === 0 ? `<b>${NOW[g.repeat]}</b><br><small>${esc(short(g.labels[i]))}</small>` : esc(short(g.labels[i])) + (g.repeat === 'week' ? '<br><small>起</small>' : '')}</th>`).join('')}</tr>
     ${g.rows.map(r => `<tr class="${r.id === me ? 'mine' : ''}"><td class="cgrk">${r.streak}</td><td class="cgn">${esc(r.name)}${r.id === me ? ' ⭐' : ''}</td><td><b style="color:#B07A10">${r.total}</b></td>${r.st.split('').map((c, i) => `<td class="${i === 0 ? 'cknow' : ''}">${dot[c] || ''}</td>`).join('')}</tr>`).join('')}</table></div>
@@ -3049,6 +3063,79 @@ function pubPicker(px, iso, label) {
     <div class="hint" style="margin:4px 0 0">時間到才會出現在夥伴的課程裡，並自動推播通知（約 15 分鐘內）</div></div>`;
 }
 function pubRead(px) { if (!$(px + 'On') || !$(px + 'On').checked || !val(px + 'D')) return ''; const a = val(px + 'D').split('-'), d = new Date(+a[0], +a[1] - 1, +a[2], +val(px + 'H'), +val(px + 'M')); return d > new Date() ? d.toISOString() : 'past'; }
+/* ===== 🔗 主管檢視連結（不用註冊，只看這堂課） ===== */
+function viewUrl(k) { return location.origin + location.pathname + '?view=' + k; }
+function viewLinkPanel() {
+  const bd = S.bd; if (bd.viewKey === undefined) { bd.viewKey = null; api('getViewKey', { courseId: bd.course.id }).then(r => { bd.viewKey = r.viewKey || ''; if (S.v === 'board') render(); }).catch(() => { bd.viewKey = ''; }); }
+  const k = bd.viewKey;
+  return `<div class="panel vlink"><h3>🔗 主管檢視連結</h3><div class="hint" style="margin-top:0">給沒有註冊的人（例如主管）一個連結，打開就能看這堂課的所有人、繳交狀況、每份作業和日檢內容。<b>只能看、不能改</b>，也看不到系統其他地方</div>
+    ${k === null ? '<div class="cmeta">載入中…</div>' : k ? `<div class="vlurl">${esc(viewUrl(k))}</div><div class="row wrap" style="margin-top:10px;gap:8px"><button class="btn sm gold" onclick="copyText(viewUrl(S.bd.viewKey))">📋 複製連結</button><a class="btn sm" href="${esc(viewUrl(k))}" target="_blank" rel="noopener">👀 預覽</a><button class="btn sm" onclick="setViewKey('reset')">🔄 換新連結</button><button class="btn sm red" onclick="setViewKey('off')">關閉連結</button></div><div class="hint">換新連結或關閉後，舊的連結就打不開了</div>`
+      : `<button class="btn gold block" style="margin-top:6px" onclick="setViewKey('new')">產生並複製檢視連結</button>`}</div>`;
+}
+function setViewKey(m) {
+  if (m === 'off' && !confirm('關閉後，已經給出去的連結都打不開了，確定關閉？')) return;
+  if (m === 'reset' && !confirm('換新連結後，舊連結會失效，確定？')) return;
+  const bd = S.bd; run(async () => { const r = await api('setViewKey', { courseId: bd.course.id, reset: m === 'reset' ? 1 : 0, off: m === 'off' ? 1 : 0 }); bd.viewKey = r.viewKey || ''; render(); if (bd.viewKey) copyText(viewUrl(bd.viewKey)); else toast('已關閉檢視連結'); }, '處理中…');
+}
+async function pvBoot() {
+  document.documentElement.classList.add('petmode'); $('nav').style.display = 'none';
+  $('app').innerHTML = '<div class="empty" style="margin-top:40vh">📖 載入課程中…</div>';
+  try { S.pv = await api('publicView', { key: S.viewKey }); S.v = 'pview'; S.pvT = S.pvT || 'sum'; render(); }
+  catch (e) { $('app').innerHTML = `<div class="wrapbar" style="margin-top:30vh"><div style="font-size:30px">🔒</div><div class="grow"><b>打不開這個連結</b><div class="cmeta">${esc(e.message || '請稍後再試')}</div></div></div>`; }
+}
+function pvRefresh() { pvBoot(); }
+function pvStats() {
+  const D = S.pv, t0 = D.today, by = {}; D.subs.forEach(s => (by[s.userId] = by[s.userId] || {})[s.taskId] = s);
+  const tF = (t, g) => !t.groupIds || String(t.groupIds).split(',').indexOf(g) >= 0;
+  return D.members.map(m => { const mt = D.tasks.filter(t => tF(t, m.g)), due = mt.filter(t => !t.dueDate || t.dueDate <= t0), b = by[m.id] || {};
+    const done = due.filter(t => b[t.id] && b[t.id].status !== 'revise').length;
+    return { m, by: b, mt, nDue: due.length, done, rate: due.length ? done / due.length : 0, sc: D.scores[m.id] || 0, sub: Object.keys(b).length, pass: Object.values(b).filter(s => s.status === 'pass').length }; })
+    .sort((a, b) => b.sc - a.sc || b.rate - a.rate || b.sub - a.sub);
+}
+function pvSubHTML(s) {
+  return `${s.text ? `<div class="pvtx">${nl(s.text)}</div>` : ''}${(s.links || []).length ? `<div class="pvln">${s.links.map(l => `<a href="${esc(l)}" target="_blank" rel="noopener">🔗 ${esc(String(l).replace(/^https?:\/\//, '').slice(0, 40))}</a>`).join('')}</div>` : ''}${mediaHtml(s.files || [])}
+    ${(s.comments || []).map(c => `<div class="dkcm"><b>${esc(c.authorName || '')}：</b>${esc(c.text || '')}${cmFiles(c.files)}<small>${fmtT(c.createdAt)}</small></div>`).join('')}`;
+}
+function vPublic() {
+  const D = S.pv, c = D.course, R = pvStats(), t0 = D.today, tab = S.pvT || 'sum', gN = id => ((D.groups || []).find(g => g.id === id) || {}).name || '';
+  const allDue = R.reduce((a, r) => a + r.nDue, 0), allDone = R.reduce((a, r) => a + r.done, 0), todayN = D.subs.filter(s => localDate(s.submittedAt) === t0).length;
+  const tabs = [['sum', '📊 總覽排名'], ['task', '📝 每份作業'], ['ppl', '👤 看夥伴']].concat((D.checks || []).length ? [['ck', '🔁 日／週／月檢']] : []);
+  const SYM = { pass: '<i class="cg p"></i>', pending: '<i class="cg w"></i>', revise: '<i class="cg r"></i>' };
+  let body = '';
+  if (tab === 'sum') {
+    body = `<div class="cgwrap"><table class="cgt rk"><tr><th class="cgrk">名次</th><th class="cgn">夥伴</th><th>總分</th><th>完成/應交</th><th>完成率</th>${D.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}</tr>
+      ${R.map((r, i) => `<tr><td class="cgrk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="cgn" onclick="S.pvT='ppl';S.pvU='${r.m.id}';render();scrollTo(0,0)">${esc(r.m.name)}${gN(r.m.g) ? `<small class="pvg">${esc(gN(r.m.g))}</small>` : ''}</td><td><b style="color:#B07A10">${r.sc}</b></td><td>${r.done}/${r.nDue}</td><td><b>${Math.round(r.rate * 100)}%</b></td>
+        ${D.tasks.map(t => { const s = r.by[t.id], mine = r.mt.indexOf(t) >= 0; return `<td>${!mine ? '<span style="opacity:.3">—</span>' : s ? SYM[s.status] || '' : t.dueDate && t.dueDate < t0 ? '<i class="cg x"></i>' : '<i class="cg n"></i>'}</td>`; }).join('')}</tr>`).join('')}</table></div>
+      <div class="legend" style="margin-top:8px"><span class="l1">通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>
+      <div class="hint">完成率＝已完成（通過＋待批改）÷ 到今天應交的任務數・點名字看她的所有作業</div>`;
+  } else if (tab === 'task') {
+    const dueT = D.tasks.filter(t => !t.dueDate || t.dueDate <= t0), cur = D.tasks.find(t => t.id === S.pvTask) || dueT.slice().reverse().find(t => D.subs.some(x => x.taskId === t.id)) || dueT[dueT.length - 1] || D.tasks[0];
+    if (!cur) body = '<div class="empty">還沒有任務</div>';
+    else { const tF = (t, g) => !t.groupIds || String(t.groupIds).split(',').indexOf(g) >= 0, who = R.filter(r => tF(cur, r.m.g)), got = who.filter(r => r.by[cur.id]), miss = who.filter(r => !r.by[cur.id]), f = S.pvF || 'all';
+      body = `<div class="pvchips">${D.tasks.map((t, i) => { const n = D.subs.filter(s => s.taskId === t.id).length; return `<button class="${t.id === cur.id ? 'on' : ''}" onclick="S.pvTask='${t.id}';render()">${esc(stampLabel(t, i))}<small>${n} 份</small></button>`; }).join('')}</div>
+        <div class="panel" style="margin-top:8px"><h3 style="margin:0">${esc(cur.title)}</h3><div class="cmeta">${cur.dueDate ? fmtDue(cur) + ' 截止・' : ''}已交 ${got.length}/${who.length}</div>${cur.desc ? `<details style="margin-top:6px"><summary class="cmeta">任務說明</summary><div class="desc">${nl(cur.desc)}</div></details>` : ''}</div>
+        <div class="adchips"><button class="${f === 'all' ? 'on' : ''}" onclick="S.pvF='all';render()">全部 ${who.length}</button><button class="${f === 'got' ? 'on' : ''}" onclick="S.pvF='got';render()">已交 ${got.length}</button><button class="${f === 'miss' ? 'on' : ''}" onclick="S.pvF='miss';render()">未交 ${miss.length}</button></div>
+        ${(f === 'miss' ? [] : got).map(r => { const s = r.by[cur.id]; return `<div class="panel pvsub"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">${avatarHtml({ avatar: r.m.avatar, name: r.m.name }, 36)}<div class="grow"><b>${esc(r.m.name)}</b><div class="cmeta">${fmtT(s.submittedAt)} 交${s.resub ? '・改過 ' + s.resub + ' 次' : ''}</div></div><span class="st ${s.status}">${STW[s.status]}</span></div>${pvSubHTML(s)}</div>`; }).join('')}
+        ${f !== 'got' && miss.length ? `<div class="panel"><b>還沒交（${miss.length}）</b><div class="cmeta" style="margin-top:4px">${miss.map(r => esc(r.m.name)).join('、')}</div></div>` : ''}`; }
+  } else if (tab === 'ppl') {
+    const u = R.find(r => r.m.id === S.pvU);
+    body = u ? `<button class="btn sm ghost" onclick="S.pvU='';render()">‹ 全部夥伴</button><div class="panel" style="margin-top:8px"><div class="row" style="gap:10px;align-items:center">${avatarHtml({ avatar: u.m.avatar, name: u.m.name }, 48)}<div class="grow"><h3 style="margin:0">${esc(u.m.name)}</h3><div class="cmeta">${gN(u.m.g) ? esc(gN(u.m.g)) + '・' : ''}總分 ${u.sc}・完成 ${u.done}/${u.nDue}（${Math.round(u.rate * 100)}%）・通過 ${u.pass}</div></div></div></div>
+      ${u.mt.slice().reverse().sort((a, b) => ((a.dueDate && a.dueDate > t0) ? 1 : 0) - ((b.dueDate && b.dueDate > t0) ? 1 : 0)).map(t => { const s = u.by[t.id], i = D.tasks.indexOf(t); return `<div class="panel pvsub"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(stampLabel(t, i))}・${esc(t.title)}</b><span class="st ${s ? s.status : t.dueDate && t.dueDate < t0 ? 'overdue' : 'todo'}">${s ? STW[s.status] : t.dueDate && t.dueDate < t0 ? '未交' : '還沒到'}</span></div>${s ? `<div class="cmeta">${fmtT(s.submittedAt)} 交</div>${pvSubHTML(s)}` : ''}</div>`; }).join('')}`
+      : R.map((r, i) => `<button class="ccard" onclick="S.pvU='${r.m.id}';render();scrollTo(0,0)"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><b style="width:26px;text-align:center">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</b>${avatarHtml({ avatar: r.m.avatar, name: r.m.name }, 38)}<div class="grow"><b>${esc(r.m.name)}</b><div class="cmeta">${gN(r.m.g) ? esc(gN(r.m.g)) + '・' : ''}總分 ${r.sc}・完成 ${r.done}/${r.nDue}</div><div class="pvbar"><i style="width:${Math.round(r.rate * 100)}%"></i></div></div><b>${Math.round(r.rate * 100)}%</b></div></button>`).join('');
+  } else {
+    const K = D.checks || [], kc = K.find(k => k.id === S.pvCk) || K[0], nm = {}; D.members.forEach(m => nm[m.id] = m);
+    const L = (D.dailies || []).filter(x => x.checkId === kc.id).sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : (a.updatedAt < b.updatedAt ? 1 : -1));
+    const days = [...new Set(L.map(x => x.day))], dd = days.indexOf(S.pvDay) >= 0 ? S.pvDay : days[0];
+    body = `${K.length > 1 ? `<div class="adchips">${K.map(k => `<button class="${k.id === kc.id ? 'on' : ''}" onclick="S.pvCk='${k.id}';S.pvDay='';render()">${esc(k.title)}</button>`).join('')}</div>` : ''}
+      ${ckGridsHTML((D.ckGrids || []).filter(g => g.id === kc.id))}
+      ${days.length ? `<h2 class="sec">📝 每期內容</h2><div class="pvchips">${days.map(x => { const it = L.find(y => y.day === x); return `<button class="${x === dd ? 'on' : ''}" onclick="S.pvDay='${x}';render()">${esc(it.label)}<small>${L.filter(y => y.day === x).length} 份</small></button>`; }).join('')}</div>
+      ${L.filter(x => x.day === dd).map(x => { const m = nm[x.userId] || {}; return `<div class="panel pvsub"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">${avatarHtml({ avatar: m.avatar, name: m.name }, 36)}<div class="grow"><b>${esc(m.name || '')}</b><div class="cmeta">${fmtT(x.updatedAt)} 交</div></div><span class="st ${x.status}">${DKST[x.status]}</span></div>${ckAnsHTML(kc.form, x.answers)}${(x.comments || []).map(cm => `<div class="dkcm"><b>${esc(cm.name)}：</b>${esc(cm.text || '')}${cmFiles(cm.files)}</div>`).join('')}</div>`; }).join('')}` : '<div class="empty">還沒有人交</div>'}`;
+  }
+  return `<div class="pvtop"><div class="pvbadge">👀 主管檢視・唯讀</div><h1 class="title" style="margin:6px 0 2px">${esc(c.title)}</h1><div class="cmeta">${c.startDate ? fmtD(c.startDate) + ' – ' + fmtD(c.endDate) + '・' : ''}${c.archived ? '已封存・' : ''}更新於 ${fmtT(D.at)} <button class="pvre" onclick="pvRefresh()">🔄 重新整理</button></div></div>
+    <div class="nums" style="grid-template-columns:repeat(4,1fr)"><div class="num"><b>${R.length}</b><span>參加人數</span></div><div class="num"><b>${D.tasks.length}</b><span>任務</span></div><div class="num"><b>${allDue ? Math.round(allDone / allDue * 100) : 0}%</b><span>全班完成率</span></div><div class="num"><b>${todayN}</b><span>今天交件</span></div></div>
+    <div class="tabs pvtabs">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="S.pvT='${k}';render()">${l}</button>`).join('')}</div>${body}
+    <div class="cmeta" style="text-align:center;margin:30px 0 10px;opacity:.6">DCTx大瑩家 學習護照・此頁僅供檢視</div>`;
+}
 /* ===== 🔁 重複檢核（日檢／週檢／月檢） ===== */
 const DKST = { pass: '✅ 通過', pending: '⏳ 待批改', revise: '✎ 需修改' }, CKR = { day: '天', week: '週', month: '月' }, CKN = { day: '日檢', week: '週檢', month: '月檢' };
 const CKT = [['text', '✏️ 簡答'], ['long', '📝 段落'], ['num', '🔢 數字'], ['check', '☑️ 多選勾選'], ['radio', '🔘 單選'], ['media', '📷 照片／影片']];
@@ -3069,7 +3156,7 @@ function ckRange(k) { const r = k.repeat || 'day', sd = k.startDay == null ? 1 :
 function ckWinTxt(w) { const f = x => Number(x.slice(5, 7)) + '/' + Number(x.slice(8)); return w.from === w.to ? f(w.from) : f(w.from) + '–' + f(w.to); }
 function ckNowWord(rep) { return rep === 'month' ? '這個月' : rep === 'week' ? '這週' : '今天'; }
 function ckCards(d) {
-  const L = d.checks || []; if (!L.length || d.course.archived === '1') return '';
+  const L = d.checks || []; if (!L.length || isArch(d.course)) return '';
   return `<div id="ckPanel">${L.map(k => ckCard(k)).join('')}</div>`;
 }
 function ckCard(k) {
@@ -3141,7 +3228,7 @@ async function sendCk() {
     return api('checkSubmit', { checkId: k.id, answers: ans }); }, '送出中…');
   if (!r) return;
   k.mine = [r].concat((k.mine || []).filter(x => x.day !== r.day)); k.streak = r.streak; k.total = r.total; delete MEM['cd_' + cd.course.id];
-  back(); sysPop({ title: `🔁 ${k.title}送出了！`, body: `🔥 連續 ${r.streak} ${CKR[k.repeat]}・📌 累計打卡 ${r.total} 次\n${k.reviewers} 批改後會通知你${k.pts ? `，通過 +${k.pts} 分` : ''}`, btn: '繼續加油' });
+  back(); sysPop({ title: `🔁 ${k.title}送出了！`, body: `🔥 連續 ${r.streak} ${CKR[k.repeat]}・📌 累計打卡 ${r.total} 次\n${cd.course.noReview === '1' ? '已記錄上傳時間 ✅' + (k.pts ? `，+${k.pts} 分` : '') : `${k.reviewers} 批改後會通知你${k.pts ? `，通過 +${k.pts} 分` : ''}`}`, btn: '繼續加油' });
 }
 function vCkHist() {
   const k = ckOfCd(S.p.id), L = k.mine || [];
@@ -3650,7 +3737,7 @@ function bSetting() {
   const bd = S.bd, c = bd.course, L = EMBED ? window.parent.location : location, link = L.origin + L.pathname + '?code=' + c.code;
   const wait = bd.members.filter(m => m.status === 'pending'), act = bd.members.filter(m => m.status === 'active');
   const adms = (c.admins || '').split(',').filter(Boolean).map(id => (bd.admins.find(u => u.id === id) || {}).name).filter(Boolean);
-  return `${leadsPanel()}${groupPanel()}<div class="panel"><h3>邀請夥伴加入</h3><div class="code">${esc(c.code)}</div>
+  return `${leadsPanel()}${viewLinkPanel()}${groupPanel()}<div class="panel"><h3>邀請夥伴加入</h3><div class="code">${esc(c.code)}</div>
     <div class="row wrap" style="margin-top:12px"><button class="btn sm" onclick="copyText('${esc(c.code)}')">複製邀請碼</button><button class="btn sm gold" onclick="copyInvite()">複製邀請訊息</button></div>
     <div class="hint">複製的訊息裡有邀請碼和連結：已經有 DCTx大瑩家 App 的夥伴，打開 App 輸入邀請碼就能加入，不用點連結</div></div>
   <div class="panel"><h3>這堂課的獨立管理員</h3>
