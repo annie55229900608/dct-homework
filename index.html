@@ -1239,6 +1239,14 @@ html .pubbox .hint,html.petmode .pubbox .hint{color:#8A6A2A!important;opacity:1!
 .pvsub{margin:10px 0}.pvtx{white-space:pre-wrap;line-height:1.6;margin-top:8px;font-size:15px}.pvln{display:flex;flex-direction:column;gap:4px;margin-top:6px}.pvln a{font-size:13px;color:#2E5BD8;word-break:break-all}
 .pvg{display:block;font-size:10px;color:#8A93AD;font-weight:500}.pvbar{height:6px;background:#EEF0F5;border-radius:4px;margin-top:5px;overflow:hidden}.pvbar i{display:block;height:100%;background:#2FB574}
 .cg.x{background:#E5484D}
+
+.pvload{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:36vh;color:#fff}.pvspin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#FFE9B0;animation:pvsp 1s linear infinite}@keyframes pvsp{to{transform:rotate(360deg)}}
+.pvupd{color:#FFE9B0;font-weight:800}
+.pvwarn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:2px solid #F2A3A3;background:#FFF1F1;border-radius:16px;padding:10px 14px;margin:0 0 12px;color:#7A1F1F}.pvwarn span{font-size:13px;line-height:1.6}.pvwarn em{font-style:normal;font-size:12px;color:#B04040;align-self:flex-end}
+.pvok{background:#E7F7EE;color:#1F7A4A;border-radius:14px;padding:10px 14px;font-weight:900;margin:0 0 12px}
+.pvtd h3{margin:0 0 8px;font-size:16px}.pvtd.late{border-left:5px solid #E5484D}.pvtd.today{border-left:5px solid #F2B33D}.pvtd.rev{border-left:5px solid #E8823A}.pvtd.ck{border-left:5px solid #6B5BD2}
+.pvrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px dashed #E4E0D4}.pvrow:first-of-type{border-top:0}.pvnm{cursor:pointer;text-decoration:underline;text-decoration-color:#C9B37A}.pvn{font-size:12px;color:#E5484D;font-weight:900}
+.pvtags{display:flex;flex-wrap:wrap;gap:4px;width:100%}.pvtags i{font-style:normal;font-size:12px;background:#F4F5F9;color:#3A4466;border-radius:8px;padding:2px 8px}.pvtags i.nm{font-size:13px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1403,9 +1411,9 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261210-1500';
+const APP_VER = '20261210-1520';
 function checkUpdate() {
-  if (EMBED || !/^https?:/.test(location.protocol)) return;
+  if (EMBED || S.viewKey || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     const m = t.match(/const APP_VER = '([^']+)'/); if (!m || m[1] === APP_VER) return;
     let last = null; try { last = sessionStorage.getItem('dct_upd'); } catch (e) {} if (last === m[1]) return;
@@ -1423,7 +1431,10 @@ function applyUpdate() {
   const v = S.updWait; if (!v) return;
   if (editingNow()) { if (!S.updToast) { S.updToast = 1; toast('有新版本，等你送出或離開這頁後自動更新'); } return; }
   S.updWait = null; try { sessionStorage.setItem('dct_upd', v); } catch (e) {}
-  toast('有新版本，更新中…'); setTimeout(() => location.replace(location.pathname + '?v=' + v), 600);
+  /* 防止一直重新整理：1 分鐘內最多自動更新 1 次；保留主管檢視連結的參數 */
+  try { const k = 'dct_updAt', t = Number(localStorage.getItem(k)) || 0; if (Date.now() - t < 60000) return; localStorage.setItem(k, String(Date.now())); } catch (e) {}
+  const q = new URLSearchParams(location.search); q.set('v', v); if (S.viewKey) q.set('view', S.viewKey);
+  toast('有新版本，更新中…'); setTimeout(() => location.replace(location.pathname + '?' + q.toString()), 600);
 }
 setInterval(applyUpdate, 3000);
 setTimeout(checkUpdate, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
@@ -3077,17 +3088,39 @@ function setViewKey(m) {
   if (m === 'reset' && !confirm('換新連結後，舊連結會失效，確定？')) return;
   const bd = S.bd; run(async () => { const r = await api('setViewKey', { courseId: bd.course.id, reset: m === 'reset' ? 1 : 0, off: m === 'off' ? 1 : 0 }); bd.viewKey = r.viewKey || ''; render(); if (bd.viewKey) copyText(viewUrl(bd.viewKey)); else toast('已關閉檢視連結'); }, '處理中…');
 }
-async function pvBoot() {
+async function pvBoot(force) {
   document.documentElement.classList.add('petmode'); $('nav').style.display = 'none';
-  $('app').innerHTML = '<div class="empty" style="margin-top:40vh">📖 載入課程中…</div>';
-  try { S.pv = await api('publicView', { key: S.viewKey }); S.v = 'pview'; S.pvT = S.pvT || 'sum'; render(); }
-  catch (e) { $('app').innerHTML = `<div class="wrapbar" style="margin-top:30vh"><div style="font-size:30px">🔒</div><div class="grow"><b>打不開這個連結</b><div class="cmeta">${esc(e.message || '請稍後再試')}</div></div></div>`; }
+  const ck = 'dct_pv_' + S.viewKey; let cached = null; try { cached = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
+  if (cached && !S.pv) { S.pv = cached; S.pvOld = 1; S.v = 'pview'; S.pvT = S.pvT || 'sum'; render(); }
+  else if (!S.pv) $('app').innerHTML = '<div class="pvload"><div class="pvspin"></div><b>載入課程中…</b><div class="cmeta">第一次打開比較久，之後會很快</div></div>';
+  if (S.pv && force) { S.pvOld = 1; render(); }
+  try { const d = await api('publicView', { key: S.viewKey }); S.pv = d; S.pvOld = 0; S.v = 'pview'; S.pvT = S.pvT || 'sum'; try { localStorage.setItem(ck, JSON.stringify(d)); } catch (e) {} const y = SCR().scrollTop; render(); SCR().scrollTop = y; }
+  catch (e) { if (S.pv) { S.pvOld = 0; render(); toast(e.message || '更新失敗，顯示的是上次的資料'); } else $('app').innerHTML = `<div class="wrapbar" style="margin-top:30vh"><div style="font-size:30px">🔒</div><div class="grow"><b>打不開這個連結</b><div class="cmeta">${esc(e.message || '請稍後再試')}</div></div></div>`; }
 }
-function pvRefresh() { pvBoot(); }
+function pvTodo(R) {
+  const D = S.pv, t0 = D.today, o = { late: [], today: [], rev: [], ck: [] };
+  R.forEach(r => { const L = r.mt.filter(t => t.dueDate && t.dueDate < t0 && !r.by[t.id]), T = r.mt.filter(t => t.dueDate === t0 && !r.by[t.id]), V = r.mt.filter(t => r.by[t.id] && r.by[t.id].status === 'revise');
+    if (L.length) o.late.push({ r, L }); if (T.length) o.today.push({ r, L: T }); if (V.length) o.rev.push({ r, L: V }); });
+  o.late.sort((a, b) => b.L.length - a.L.length);
+  (D.checks || []).forEach(k => { if (!k.win || !k.win.open) return; const has = {}; (D.dailies || []).forEach(x => { if (x.checkId === k.id && x.day === k.now) has[x.userId] = 1; }); const g = String(k.groupIds || '').split(',').filter(Boolean);
+    const miss = R.filter(r => (!g.length || g.indexOf(r.m.g) >= 0) && !has[r.m.id]); o.ck.push({ k, miss }); });
+  return o;
+}
+function pvTodoHTML(R, full) {
+  const D = S.pv, o = pvTodo(R), lab = t => esc(stampLabel(t, D.tasks.indexOf(t))), nm = r => `<b class="pvnm" onclick="S.pvT='ppl';S.pvU='${r.m.id}';render();scrollTo(0,0)">${esc(r.m.name)}</b>`;
+  const none = !o.late.length && !o.today.length && !o.rev.length && !o.ck.some(x => x.miss.length);
+  if (!full) return none ? '<div class="pvok">🎉 目前大家該交的都交了</div>' : `<button class="pvwarn" onclick="S.pvT='todo';render();scrollTo(0,0)"><b>⚠️ 未完成提醒</b><span>${o.late.length ? `🔴 過期未交 ${o.late.length} 人` : ''}${o.today.length ? `　🟡 今天截止未交 ${o.today.length} 人` : ''}${o.rev.length ? `　✎ 待修改 ${o.rev.length} 人` : ''}${o.ck.filter(x => x.miss.length).map(x => `　🔁 ${esc(x.k.title)}未交 ${x.miss.length} 人`).join('')}</span><em>看名單 ›</em></button>`;
+  if (none) return '<div class="pvok" style="margin-top:12px">🎉 目前大家該交的都交了</div>';
+  return `${o.late.length ? `<div class="panel pvtd late"><h3>🔴 已過截止還沒交（${o.late.length} 人）</h3>${o.late.map(x => `<div class="pvrow">${nm(x.r)}<span class="pvn">${x.L.length} 份</span><div class="pvtags">${x.L.map(t => `<i title="${esc(t.title)}">${lab(t)}</i>`).join('')}</div></div>`).join('')}</div>` : ''}
+    ${o.today.length ? `<div class="panel pvtd today"><h3>🟡 今天截止還沒交（${o.today.length} 人）</h3>${o.today.map(x => `<div class="pvrow">${nm(x.r)}<div class="pvtags">${x.L.map(t => `<i>${lab(t)}${t.dueTime ? ' ' + esc(t.dueTime) : ''}</i>`).join('')}</div></div>`).join('')}</div>` : ''}
+    ${o.rev.length ? `<div class="panel pvtd rev"><h3>✎ 被要求修改、還沒改好（${o.rev.length} 人）</h3>${o.rev.map(x => `<div class="pvrow">${nm(x.r)}<div class="pvtags">${x.L.map(t => `<i>${lab(t)}</i>`).join('')}</div></div>`).join('')}</div>` : ''}
+    ${o.ck.map(x => `<div class="panel pvtd ck"><h3>🔁 ${esc(x.k.title)}・本期還沒交（${x.miss.length} 人）</h3><div class="cmeta" style="margin:-4px 0 6px">${esc(ckWinTxt(x.k.win))}</div>${x.miss.length ? `<div class="pvtags">${x.miss.map(r => `<i class="nm" onclick="S.pvT='ppl';S.pvU='${r.m.id}';render();scrollTo(0,0)">${esc(r.m.name)}</i>`).join('')}</div>` : '<div class="cmeta">🎉 都交了</div>'}</div>`).join('')}`;
+}
+function pvRefresh() { pvBoot(1); }
 function pvStats() {
   const D = S.pv, t0 = D.today, by = {}; D.subs.forEach(s => (by[s.userId] = by[s.userId] || {})[s.taskId] = s);
   const tF = (t, g) => !t.groupIds || String(t.groupIds).split(',').indexOf(g) >= 0;
-  return D.members.map(m => { const mt = D.tasks.filter(t => tF(t, m.g)), due = mt.filter(t => !t.dueDate || t.dueDate <= t0), b = by[m.id] || {};
+  return D.members.map(m => { const b0 = by[m.id] || {}, mt = D.tasks.filter(t => tF(t, m.g) || b0[t.id]), due = mt.filter(t => !t.dueDate || t.dueDate <= t0), b = by[m.id] || {};
     const done = due.filter(t => b[t.id] && b[t.id].status !== 'revise').length;
     return { m, by: b, mt, nDue: due.length, done, rate: due.length ? done / due.length : 0, sc: D.scores[m.id] || 0, sub: Object.keys(b).length, pass: Object.values(b).filter(s => s.status === 'pass').length }; })
     .sort((a, b) => b.sc - a.sc || b.rate - a.rate || b.sub - a.sub);
@@ -3099,11 +3132,12 @@ function pvSubHTML(s) {
 function vPublic() {
   const D = S.pv, c = D.course, R = pvStats(), t0 = D.today, tab = S.pvT || 'sum', gN = id => ((D.groups || []).find(g => g.id === id) || {}).name || '';
   const allDue = R.reduce((a, r) => a + r.nDue, 0), allDone = R.reduce((a, r) => a + r.done, 0), todayN = D.subs.filter(s => localDate(s.submittedAt) === t0).length;
-  const tabs = [['sum', '📊 總覽排名'], ['task', '📝 每份作業'], ['ppl', '👤 看夥伴']].concat((D.checks || []).length ? [['ck', '🔁 日／週／月檢']] : []);
+  const tabs = [['sum', '📊 總覽排名'], ['todo', '⚠️ 未完成'], ['task', '📝 每份作業'], ['ppl', '👤 看夥伴']].concat((D.checks || []).length ? [['ck', '🔁 日／週／月檢']] : []);
   const SYM = { pass: '<i class="cg p"></i>', pending: '<i class="cg w"></i>', revise: '<i class="cg r"></i>' };
   let body = '';
-  if (tab === 'sum') {
-    body = `<div class="cgwrap"><table class="cgt rk"><tr><th class="cgrk">名次</th><th class="cgn">夥伴</th><th>總分</th><th>完成/應交</th><th>完成率</th>${D.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}</tr>
+  if (tab === 'todo') body = `<div class="hint" style="margin-top:0">依照截止日分：已經過了截止還沒交、今天截止還沒交、被要求修改還沒改好，還有日／週／月檢本期還沒交的人・點名字看她的作業</div>${pvTodoHTML(R, 1)}`;
+  else if (tab === 'sum') {
+    body = `${pvTodoHTML(R)}<div class="cgwrap"><table class="cgt rk"><tr><th class="cgrk">名次</th><th class="cgn">夥伴</th><th>總分</th><th>完成/應交</th><th>完成率</th>${D.tasks.map((t, i) => `<th title="${esc(t.title)}">${esc(stampLabel(t, i))}<small class="thn">${esc(thShort(t.title))}</small></th>`).join('')}</tr>
       ${R.map((r, i) => `<tr><td class="cgrk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="cgn" onclick="S.pvT='ppl';S.pvU='${r.m.id}';render();scrollTo(0,0)">${esc(r.m.name)}${gN(r.m.g) ? `<small class="pvg">${esc(gN(r.m.g))}</small>` : ''}</td><td><b style="color:#B07A10">${r.sc}</b></td><td>${r.done}/${r.nDue}</td><td><b>${Math.round(r.rate * 100)}%</b></td>
         ${D.tasks.map(t => { const s = r.by[t.id], mine = r.mt.indexOf(t) >= 0; return `<td>${!mine ? '<span style="opacity:.3">—</span>' : s ? SYM[s.status] || '' : t.dueDate && t.dueDate < t0 ? '<i class="cg x"></i>' : '<i class="cg n"></i>'}</td>`; }).join('')}</tr>`).join('')}</table></div>
       <div class="legend" style="margin-top:8px"><span class="l1">通過</span><span class="l2">待批改</span><span class="l3">需修改</span><span class="l4">未交</span></div>
@@ -3111,7 +3145,7 @@ function vPublic() {
   } else if (tab === 'task') {
     const dueT = D.tasks.filter(t => !t.dueDate || t.dueDate <= t0), cur = D.tasks.find(t => t.id === S.pvTask) || dueT.slice().reverse().find(t => D.subs.some(x => x.taskId === t.id)) || dueT[dueT.length - 1] || D.tasks[0];
     if (!cur) body = '<div class="empty">還沒有任務</div>';
-    else { const tF = (t, g) => !t.groupIds || String(t.groupIds).split(',').indexOf(g) >= 0, who = R.filter(r => tF(cur, r.m.g)), got = who.filter(r => r.by[cur.id]), miss = who.filter(r => !r.by[cur.id]), f = S.pvF || 'all';
+    else { const tF = (t, g) => !t.groupIds || String(t.groupIds).split(',').indexOf(g) >= 0, who = R.filter(r => tF(cur, r.m.g) || r.by[cur.id]), got = R.filter(r => r.by[cur.id]).sort((a, b) => String(b.by[cur.id].updatedAt).localeCompare(String(a.by[cur.id].updatedAt))), miss = who.filter(r => !r.by[cur.id]), f = S.pvF || 'all';
       body = `<div class="pvchips">${D.tasks.map((t, i) => { const n = D.subs.filter(s => s.taskId === t.id).length; return `<button class="${t.id === cur.id ? 'on' : ''}" onclick="S.pvTask='${t.id}';render()">${esc(stampLabel(t, i))}<small>${n} 份</small></button>`; }).join('')}</div>
         <div class="panel" style="margin-top:8px"><h3 style="margin:0">${esc(cur.title)}</h3><div class="cmeta">${cur.dueDate ? fmtDue(cur) + ' 截止・' : ''}已交 ${got.length}/${who.length}</div>${cur.desc ? `<details style="margin-top:6px"><summary class="cmeta">任務說明</summary><div class="desc">${nl(cur.desc)}</div></details>` : ''}</div>
         <div class="adchips"><button class="${f === 'all' ? 'on' : ''}" onclick="S.pvF='all';render()">全部 ${who.length}</button><button class="${f === 'got' ? 'on' : ''}" onclick="S.pvF='got';render()">已交 ${got.length}</button><button class="${f === 'miss' ? 'on' : ''}" onclick="S.pvF='miss';render()">未交 ${miss.length}</button></div>
@@ -3131,7 +3165,7 @@ function vPublic() {
       ${days.length ? `<h2 class="sec">📝 每期內容</h2><div class="pvchips">${days.map(x => { const it = L.find(y => y.day === x); return `<button class="${x === dd ? 'on' : ''}" onclick="S.pvDay='${x}';render()">${esc(it.label)}<small>${L.filter(y => y.day === x).length} 份</small></button>`; }).join('')}</div>
       ${L.filter(x => x.day === dd).map(x => { const m = nm[x.userId] || {}; return `<div class="panel pvsub"><div class="row" style="gap:10px;flex-wrap:nowrap;align-items:center">${avatarHtml({ avatar: m.avatar, name: m.name }, 36)}<div class="grow"><b>${esc(m.name || '')}</b><div class="cmeta">${fmtT(x.updatedAt)} 交</div></div><span class="st ${x.status}">${DKST[x.status]}</span></div>${ckAnsHTML(kc.form, x.answers)}${(x.comments || []).map(cm => `<div class="dkcm"><b>${esc(cm.name)}：</b>${esc(cm.text || '')}${cmFiles(cm.files)}</div>`).join('')}</div>`; }).join('')}` : '<div class="empty">還沒有人交</div>'}`;
   }
-  return `<div class="pvtop"><div class="pvbadge">👀 主管檢視・唯讀</div><h1 class="title" style="margin:6px 0 2px">${esc(c.title)}</h1><div class="cmeta">${c.startDate ? fmtD(c.startDate) + ' – ' + fmtD(c.endDate) + '・' : ''}${c.archived ? '已封存・' : ''}更新於 ${fmtT(D.at)} <button class="pvre" onclick="pvRefresh()">🔄 重新整理</button></div></div>
+  return `<div class="pvtop"><div class="pvbadge">👀 主管檢視・唯讀</div><h1 class="title" style="margin:6px 0 2px">${esc(c.title)}</h1><div class="cmeta">${c.startDate ? fmtD(c.startDate) + ' – ' + fmtD(c.endDate) + '・' : ''}${c.archived ? '已封存・' : ''}${S.pvOld ? '<span class="pvupd">⏳ 更新中…</span>' : '更新於 ' + fmtT(D.at)} <button class="pvre" onclick="pvRefresh()">🔄 重新整理</button></div></div>
     <div class="nums" style="grid-template-columns:repeat(4,1fr)"><div class="num"><b>${R.length}</b><span>參加人數</span></div><div class="num"><b>${D.tasks.length}</b><span>任務</span></div><div class="num"><b>${allDue ? Math.round(allDone / allDue * 100) : 0}%</b><span>全班完成率</span></div><div class="num"><b>${todayN}</b><span>今天交件</span></div></div>
     <div class="tabs pvtabs">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="S.pvT='${k}';render()">${l}</button>`).join('')}</div>${body}
     <div class="cmeta" style="text-align:center;margin:30px 0 10px;opacity:.6">DCTx大瑩家 學習護照・此頁僅供檢視</div>`;
