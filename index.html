@@ -1343,14 +1343,14 @@ async function api(action, data, tries) {
 async function api1(action, data) {
   let r;
   try {
-    r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, data: data || {}, token: S.token }) });
+    r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, data: data || {}, token: S.viewKey ? null : S.token }) });
   } catch (e) { throw new Error('網路不穩，請再試一次'); }
   let j;
   try { j = await r.json(); } catch (e) { throw new Error('伺服器沒有回應，請確認網址設定'); }
   if (!j.ok) {
     if (/too many|simultaneous|lock|鎖定|timed out/i.test(j.error || '')) throw new Error('伺服器忙碌中，請稍等');
     if (j.error === '未知的操作') throw new Error('後台還是舊版本：請到 Apps Script 貼上最新的 Code.gs，再「部署 → 管理部署作業 → ✏️ → 新版本 → 部署」');
-    if (j.error === '請重新登入') { S.token = null; store.del('dct_token'); S.me = null; go('auth', {}, true); }
+    if (j.error === '請重新登入' && !S.viewKey) { S.token = null; store.del('dct_token'); S.me = null; go('auth', {}, true); }
     const er = new Error(j.error); er.app = true; throw er;
   }
   return j.data;
@@ -1364,6 +1364,7 @@ async function run(fn, text) {
 
 /* ---------- 導覽 ---------- */
 function go(v, p, reset) {
+  if (S.viewKey && v === 'auth') return;
   if (reset) S.hist = []; else S.hist.push({ v: S.v, p: S.p });
   S.v = v; S.p = p || {};
   render(); SCR().scrollTop = 0;
@@ -1411,7 +1412,7 @@ function render() {
 /* ---------- 載入 ---------- */
 const MEM = {};
 function SCR() { return document.getElementById('scr') || document.scrollingElement; }
-const APP_VER = '20261210-1520';
+const APP_VER = '20261210-1545';
 function checkUpdate() {
   if (EMBED || S.viewKey || !/^https?:/.test(location.protocol)) return;
   fetch(location.pathname + '?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -1494,6 +1495,7 @@ async function loadAdmin() { S.ad = MEM.ad = await api('adminCourses'); }
 async function loadBoard(id) { S.bd = MEM['bd_' + id] = await api('courseBoard', { courseId: id }); }
 
 async function boot() {
+  if (S.viewKey) return pvBoot();
   if (!/^https:\/\//.test(API_URL)) { $('app').innerHTML = vSetup(); return; }
   if (S.viewKey) return pvBoot();
   if (!S.token) return go('auth', {}, true);
